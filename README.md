@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lentera Bumi
 
-## Getting Started
+Aplikasi web dan PWA yang mengubah data resmi MAGMA Indonesia (PVMBG) menjadi panduan berbahasa sehari-hari sesuai lokasi warga. Dibuat untuk MAGMA API Hackathon 2026.
 
-First, run the development server:
+Repo ini berisi **frontend**. Backend (API, klien MAGMA, PostgreSQL, push) ada di repo terpisah.
+
+## Menjalankan
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Tanpa backend:** biarkan `NEXT_PUBLIC_API_TIRUAN=1`. Data diambil dari `mocks/`.
+- **Dengan backend:** jalankan backend, isi `BACKEND_URL` (mis. `http://localhost:4000`), lalu set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Server pengembangan |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Pemeriksaan tipe TypeScript |
+| `npm run build` | Build produksi (`BACKEND_URL` dibaca saat build) |
+| `npm run kontrak:ekspor` | Ekspor skema kontrak ke `docs/kontrak/*.schema.json` untuk backend |
 
-## Learn More
+## Struktur
 
-To learn more about Next.js, take a look at the following resources:
+| Folder | Isi |
+| --- | --- |
+| `src/app/(situs)` | Halaman |
+| `src/komponen` | Komponen UI (`Atribusi`, `LabelLevel`, …) |
+| `src/klien` | Pemanggil `/api` dan saklar data tiruan |
+| `src/kontrak` | Skema Zod semua permintaan dan respons |
+| `mocks/` | Data tiruan berbentuk persis kontrak |
+| `docs/kontrak/` | JSON Schema hasil ekspor |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Dokumen: [`docs/PRD.md`](docs/PRD.md), [`docs/KONTRAK-API.md`](docs/KONTRAK-API.md).

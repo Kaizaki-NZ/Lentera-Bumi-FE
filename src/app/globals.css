@@ -1,49 +1,128 @@
+/* Token desain dari Figma "Lentera Bumi" (variabel lokal). Komponen memakai token, bukan hex. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Permukaan */
+  --surface-main: #f7f5ef;
+  --surface-card: #ffffff;
+  --surface-sand: #efe6d6;
+  --surface-ink: #2e1c14;
+
+  /* Teks */
+  --text-primary: #2a211c;
+  --text-secondary: #6a5f55;
+  --text-accent: #6e5238;
+  --text-on-dark: #f7f5ef;
+  --text-on-dark-muted: #d9c6a7;
+
+  --border-default: #e5dccb;
+  --brand-primary: #4b2e20;
+
+  /* Status level gunung api. Selalu disertai teks; warna bukan satu-satunya penanda. */
+  --status-normal: #319568;
+  --status-waspada: #d9a441;
+  --status-siaga: #d9702b;
+  --status-awas: #dc4545;
+
+  /* Huruf (diisi next/font di layout.tsx) */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Skala jarak 4/8 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --radius-pill: 999px;
+
+  /* Gerak (sama dengan prototipe Figma) */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-cepat: 150ms;
+  --dur-sedang: 200ms;
+  --dur-lembar: 300ms;
+
+  --lebar-isi: 72rem;
+  --fokus: 0 0 0 3px var(--surface-main), 0 0 0 5px var(--brand-primary);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
   margin: 0;
+  min-height: 100dvh;
+  background: var(--surface-main);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
 }
 
 a {
   color: inherit;
-  text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+  border-radius: var(--radius-s);
+}
+
+button {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

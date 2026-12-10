@@ -1,0 +1,123 @@
+/**
+ * Satu-satunya pintu frontend ke data. Hanya memanggil /api milik kita,
+ * tidak pernah host MAGMA. Setiap respons divalidasi dengan skema kontrak.
+ */
+import { z } from "zod";
+import {
+  BuatLanggananSchema,
+  GempaSchema,
+  GunungApiDetailSchema,
+  GunungApiRingkasSchema,
+  HasilCekTitikSchema,
+  HasilCekWilayahSchema,
+  KodeGalat,
+  KunciPublikSchema,
+  LanggananSchema,
+  RespGagalSchema,
+  TanggapanGerakanTanahSchema,
+  Titik,
+  WilayahSchema,
+  berhalaman,
+  respons,
+} from "@/kontrak";
+
+export const MODE_TIRUAN = process.env.NEXT_PUBLIC_API_TIRUAN === "1";
+
+export class GalatApi extends Error {
+  constructor(
+    public readonly kode: KodeGalat,
+    public readonly status: number,
+    pesan: string,
+    public readonly cobaLagiDetik?: number,
+  ) {
+    super(pesan);
+  }
+}
+
+async function ambil<S extends z.ZodType>(
+  path: string,
+  skema: S,
+  init: RequestInit = {},
+): Promise<z.infer<S>> {
+  const metode = init.method ?? "GET";
+
+  if (MODE_TIRUAN) {
+    const { dataTiruan } = await import("../../mocks");
+    return skema.parse(await dataTiruan(path, metode));
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: { Accept: "application/json", ...(init.body ? { "Content-Type": "application/json" } : {}), ...init.headers },
+    });
+  } catch {
+    throw new GalatApi("SUMBER_TIDAK_TERSEDIA", 0, "Tidak ada koneksi. Periksa jaringan Anda lalu coba lagi.");
+  }
+
+  if (res.status === 204) return skema.parse(undefined);
+  const json: unknown = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const gagal = RespGagalSchema.safeParse(json);
+    const retry = Number(res.headers.get("Retry-After")) || undefined;
+    throw gagal.success
+      ? new GalatApi(gagal.data.galat.kode, res.status, gagal.data.galat.pesan, retry)
+      : new GalatApi("GALAT_SERVER", res.status, "Terjadi galat di server. Coba lagi sebentar lagi.", retry);
+  }
+  return skema.parse(json);
+}
+
+const qs = (p: Record<string, string | number | undefined>) => {
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(p)) if (v !== undefined) s.set(k, String(v));
+  const t = s.toString();
+  return t ? `?${t}` : "";
+};
+
+export const api = {
+  gunungApi: {
+    daftar: (opsi: { minLevel?: number; dekat?: Titik } = {}) =>
+      ambil(
+        `/api/gunung-api${qs({ minLevel: opsi.minLevel, dekat: opsi.dekat && `${opsi.dekat.lat},${opsi.dekat.lng}` })}`,
+        respons(z.array(GunungApiRingkasSchema)),
+      ),
+    detail: (kode: string) =>
+      ambil(`/api/gunung-api/${encodeURIComponent(kode)}`, respons(GunungApiDetailSchema)),
+  },
+  gempa: {
+    daftar: (halaman = 1) => ambil(`/api/gempa${qs({ halaman })}`, respons(berhalaman(GempaSchema))),
+    terbaru: () => ambil("/api/gempa/terbaru", respons(GempaSchema)),
+    detail: (id: string) => ambil(`/api/gempa/${encodeURIComponent(id)}`, respons(GempaSchema)),
+  },
+  gerakanTanah: {
+    daftar: (opsi: { halaman?: number; kabupaten?: string } = {}) =>
+      ambil(`/api/gerakan-tanah${qs(opsi)}`, respons(berhalaman(TanggapanGerakanTanahSchema))),
+    detail: (id: string) =>
+      ambil(`/api/gerakan-tanah/${encodeURIComponent(id)}`, respons(TanggapanGerakanTanahSchema)),
+  },
+  wilayah: {
+    provinsi: () => ambil("/api/wilayah/provinsi", respons(z.array(WilayahSchema))),
+    kabupaten: (provinsi: string) =>
+      ambil(`/api/wilayah/kabupaten${qs({ provinsi })}`, respons(z.array(WilayahSchema))),
+    kecamatan: (kabupaten: string) =>
+      ambil(`/api/wilayah/kecamatan${qs({ kabupaten })}`, respons(z.array(WilayahSchema))),
+  },
+  cekLokasi: {
+    titik: (titik: Titik) =>
+      ambil("/api/cek-lokasi", respons(HasilCekTitikSchema), { method: "POST", body: JSON.stringify(titik) }),
+    kecamatan: (id: string) =>
+      ambil(`/api/cek-lokasi/kecamatan/${encodeURIComponent(id)}`, respons(HasilCekWilayahSchema)),
+  },
+  push: {
+    kunciPublik: () => ambil("/api/push/kunci-publik", respons(KunciPublikSchema)),
+    buat: (body: z.input<typeof BuatLanggananSchema>) =>
+      ambil("/api/push/langganan", respons(LanggananSchema), {
+        method: "POST",
+        body: JSON.stringify(BuatLanggananSchema.parse(body)),
+      }),
+    hapus: (id: string) =>
+      ambil(`/api/push/langganan/${encodeURIComponent(id)}`, z.undefined(), { method: "DELETE" }),
+  },
+};

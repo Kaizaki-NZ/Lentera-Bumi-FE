@@ -1,0 +1,26 @@
+.label {
+  --warna: var(--status-normal);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in oklab, var(--warna) 45%, transparent);
+  background: color-mix(in oklab, var(--warna) 12%, var(--surface-card));
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.label[data-level="2"] { --warna: var(--status-waspada); }
+.label[data-level="3"] { --warna: var(--status-siaga); }
+.label[data-level="4"] { --warna: var(--status-awas); }
+
+.titik {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warna);
+}

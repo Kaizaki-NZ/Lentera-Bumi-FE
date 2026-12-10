@@ -1,0 +1,49 @@
+.atribusi {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.lama,
+.tiruan {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lama {
+  background: var(--surface-sand);
+  color: var(--text-accent);
+}
+
+.tiruan {
+  border: 1px dashed var(--text-accent);
+  color: var(--text-accent);
+}
+
+.tautan {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 24px;
+  color: var(--text-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.catatan {
+  color: var(--text-secondary);
+}
