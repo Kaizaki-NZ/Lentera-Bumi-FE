@@ -8,6 +8,7 @@ import { api } from "@/klien/api";
 import { hurufJudul } from "@/klien/format";
 import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
+import { KepalaPemilih } from "./KepalaPemilih";
 import css from "./cek-lokasi.module.css";
 
 // Leaflet hanya dimuat saat warga membuka peta.
@@ -32,14 +33,7 @@ export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = fa
 
   return (
     <div className={css.pemilih}>
-      <header className={css.pemilihKepala}>
-        <p className={css.alis}>Cek lokasi</p>
-        <h1>Apa saja bahaya geologi di sekitar Anda?</h1>
-        <p className={css.lead}>
-          Kami mencocokkan lokasi Anda dengan peta zonasi PVMBG: kawasan rawan gunung api, gempa bumi, gerakan tanah,
-          dan tsunami.
-        </p>
-      </header>
+      <KepalaPemilih />
 
       <section className={css.panel} aria-labelledby="judul-gps">
         <h2 id="judul-gps" className={css.panelJudul}>

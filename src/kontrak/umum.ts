@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Tanpa JIT: Zod biasanya menguji `new Function` untuk mempercepat parse,
+// dan uji itu ditolak CSP kita (tanpa 'unsafe-eval') sehingga muncul galat CSP di konsol.
+z.config({ jitless: true });
+
 /** Teks atribusi wajib. Selalu sama di setiap respons (docs/KONTRAK-API.md §2.1). */
 export const SUMBER = "MAGMA Indonesia, PVMBG" as const;
 

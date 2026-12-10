@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CekLokasi } from "./CekLokasi";
+import { KepalaPemilih } from "./KepalaPemilih";
+import css from "./cek-lokasi.module.css";
 
 export const metadata: Metadata = {
   title: "Cek lokasi",
@@ -9,7 +11,13 @@ export const metadata: Metadata = {
 
 export default function HalamanCekLokasi() {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <div className={css.pemilih}>
+          <KepalaPemilih />
+        </div>
+      }
+    >
       <CekLokasi />
     </Suspense>
   );

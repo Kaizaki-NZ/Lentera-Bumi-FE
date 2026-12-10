@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { preconnect } from "react-dom";
 import { PetaRisiko } from "./PetaRisiko";
 import css from "./peta-risiko.module.css";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function HalamanPetaRisiko() {
+  // Ubin OSM adalah elemen terbesar halaman ini: buka koneksi lebih awal.
+  preconnect("https://tile.openstreetmap.org");
   return (
     <div className={css.halaman}>
       <nav aria-label="Lokasi halaman" className={css.remah}>
