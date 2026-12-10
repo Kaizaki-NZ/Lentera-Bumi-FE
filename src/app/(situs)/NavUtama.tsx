@@ -1,0 +1,44 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import css from "./situs.module.css";
+
+const TAUTAN = [
+  { href: "/", label: "Gunung api", aktif: (p: string) => p === "/" || p.startsWith("/gunung-api") },
+  { href: "/gempa", label: "Gempa bumi", aktif: (p: string) => p.startsWith("/gempa") },
+] as const;
+
+/** Navigasi utama. Tautan halaman disembunyikan di layar sempit; beranda menautkan ke setiap halaman. */
+export function NavUtama() {
+  return (
+    <nav aria-label="Utama" className={css.nav}>
+      {/* Path baru diketahui saat runtime; tanpa Suspense, rute dinamis tidak bisa di-prerender. */}
+      <Suspense fallback={<DaftarTautan path={null} />}>
+        <DaftarTautanAktif />
+      </Suspense>
+      <Link href="/cek-lokasi" className={css.cta}>
+        Cek lokasi saya
+      </Link>
+    </nav>
+  );
+}
+
+function DaftarTautanAktif() {
+  return <DaftarTautan path={usePathname()} />;
+}
+
+function DaftarTautan({ path }: { path: string | null }) {
+  return (
+    <ul className={css.navDaftar}>
+      {TAUTAN.map((t) => (
+        <li key={t.href}>
+          <Link href={t.href} className={css.navTautan} aria-current={path && t.aktif(path) ? "page" : undefined}>
+            {t.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

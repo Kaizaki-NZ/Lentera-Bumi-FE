@@ -16,6 +16,17 @@ const rute: [string, RegExp, Penjawab][] = [
     if (!detail) throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Gunung api dengan kode itu tidak ada di data MAGMA.");
     return { data: detail, meta: d.meta("2026-12-10T06:00:00+07:00") };
   }],
+  ["GET", /^\/api\/gempa$/, (_, url) => {
+    // Halaman 1 berisi 4 kajian, halaman 2 sisanya: cukup untuk menguji "Muat lebih banyak".
+    const halaman = Math.max(1, Number(url.searchParams.get("halaman") ?? 1));
+    const item = halaman === 1 ? d.daftarGempa.slice(0, 4) : halaman === 2 ? d.daftarGempa.slice(4) : [];
+    return { data: { item, halaman, totalHalaman: 2 }, meta: d.meta("2026-12-10T14:20:00+07:00") };
+  }],
+  ["GET", /^\/api\/gempa\/(?!terbaru$)([^/]+)$/, (m) => {
+    const gempa = d.daftarGempa.find((g) => g.id === decodeURIComponent(m[1]));
+    if (!gempa) throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Kajian gempa dengan id itu tidak ada di data MAGMA.");
+    return { data: gempa, meta: d.meta("2026-12-10T14:20:00+07:00") };
+  }],
   ["GET", /^\/api\/gempa\/terbaru$/, () => ({ data: d.gempaTerbaru, meta: d.meta("2026-12-10T09:20:00+07:00", true) })],
   ["GET", /^\/api\/wilayah\/provinsi$/, () => ({ data: d.provinsi, meta: d.meta(null) })],
   ["GET", /^\/api\/wilayah\/kabupaten$/, (_, url) => ({ data: d.kabupaten[url.searchParams.get("provinsi") ?? ""] ?? [], meta: d.meta(null) })],

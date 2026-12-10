@@ -172,21 +172,46 @@ export function detailGunungApi(kode: string): GunungApiDetail | null {
   return dasar;
 }
 
-export const gempaTerbaru: Gempa = {
-  id: "tiruan-gempa-1",
-  judul: "Tanggapan Kejadian Gempa Bumi (data tiruan)",
-  waktuKejadian: { lokal: "2026-12-10 09:12:44", zona: "WIB", iso: "2026-12-10T02:12:44Z" },
-  magnitudo: 5.1,
-  kedalamanKm: 10,
-  titik: { lat: -8.31, lng: 110.12 },
-  lokasi: "Samudra Hindia, selatan Bantul",
-  kotaTerdekat: "Bantul",
-  intensitasMmi: null,
-  berpotensiTsunami: false,
-  deskripsiHtml: "<p>Deskripsi tiruan untuk pengembangan antarmuka.</p>",
-  rekomendasiHtml: "<p>Rekomendasi tiruan untuk pengembangan antarmuka.</p>",
-  peta: null,
+type IsiGempa = Pick<Gempa, "magnitudo" | "kedalamanKm" | "lokasi" | "kotaTerdekat" | "intensitasMmi" | "berpotensiTsunami"> & {
+  id: string;
+  lokal: string;
+  iso: string;
+  titik: Gempa["titik"];
+  peta?: boolean;
 };
+
+const buatGempa = (g: IsiGempa): Gempa => ({
+  id: g.id,
+  judul: `ANALISIS GEOLOGI KEJADIAN GEMPA BUMI DI ${g.lokasi} (DATA TIRUAN)`,
+  waktuKejadian: { lokal: g.lokal, zona: "WIB", iso: g.iso },
+  magnitudo: g.magnitudo,
+  kedalamanKm: g.kedalamanKm,
+  titik: g.titik,
+  lokasi: g.lokasi,
+  kotaTerdekat: g.kotaTerdekat,
+  intensitasMmi: g.intensitasMmi,
+  berpotensiTsunami: g.berpotensiTsunami,
+  deskripsiHtml:
+    `<p>Gempa bumi terjadi pada ${g.lokal} WIB dengan magnitudo ${g.magnitudo} dan kedalaman ${g.kedalamanKm} km (data tiruan).</p>` +
+    "<p>Lokasi pusat gempa berada di laut. Daerah terdekat tersusun oleh batuan sedimen dan endapan aluvial yang sudah mengalami pelapukan, sehingga dapat memperkuat guncangan (data tiruan).</p>" +
+    "<p>Berdasarkan posisi dan kedalamannya, kejadian ini diperkirakan berasosiasi dengan aktivitas sesar aktif (data tiruan).</p>",
+  rekomendasiHtml:
+    "<p>1. Masyarakat diimbau tetap tenang, mengikuti arahan serta informasi dari BPBD setempat (data tiruan).</p>" +
+    "<p>2. Jangan terpancing isu yang tidak bertanggung jawab mengenai gempa bumi dan tsunami (data tiruan).</p>" +
+    "<p>3. Periksa bangunan tempat tinggal; bila ada retakan, keluar dulu sebelum diperiksa petugas (data tiruan).</p>",
+  peta: g.peta ? "/api/gambar?u=https%3A%2F%2Fvsi.esdm.go.id%2Fdata%2Fapi%2Ffiles%2Ftiruan-peta.png" : null,
+});
+
+export const daftarGempa: Gempa[] = [
+  buatGempa({ id: "tiruan-gempa-1", lokal: "2026-12-10 14:12:08", iso: "2026-12-10T07:12:08Z", magnitudo: 4.6, kedalamanKm: 10, titik: { lat: -7.62, lng: 107.51 }, lokasi: "GARUT-JABAR", kotaTerdekat: "38 km BaratDaya GARUT-JABAR", intensitasMmi: "II-III MMI di Garut dan Tasikmalaya", berpotensiTsunami: false }),
+  buatGempa({ id: "tiruan-gempa-2", lokal: "2026-12-10 09:47:31", iso: "2026-12-10T02:47:31Z", magnitudo: 3.9, kedalamanKm: 33, titik: { lat: -9.98, lng: 120.62 }, lokasi: "SUMBATIMUR-NTT", kotaTerdekat: "24 km TimurLaut SUMBATIMUR-NTT", intensitasMmi: null, berpotensiTsunami: false }),
+  buatGempa({ id: "tiruan-gempa-3", lokal: "2026-12-09 22:05:12", iso: "2026-12-09T15:05:12Z", magnitudo: 5.1, kedalamanKm: 18, titik: { lat: -1.95, lng: 99.42 }, lokasi: "KEP.MENTAWAI-SUMBAR", kotaTerdekat: "112 km BaratDaya KEP.MENTAWAI-SUMBAR", intensitasMmi: "II MMI di Siberut", berpotensiTsunami: false, peta: true }),
+  buatGempa({ id: "tiruan-gempa-4", lokal: "2026-12-09 17:30:44", iso: "2026-12-09T10:30:44Z", magnitudo: 3.2, kedalamanKm: 5, titik: { lat: -6.84, lng: 107.61 }, lokasi: "BANDUNGBARAT-JABAR", kotaTerdekat: "8 km Utara BANDUNGBARAT-JABAR", intensitasMmi: "III MMI di Lembang", berpotensiTsunami: false }),
+  buatGempa({ id: "tiruan-gempa-5", lokal: "2026-12-09 03:18:02", iso: "2026-12-08T20:18:02Z", magnitudo: 4.1, kedalamanKm: 40, titik: { lat: -0.98, lng: 127.84 }, lokasi: "HALSEL-MALUT", kotaTerdekat: "56 km Tenggara HALSEL-MALUT", intensitasMmi: "II MMI di Labuha", berpotensiTsunami: false }),
+  buatGempa({ id: "tiruan-gempa-6", lokal: "2026-12-07 11:48:20", iso: "2026-12-07T04:48:20Z", magnitudo: 7.1, kedalamanKm: 25, titik: { lat: -8.95, lng: 110.31 }, lokasi: "BANTUL-DIY", kotaTerdekat: "92 km Selatan BANTUL-DIY", intensitasMmi: "V-VI MMI di Bantul, IV MMI di Yogyakarta", berpotensiTsunami: true, peta: true }),
+];
+
+export const gempaTerbaru = daftarGempa[0];
 
 export const provinsi: Wilayah[] = [
   { id: "34", nama: "DI YOGYAKARTA" },
