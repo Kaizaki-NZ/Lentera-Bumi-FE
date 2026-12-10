@@ -7,8 +7,9 @@ import { PemilihLokasi } from "./PemilihLokasi";
 import { Hasil } from "./Hasil";
 
 /**
- * Dua jalur (PRD R4–R5):
+ * Tiga jalur (PRD R4, R5, R19):
  * - GPS → titik tepat, disimpan di memori saja (tidak di URL).
+ * - Titik di peta (R19) → sama dengan GPS: hasil per titik, di memori saja.
  * - Kecamatan → ?kecamatan=<id> di URL, supaya bisa dibagikan dan tombol kembali bekerja.
  */
 export function CekLokasi() {
@@ -16,15 +17,18 @@ export function CekLokasi() {
   const path = usePathname();
   const params = useSearchParams();
   const idKecamatan = params.get("kecamatan");
-  const [titik, setTitik] = useState<Titik | null>(null);
+  const [titik, setTitik] = useState<{ titik: Titik; dariPeta: boolean } | null>(null);
+  const [bukaPeta, setBukaPeta] = useState(false);
 
   const pilihTitik = useCallback(
-    (t: Titik) => {
-      setTitik(t);
+    (t: Titik, dariPeta = false) => {
+      setTitik({ titik: t, dariPeta });
       if (idKecamatan) router.replace(path, { scroll: false });
     },
     [idKecamatan, path, router],
   );
+
+  const pilihTitikPeta = useCallback((t: Titik) => pilihTitik(t, true), [pilihTitik]);
 
   const pilihKecamatan = useCallback(
     (id: string) => {
@@ -36,11 +40,20 @@ export function CekLokasi() {
 
   const ganti = useCallback(() => {
     setTitik(null);
+    setBukaPeta(false);
     if (idKecamatan) router.push(path, { scroll: false });
   }, [idKecamatan, path, router]);
 
-  if (titik) return <Hasil pilihan={{ jenis: "titik", titik }} onGanti={ganti} onGps={pilihTitik} />;
+  // Dari ringkasan kecamatan: kembali ke pemilih dengan peta sudah terbuka (R19).
+  const kePeta = useCallback(() => {
+    ganti();
+    setBukaPeta(true);
+  }, [ganti]);
+
+  if (titik) return <Hasil pilihan={{ jenis: "titik", ...titik }} onGanti={ganti} onGps={pilihTitik} />;
   if (idKecamatan)
-    return <Hasil pilihan={{ jenis: "wilayah", id: idKecamatan }} onGanti={ganti} onGps={pilihTitik} />;
-  return <PemilihLokasi onTitik={pilihTitik} onKecamatan={pilihKecamatan} />;
+    return (
+      <Hasil pilihan={{ jenis: "wilayah", id: idKecamatan }} onGanti={ganti} onGps={pilihTitik} onPeta={kePeta} />
+    );
+  return <PemilihLokasi key={String(bukaPeta)} onTitik={pilihTitik} onTitikPeta={pilihTitikPeta} onKecamatan={pilihKecamatan} awalPeta={bukaPeta} />;
 }

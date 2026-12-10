@@ -1,7 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useId, useState } from "react";
-import { LocateFixed, Loader2, ShieldCheck } from "lucide-react";
+import { LocateFixed, Loader2, Map as IkonPeta, ShieldCheck } from "lucide-react";
 import type { Titik, Wilayah } from "@/kontrak";
 import { api } from "@/klien/api";
 import { hurufJudul } from "@/klien/format";
@@ -9,10 +10,21 @@ import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
 import css from "./cek-lokasi.module.css";
 
-type Props = { onTitik: (t: Titik) => void; onKecamatan: (id: string) => void };
+// Leaflet hanya dimuat saat warga membuka peta.
+const PilihTitikPeta = dynamic(() => import("./PilihTitikPeta").then((m) => m.PilihTitikPeta), {
+  ssr: false,
+  loading: () => <div className={css.wadahPeta} aria-busy="true" />,
+});
 
-export function PemilihLokasi({ onTitik, onKecamatan }: Props) {
+type Props = {
+  onTitik: (t: Titik) => void;
+  onTitikPeta: (t: Titik) => void;
+  onKecamatan: (id: string) => void; awalPeta?: boolean;
+};
+
+export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = false }: Props) {
   const gps = useGps(onTitik);
+  const [bukaPeta, setBukaPeta] = useState(awalPeta);
   const [provinsi, setProvinsi] = useState("");
   const [kabupaten, setKabupaten] = useState("");
   const [kecamatan, setKecamatan] = useState("");
@@ -53,6 +65,24 @@ export function PemilihLokasi({ onTitik, onKecamatan }: Props) {
         </p>
       </section>
 
+      <section className={css.panel} aria-labelledby="judul-peta">
+        <h2 id="judul-peta" className={css.panelJudul}>
+          Tanpa GPS: pilih titik di peta
+        </h2>
+        <p className={css.panelKet}>
+          Untuk rumah orang tua atau tempat lain yang jauh. Zona dihitung untuk titik yang Anda pilih, sama tepatnya
+          dengan GPS.
+        </p>
+        {bukaPeta ? (
+          <PilihTitikPeta onTitik={onTitikPeta} />
+        ) : (
+          <button type="button" className={css.tombolKedua} onClick={() => setBukaPeta(true)}>
+            <IkonPeta size={20} aria-hidden="true" />
+            Buka peta
+          </button>
+        )}
+      </section>
+
       <form
         className={css.panel}
         aria-labelledby="judul-kecamatan"
@@ -62,7 +92,7 @@ export function PemilihLokasi({ onTitik, onKecamatan }: Props) {
         }}
       >
         <h2 id="judul-kecamatan" className={css.panelJudul}>
-          Tanpa GPS: pilih kecamatan
+          Atau pilih kecamatan
         </h2>
         <p id={idBantuan} className={css.panelKet}>
           Hasilnya ringkasan tingkat kabupaten: gunung api dan tanggapan gerakan tanah di wilayah itu. Zona bahaya tidak
@@ -105,8 +135,8 @@ export function PemilihLokasi({ onTitik, onKecamatan }: Props) {
 
       <p className={css.privasi}>
         <ShieldCheck size={18} aria-hidden="true" />
-        Lokasi GPS dikirim sekali ke layanan zonasi PVMBG lewat server kami untuk mencocokkan zona. Lentera Bumi tidak
-        menyimpan lokasi atau riwayatnya.
+        Titik dari GPS atau peta dikirim sekali ke layanan zonasi PVMBG lewat server kami untuk mencocokkan zona.
+        Lentera Bumi tidak menyimpan lokasi atau riwayatnya.
       </p>
     </div>
   );

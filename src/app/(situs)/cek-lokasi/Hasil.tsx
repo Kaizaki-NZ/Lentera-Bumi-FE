@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Activity, Bell, LocateFixed, MapPin, Mountain, ShieldCheck, TriangleAlert, Waves } from "lucide-react";
+import { Activity, Bell, LocateFixed, Map as IkonPeta, MapPin, Mountain, ShieldCheck, TriangleAlert, Waves } from "lucide-react";
 import type { HasilCekTitik, HasilCekWilayah, LokasiLangganan, Meta, Titik } from "@/kontrak";
 import { api } from "@/klien/api";
 import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
@@ -17,10 +17,10 @@ import { LabelLevel } from "@/komponen/LabelLevel";
 import { LembarPantau } from "@/komponen/LembarPantau";
 import css from "./cek-lokasi.module.css";
 
-type Pilihan = { jenis: "titik"; titik: Titik } | { jenis: "wilayah"; id: string };
-type Props = { pilihan: Pilihan; onGanti: () => void; onGps: (t: Titik) => void };
+type Pilihan = { jenis: "titik"; titik: Titik; dariPeta?: boolean } | { jenis: "wilayah"; id: string };
+type Props = { pilihan: Pilihan; onGanti: () => void; onGps: (t: Titik) => void; onPeta?: () => void };
 
-export function Hasil({ pilihan, onGanti, onGps }: Props) {
+export function Hasil({ pilihan, onGanti, onGps, onPeta }: Props) {
   const kunci = pilihan.jenis === "titik" ? `titik:${pilihan.titik.lat},${pilihan.titik.lng}` : `wilayah:${pilihan.id}`;
   const data = useData<{ data: HasilCekTitik | HasilCekWilayah; meta: Meta }>(
     () => (pilihan.jenis === "titik" ? api.cekLokasi.titik(pilihan.titik) : api.cekLokasi.kecamatan(pilihan.id)),
@@ -58,9 +58,15 @@ export function Hasil({ pilihan, onGanti, onGps }: Props) {
 
   const { data: hasil, meta } = data.hasil;
   return hasil.jenis === "titik" ? (
-    <HasilTitik hasil={hasil} meta={meta} onGanti={onGanti} titik={pilihan.jenis === "titik" ? pilihan.titik : null} />
+    <HasilTitik
+      hasil={hasil}
+      meta={meta}
+      onGanti={onGanti}
+      titik={pilihan.jenis === "titik" ? pilihan.titik : null}
+      dariPeta={pilihan.jenis === "titik" && Boolean(pilihan.dariPeta)}
+    />
   ) : (
-    <HasilWilayah hasil={hasil} meta={meta} onGanti={onGanti} onGps={onGps} idKecamatan={pilihan.jenis === "wilayah" ? pilihan.id : null} />
+    <HasilWilayah hasil={hasil} meta={meta} onGanti={onGanti} onGps={onGps} onPeta={onPeta} idKecamatan={pilihan.jenis === "wilayah" ? pilihan.id : null} />
   );
 }
 
@@ -95,12 +101,16 @@ function HasilTitik({
   meta,
   onGanti,
   titik,
+  dariPeta,
 }: {
   hasil: HasilCekTitik;
   meta: Meta;
   onGanti: () => void;
   titik: Titik | null;
+  /** Titik dari peta (R19) bisa rumah orang lain, jadi tidak disebut "lokasi Anda". */
+  dariPeta: boolean;
 }) {
+  const subjek = dariPeta ? "Titik ini" : "Lokasi Anda";
   const judulRef = useFokusJudul();
   const { krb } = hasil;
   const gunung = krb?.gunung ?? null;
@@ -110,14 +120,14 @@ function HasilTitik({
     <>
       <section className={css.pahlawan} aria-labelledby="judul-hasil">
         <Alis onGanti={onGanti}>
-          Lokasi Anda · {hurufJudul(hasil.kabupaten)}, {hurufJudul(hasil.provinsi)}
+          {dariPeta ? "Titik pilihan" : "Lokasi Anda"} · {hurufJudul(hasil.kabupaten)}, {hurufJudul(hasil.provinsi)}
         </Alis>
         <div className={css.pahlawanGrid}>
           <div className={css.pahlawanIsi}>
             <h1 id="judul-hasil" ref={judulRef} tabIndex={-1} className={css.judulHasil}>
               {krb ? (
                 <>
-                  Lokasi Anda masuk KRB {ROMAWI[krb.tingkat]} {gunung?.nama ?? "gunung api"}
+                  {subjek} masuk KRB {ROMAWI[krb.tingkat]} {gunung?.nama ?? "gunung api"}
                   {gunung && (
                     <>
                       , yang sedang <em>{gunung.level.label}</em>
@@ -126,7 +136,7 @@ function HasilTitik({
                   .
                 </>
               ) : (
-                <>Lokasi Anda di luar kawasan rawan gunung api yang dipetakan.</>
+                <>{subjek} di luar kawasan rawan gunung api yang dipetakan.</>
               )}
             </h1>
             <p className={css.leadGelap}>
@@ -235,12 +245,14 @@ function HasilWilayah({
   meta,
   onGanti,
   onGps,
+  onPeta,
   idKecamatan,
 }: {
   hasil: HasilCekWilayah;
   meta: Meta;
   onGanti: () => void;
   onGps: (t: Titik) => void;
+  onPeta?: () => void;
   idKecamatan: string | null;
 }) {
   const judulRef = useFokusJudul();
@@ -259,13 +271,19 @@ function HasilWilayah({
           </h1>
           <p className={css.leadGelap}>
             Ini ringkasan tingkat kabupaten. Zona bahaya dihitung per titik, jadi untuk mengetahui zona di rumah Anda,
-            pakai GPS dari lokasi itu.
+            pakai GPS dari lokasi itu atau pilih titiknya di peta.
           </p>
           <div className={css.aksi}>
             <button type="button" className={css.tombolTerang} onClick={gps.minta} disabled={gps.status.tahap === "meminta"}>
               <LocateFixed size={18} aria-hidden="true" />
               {gps.status.tahap === "meminta" ? "Menentukan lokasi…" : "Cek zona dengan GPS"}
             </button>
+            {onPeta && (
+              <button type="button" className={css.tombolTerang} onClick={onPeta}>
+                <IkonPeta size={18} aria-hidden="true" />
+                Pilih titik di peta
+              </button>
+            )}
             {idKecamatan && (
               <TombolPantau
                 lokasi={{ jenis: "kecamatan", idKecamatan }}

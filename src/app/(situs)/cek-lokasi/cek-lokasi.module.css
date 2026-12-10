@@ -497,3 +497,59 @@
 .gagalJudul {
   font-size: 1.5rem;
 }
+
+/* ───── Pilih titik di peta (R19) ───── */
+
+.pilihPeta {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.wadahPeta {
+  position: relative;
+  height: clamp(20rem, 55vh, 28rem);
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+  background: var(--surface-sand);
+}
+
+.petaTitik {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-body);
+}
+
+.petaTitik :global(.leaflet-tile-pane) {
+  filter: saturate(0.6) sepia(0.12);
+}
+
+.petaTitik :global(.leaflet-control-zoom a) {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  color: var(--text-primary);
+}
+
+.petaTitik:focus-visible {
+  outline: none;
+  /* Wadah memotong bayangan luar, jadi cincin fokus digambar di dalam. */
+  box-shadow: inset 0 0 0 3px var(--brand-primary);
+}
+
+/* Penanda tetap di tengah; ujung bawah pin tepat di titik pusat peta. */
+.penandaTengah {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  translate: -50% -100%;
+  color: var(--brand-primary);
+  filter: drop-shadow(0 2px 2px rgb(46 28 20 / 0.35));
+  pointer-events: none;
+}
+
+.penandaTengah svg {
+  display: block;
+  fill: var(--surface-card);
+}
