@@ -47,3 +47,11 @@
 .catatan {
   color: var(--text-secondary);
 }
+
+.tautanTentang {
+  display: inline-block;
+  padding-block: 2px;
+  color: var(--text-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}

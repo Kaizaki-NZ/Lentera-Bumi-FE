@@ -1,4 +1,5 @@
 import { ExternalLink } from "lucide-react";
+import Link from "next/link";
 import type { Meta } from "@/kontrak";
 import { MODE_TIRUAN } from "@/klien/api";
 import css from "./Atribusi.module.css";
@@ -41,7 +42,12 @@ export function Atribusi({ meta }: { meta: Meta }) {
           </a>
         )}
       </p>
-      <p className={css.catatan}>Bukan kanal peringatan resmi PVMBG. Selalu ikuti arahan BPBD setempat.</p>
+      <p className={css.catatan}>
+        Bukan kanal peringatan resmi PVMBG. Selalu ikuti arahan BPBD setempat.{" "}
+        <Link href="/tentang-data" className={css.tautanTentang}>
+          Tentang data ini
+        </Link>
+      </p>
     </footer>
   );
 }

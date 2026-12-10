@@ -1,0 +1,302 @@
+.halaman {
+  display: grid;
+  gap: var(--space-7);
+}
+
+/* ───── Kepala ───── */
+
+.kepala {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+}
+
+.remah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.remah a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.remah [aria-current] {
+  color: var(--text-primary);
+}
+
+.judul {
+  font-size: clamp(2.5rem, 1.9rem + 3.2vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  color: var(--text-secondary);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
+/* ───── Tiga jenis data ───── */
+
+.jenis {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  margin: 0;
+  padding: var(--space-5) 0;
+  border-block: 1px solid var(--border-default);
+  list-style: none;
+}
+
+@media (min-width: 860px) {
+  .jenis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.jenisItem {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.jenisJudul {
+  font-size: 1.375rem;
+}
+
+.jenisIsi {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.segar {
+  display: flex;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-accent);
+}
+
+.segar svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* ───── Pita alur ───── */
+
+.pita {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-7) 0;
+  background: var(--surface-sand);
+  box-shadow: 0 0 0 100vmax var(--surface-sand);
+  clip-path: inset(0 -100vmax);
+}
+
+.judulBagian {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+}
+
+.alur {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 860px) {
+  .alur {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+}
+
+.alurItem,
+.alurGelap {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+
+.alurGelap {
+  background: var(--surface-ink);
+  color: var(--text-on-dark);
+}
+
+.nomor {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-accent);
+}
+
+.alurGelap .nomor,
+.alurGelap .alurIsi {
+  color: var(--text-on-dark-muted);
+}
+
+.alurJudul {
+  font-size: 1.25rem;
+}
+
+.alurIsi {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Panah di antara kartu: ke bawah di layar sempit, ke kanan di layar lebar. */
+.panah {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--space-5));
+  translate: -50% 50%;
+  rotate: 90deg;
+  color: var(--text-accent);
+}
+
+@media (min-width: 860px) {
+  .panah {
+    left: auto;
+    right: calc(-1 * var(--space-7) / 2);
+    bottom: 50%;
+    translate: 50% 50%;
+    rotate: none;
+  }
+}
+
+/* ───── Tabel sumber ───── */
+
+.bagian {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.bagianKepala {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 60ch;
+}
+
+.ket {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+/* Tabel boleh digulir mendatar di layar sempit; halaman tidak. */
+.tabelWadah {
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+  background: var(--surface-card);
+}
+
+.tabel {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.tabel th,
+.tabel td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-default);
+  text-align: start;
+  vertical-align: top;
+}
+
+.tabel tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tabel thead th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--surface-main);
+}
+
+.tabel tbody th {
+  font-weight: 600;
+}
+
+.tabel code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-accent);
+}
+
+/* ───── Janji & batasan ───── */
+
+.duaDaftar {
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+}
+
+@media (min-width: 860px) {
+  .duaDaftar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.judulDaftar {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-default);
+  font-size: 1.375rem;
+}
+
+.daftar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daftar li {
+  position: relative;
+  padding: var(--space-3) 0 var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-default);
+  line-height: 1.55;
+}
+
+.daftar li::before {
+  content: "";
+  position: absolute;
+  left: var(--space-1);
+  top: calc(var(--space-3) + 0.6em);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-accent);
+}
+
+.atribusi {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--surface-sand);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.atribusi svg {
+  flex: none;
+  margin-top: 3px;
+}
