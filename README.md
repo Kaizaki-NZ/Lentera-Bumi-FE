@@ -2,9 +2,97 @@
 
 Aplikasi web dan PWA yang mengubah data resmi MAGMA Indonesia (PVMBG) menjadi panduan berbahasa sehari-hari sesuai lokasi warga. Dibuat untuk MAGMA API Hackathon 2026.
 
-Repo ini berisi **frontend**. Backend (API, klien MAGMA, PostgreSQL, push) ada di repo terpisah.
+Repo ini berisi **frontend**. Backend (proxy MAGMA, cache, PostgreSQL, pengiriman push) ada di repo terpisah. Frontend tidak pernah memanggil MAGMA langsung dan tidak menyimpan kredensial apa pun.
 
-## Menjalankan
+> Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Status dan data ditampilkan sesuai sumber, tanpa ditafsir ulang atau diprakirakan. Saat bencana, ikuti arahan BPBD dan petugas setempat.
+
+## Masalah yang diselesaikan
+
+Saat status gunung api naik atau gempa terasa, warga biasanya tahu dari pesan berantai yang tidak jelas sumbernya. Data resmi MAGMA sebenarnya lengkap, tetapi ditulis untuk kalangan teknis: level, KRB, kajian, dan rekomendasi radius tidak langsung menjawab pertanyaan warga, yaitu *"Apakah rumah saya terdampak, dan apa yang harus saya lakukan?"*
+
+Lentera Bumi menjawab pertanyaan itu dari satu titik lokasi:
+
+- Mencocokkan lokasi warga dengan zona rawan PVMBG (KRB gunung api, kerentanan gerakan tanah, rawan gempa, tsunami).
+- Menampilkan status gunung api, kajian gempa, dan tanggapan gerakan tanah dengan bahasa sehari-hari, sambil tetap menyebut sumber dan waktu pembaruannya.
+- Mengirim notifikasi saat level gunung api di sekitar lokasi yang dipantau berubah atau ada kajian gempa baru.
+- Tetap bisa dibuka saat sinyal lemah atau hilang.
+
+## Fitur
+
+| Halaman | Isi |
+| --- | --- |
+| **Beranda** | Ringkasan gunung api di atas Normal, gempa terbaru, tanggapan gerakan tanah, dan pintu masuk Cek Lokasi. |
+| **Cek Lokasi** | Tiga cara menentukan lokasi: GPS, pilih titik di peta, atau pilih kecamatan. Hasil per titik menampilkan zona KRB, gerakan tanah, gempa, dan tsunami, gunung terdekat, rekomendasi PVMBG, serta tombol "Pantau lokasi ini". |
+| **Gunung Api** | Daftar per level dan halaman detail: level dan masa berlaku, rekomendasi, laporan aktivitas (VAR), VEN, VONA, foto visual, helicorder, dan laporan khusus. |
+| **Gempa Bumi** | Daftar kajian gempa PVMBG dan detail tiap kejadian dengan rekomendasinya. |
+| **Gerakan Tanah** | Cek kerentanan di lokasi saat ini, daftar tanggapan kejadian, dan detail tiap tanggapan. |
+| **Peta Risiko** | Peta OpenStreetMap dengan penanda gunung api (warna per level), gempa (ukuran per magnitudo), dan tanggapan gerakan tanah. Ada sakelar lapisan, filter level, pencarian, dan daftar penanda di bagian peta yang tampil. |
+| **Panduan Siaga** | Langkah sebelum, saat, dan sesudah erupsi, gempa, tsunami, dan longsor. Juga daftar periksa tas siaga dan nomor darurat. Bisa dibaca tanpa sinyal. |
+| **Kabar & artikel** | Empat artikel strategi warga dan edukasi, masing-masing dengan sumber. |
+| **Tentang Data** | Jenis data, alur data, daftar sumber dan seberapa sering diperbarui, janji privasi, dan batasan data. |
+
+Berlaku di semua halaman:
+
+- **Atribusi dan kesegaran.** Setiap tampilan data mencantumkan "MAGMA Indonesia, PVMBG", waktu pembaruan, dan label "Data lama" bila data diambil dari cache offline.
+- **PWA dan offline.** Service worker menyimpan aset, halaman yang pernah dibuka, dan respons API terakhir. Halaman yang belum pernah dibuka menampilkan halaman offline.
+- **Pantau lokasi dan push.** Warga bisa memantau titik atau kecamatan dan menerima notifikasi Web Push.
+- **Privasi.** Koordinat GPS atau titik peta hanya disimpan di memori, tidak pernah di URL atau penyimpanan browser. Koordinat dikirim sekali ke backend untuk mencocokkan zona.
+- **Aksesibilitas.** Struktur heading berurutan, label untuk semua kontrol, fokus yang terlihat, target sentuh minimal 44 px, dan daftar sebagai padanan keyboard untuk penanda di peta.
+
+## Pemanfaatan API MAGMA
+
+Semua endpoint MAGMA dipanggil oleh **backend**, yang menyimpan kredensial, menerapkan cache, dan menjaga kuota. Frontend hanya memanggil `/api/*` milik backend; skema permintaan dan responsnya ada di [`src/kontrak/`](src/kontrak) dan [`docs/KONTRAK-API.md`](docs/KONTRAK-API.md).
+
+| Endpoint MAGMA | Dipakai untuk | Masa cache di backend |
+| --- | --- | --- |
+| `POST /login/stakeholder` | Token akses (hanya bila token tidak ada atau ditolak) | Sepanjang masa token |
+| `GET /v2/volcano/list/status` | Level gunung api di beranda, daftar, dan pemicu notifikasi | 2 menit |
+| `GET /v2/volcano/list/status-date` | Sejak kapan level berlaku | 10 menit |
+| `GET /v2/volcano/list` | Kode, wilayah, dan koordinat gunung (jarak ke lokasi warga) | 24 jam |
+| `GET /v2/volcano/var/{code}` | Laporan aktivitas dan rekomendasi di detail gunung | 15 menit |
+| `GET /v2/volcano/ven/latest` | Kejadian erupsi terbaru di detail gunung | 5 menit |
+| `GET /v2/volcano/vona` | Peringatan penerbangan (kode warna) di detail gunung | 5 menit |
+| `GET /v2/volcano/visual` | Foto visual di detail gunung | 15 menit |
+| `GET /v2/volcano/helicorder` | Gambar seismogram di detail gunung | 3 menit |
+| `GET /v2/press-release` | Laporan khusus per gunung | 30 menit |
+| `GET /v2/earthquake-tsunami/latest` | Gempa terbaru di beranda dan pemicu notifikasi | 2 menit |
+| `GET /v2/earthquake-tsunami` | Daftar dan detail kajian gempa | 5 menit |
+| `GET /v2/ground-movement/latest` dan daftar | Daftar dan detail tanggapan gerakan tanah | 10 menit |
+| `GET /v2/area/provinces`, `/cities`, `/districts` | Pilihan provinsi, kabupaten/kota, dan kecamatan | 7 hari |
+| `GET /public/geohazard/my-location` | Zona rawan di titik warga (Cek Lokasi, Gerakan Tanah) | Tidak di-cache, karena berisi koordinat |
+
+Perkiraan pemakaian `/api/v2` paling banyak sekitar 3.600 permintaan per hari, di bawah kuota 5.000 per hari. Rinciannya ada di Lampiran A [`docs/PRD.md`](docs/PRD.md). Frontend tidak melakukan polling lebih cepat dari 3 detik; pembaruan data mengandalkan cache backend.
+
+Rute `/api/*` yang dipanggil frontend:
+
+| Rute | Fungsi |
+| --- | --- |
+| `GET /api/gunung-api`, `GET /api/gunung-api/{kode}` | Daftar dan detail gunung api |
+| `GET /api/gempa`, `GET /api/gempa/terbaru`, `GET /api/gempa/{id}` | Daftar, terbaru, dan detail kajian gempa |
+| `GET /api/gerakan-tanah`, `GET /api/gerakan-tanah/{id}` | Daftar dan detail tanggapan gerakan tanah |
+| `POST /api/cek-lokasi` | Zona di satu titik (koordinat di body, bukan di URL) |
+| `GET /api/cek-lokasi/kecamatan/{id}` | Ringkasan tingkat kabupaten dari pilihan kecamatan |
+| `GET /api/wilayah/provinsi`, `/kabupaten`, `/kecamatan` | Pilihan wilayah administratif |
+| `GET /api/gambar` | Proxy foto visual dan helicorder (alamatnya diberikan backend di respons) |
+| `GET /api/push/kunci-publik`, `POST /api/push/langganan`, `DELETE /api/push/langganan/{id}` | Langganan Web Push |
+
+## Teknologi
+
+| Bagian | Teknologi |
+| --- | --- |
+| Kerangka | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
+| Validasi kontrak | Zod 4, diekspor ke JSON Schema untuk backend |
+| Peta | Leaflet dengan ubin OpenStreetMap |
+| Ikon | Lucide, ditambah satu ikon gerakan tanah buatan sendiri |
+| Tampilan | CSS Modules dengan token warna, jarak, dan gerak di `globals.css` |
+| Offline dan push | Service worker tulisan sendiri (`public/sw.js`), Web App Manifest, Web Push API |
+| Mutu | ESLint, pemeriksaan tipe `tsc`, build produksi |
+
+Semua komponen runtime berlisensi open source (lihat [Atribusi dan lisensi](#atribusi-dan-lisensi)).
+
+## Instalasi
+
+Butuh Node.js 20.9 atau lebih baru dan npm.
 
 ```bash
 npm install
@@ -14,26 +102,87 @@ npm run dev
 
 Buka http://localhost:3000.
 
-- **Tanpa backend:** biarkan `NEXT_PUBLIC_API_TIRUAN=1`. Data diambil dari `mocks/`.
-- **Dengan backend:** jalankan backend, isi `BACKEND_URL` (mis. `http://localhost:4000`), lalu set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend.
+- **Tanpa backend:** biarkan `NEXT_PUBLIC_API_TIRUAN=1`. Data diambil dari `mocks/`, yang bentuknya persis sama dengan kontrak.
+- **Dengan backend:** jalankan backend, isi `BACKEND_URL` (misalnya `http://localhost:4000`), lalu set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend lewat rewrites Next.js, jadi tidak perlu CORS.
+
+Build produksi untuk demo:
+
+```bash
+NEXT_PUBLIC_API_TIRUAN=0 BACKEND_URL=http://localhost:4000 npm run build
+npm run start
+```
+
+`BACKEND_URL` dibaca saat build. Build produksi sengaja ditolak bila data tiruan masih aktif. Service worker hanya dipasang di build produksi, jadi fitur offline dan push diuji lewat `npm run start`, bukan `npm run dev`.
 
 | Perintah | Fungsi |
 | --- | --- |
 | `npm run dev` | Server pengembangan |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Pemeriksaan tipe TypeScript |
-| `npm run build` | Build produksi (`BACKEND_URL` dibaca saat build) |
+| `npm run build` | Build produksi |
+| `npm run start` | Menjalankan hasil build |
 | `npm run kontrak:ekspor` | Ekspor skema kontrak ke `docs/kontrak/*.schema.json` untuk backend |
 
-## Struktur
+### Struktur
 
 | Folder | Isi |
 | --- | --- |
 | `src/app/(situs)` | Halaman |
-| `src/komponen` | Komponen UI (`Atribusi`, `LabelLevel`, …) |
-| `src/klien` | Pemanggil `/api` dan saklar data tiruan |
+| `src/komponen` | Komponen UI bersama (`Atribusi`, `LabelLevel`, `BannerOffline`, …) |
+| `src/klien` | Pemanggil `/api`, saklar data tiruan, GPS, dan offline |
 | `src/kontrak` | Skema Zod semua permintaan dan respons |
+| `public/sw.js` | Service worker (cache dan push) |
 | `mocks/` | Data tiruan berbentuk persis kontrak |
-| `docs/kontrak/` | JSON Schema hasil ekspor |
+| `docs/` | PRD, kontrak API, dan JSON Schema hasil ekspor |
 
-Dokumen: [`docs/PRD.md`](docs/PRD.md), [`docs/KONTRAK-API.md`](docs/KONTRAK-API.md).
+## Atribusi dan lisensi
+
+### Sumber data
+
+| Data | Sumber |
+| --- | --- |
+| Status dan aktivitas gunung api, VAR, VEN, VONA, foto visual, helicorder, laporan khusus | MAGMA Indonesia, PVMBG (MAGMA Open API v2) |
+| Kajian gempa bumi | MAGMA Indonesia, PVMBG |
+| Tanggapan kejadian gerakan tanah | MAGMA Indonesia, PVMBG |
+| Zona KRB, kerentanan gerakan tanah, rawan gempa, zona tsunami, pemodelan | MAGMA Indonesia, PVMBG (Geohazard Location Awareness) |
+| Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) |
+| Peta dasar | © kontributor OpenStreetMap (ODbL) |
+
+Data ditampilkan sesuai sumber resmi, tanpa ditafsir ulang atau diprakirakan. Data pemodelan (`volcano_advisory`) selalu ditandai sementara dan tidak disajikan sebagai KRB. Penggunaan API tidak memberi hak milik atas API, data, maupun sistem MAGMA.
+
+Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tanggap Tangkas Tangguh Menghadapi Bencana", rekomendasi PVMBG di MAGMA Indonesia, dan panduan gempa dan tsunami BMKG. Sumber dicantumkan di setiap halaman.
+
+### Komponen pihak ketiga
+
+| Komponen | Versi | Lisensi |
+| --- | --- | --- |
+| Next.js | 16.5.1 | MIT |
+| React, React DOM | 19.3.1 | MIT |
+| Leaflet | 1.9.4 | BSD-2-Clause |
+| Lucide (lucide-react) | 1.89.0 | ISC |
+| Zod | 4.6.7 | MIT |
+| Fraunces, Plus Jakarta Sans, IBM Plex Mono (lewat `next/font`) | — | SIL Open Font License 1.1 |
+| Ubin peta OpenStreetMap | — | Data ODbL; mengikuti kebijakan pemakaian ubin OSM |
+
+Alat pengembangan: TypeScript (Apache-2.0), ESLint (MIT), tsx (MIT), `@types/leaflet` (MIT).
+
+### Karya sendiri
+
+Dibuat tim untuk Lentera Bumi, tidak diambil dari template, kit UI, atau desain pihak lain:
+
+- Konsep produk, arsitektur informasi, alur pengguna, dan teks antarmuka.
+- Palet Warm Brown, token warna dan gerak, serta komponen antarmuka.
+- Logo, ikon aplikasi, dan ikon gerakan tanah.
+- Isi Panduan Siaga dan artikel.
+
+### Penggunaan asisten kecerdasan artifisial
+
+| Asisten | Dipakai untuk |
+| --- | --- |
+| Claude (Anthropic), model Claude Opus 5.5, lewat Claude Code dan konektor Figma | Menyusun PRD, arsitektur informasi, dan teks antarmuka. Membangun layar dan komponen di Figma. Menulis dan meninjau kode frontend. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dan kode dengan endpoint dan ketentuannya. Meninjau kepatuhan terhadap aturan atribusi, privasi, dan aksesibilitas. |
+
+Semua keluaran AI ditinjau dan diputuskan oleh tim. Tim bertanggung jawab penuh atas kebenaran, keamanan, dan kepatuhan lisensi seluruh karya, termasuk bagian yang dibuat dengan bantuan AI, dan mampu menjelaskan setiap bagiannya.
+
+### Hak kekayaan intelektual
+
+Sesuai Peraturan Bagian 9, hak ekonomi atas desain, kode, dan dokumentasi Lentera Bumi dialihkan kepada PVMBG, Badan Geologi, Kementerian ESDM. Hak moral tetap pada tim. Komponen pihak ketiga tetap tunduk pada lisensinya masing-masing.
