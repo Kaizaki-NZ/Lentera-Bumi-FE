@@ -2,48 +2,29 @@
 
 import { ArrowRight, Check } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { offlineDidukung, pasangServiceWorker } from "@/klien/offline";
 import css from "./panduan.module.css";
-
-/** Harus sama dengan CACHE_PANDUAN di public/sw.js. */
-const CACHE_PANDUAN = "lentera-panduan-v1";
-const ALAMAT = "/panduan-siaga";
 
 type Tahap = "menyimpan" | "tersimpan" | "gagal";
 
 const tanpaLangganan = () => () => {};
-const didukung = () => "serviceWorker" in navigator && "caches" in window;
 
-/** Halaman ini beserta CSS, JS, dan hurufnya; semuanya dari origin sendiri. */
-function daftarBerkas() {
-  const aset = performance
-    .getEntriesByType("resource")
-    .map((e) => new URL(e.name))
-    .filter((u) => u.origin === location.origin && u.pathname.startsWith("/_next/static/"))
-    .map((u) => u.pathname + u.search);
-  return [ALAMAT, ...new Set(aset)];
-}
-
-async function simpan() {
-  await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  const cache = await caches.open(CACHE_PANDUAN);
-  // Satu berkas gagal tidak boleh membatalkan semuanya; yang wajib hanya halamannya.
-  const hasil = await Promise.allSettled(daftarBerkas().map((u) => cache.add(u)));
-  if (hasil[0].status === "rejected") throw hasil[0].reason;
-}
+/** Di `next dev` service worker tidak dipasang (lihat PasangOffline). */
+const AKTIF = process.env.NODE_ENV === "production";
 
 /**
- * Panduan disimpan otomatis saat halaman pertama kali dibuka (PRD R9).
+ * Panduan disimpan otomatis saat halaman pertama kali dibuka (PRD R9), bersama PasangOffline.
  * Tombol untuk menyimpan ulang, atau mencoba lagi bila gagal.
  */
 export function SimpanOffline() {
   // Di server dianggap didukung; tombol tetap nonaktif sampai penyimpanan otomatis selesai.
-  const bisa = useSyncExternalStore(tanpaLangganan, didukung, () => true);
+  const bisa = useSyncExternalStore(tanpaLangganan, () => AKTIF && offlineDidukung(), () => true);
   const [tahap, setTahap] = useState<Tahap>("menyimpan");
 
   const jalankan = useCallback(async () => {
     setTahap("menyimpan");
     try {
-      await simpan();
+      await pasangServiceWorker();
       setTahap("tersimpan");
     } catch {
       setTahap("gagal");

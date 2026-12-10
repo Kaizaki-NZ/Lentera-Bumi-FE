@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { default: "Lentera Bumi", template: "%s · Lentera Bumi" },
   description:
     "Status gunung api, gempa, dan gerakan tanah dari data resmi MAGMA Indonesia (PVMBG), dalam bahasa yang mudah dipahami.",
+  // iOS 16.4+: "Tambah ke Layar Utama" membuka situs sebagai aplikasi (PRD R10, syarat push R11).
+  appleWebApp: { capable: true, title: "Lentera Bumi", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

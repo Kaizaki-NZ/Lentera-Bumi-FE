@@ -1,0 +1,69 @@
+.halaman {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 40rem;
+  padding: var(--space-6) 0;
+}
+
+.alis {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.judul {
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+}
+
+.lead {
+  color: var(--text-secondary);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.tombolUtama,
+.tombolKedua {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--dur-cepat) var(--ease-out);
+}
+
+.tombolUtama {
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}
+
+.tombolKedua {
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.tombolUtama:active,
+.tombolKedua:active {
+  transform: scale(0.98);
+}
+
+.darurat {
+  font-size: 0.9375rem;
+}
+
+.darurat a {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}

@@ -72,7 +72,17 @@ async function ambil<S extends z.ZodType>(
       ? new GalatApi(gagal.data.galat.kode, res.status, gagal.data.galat.pesan, retry)
       : new GalatApi("GALAT_SERVER", res.status, "Terjadi galat di server. Coba lagi sebentar lagi.", retry);
   }
-  return skema.parse(json);
+  const hasil = skema.parse(json);
+  // Service worker memberi tanda ini saat offline dan data diambil dari cache (public/sw.js).
+  if (res.headers.get("X-Lentera-Cache") === "lama") tandaiLama(hasil);
+  return hasil;
+}
+
+function tandaiLama(hasil: unknown) {
+  if (hasil && typeof hasil === "object" && "meta" in hasil) {
+    const meta = (hasil as { meta: { basi: boolean } }).meta;
+    meta.basi = true;
+  }
 }
 
 const qs = (p: Record<string, string | number | undefined>) => {

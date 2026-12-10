@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BannerOffline } from "@/komponen/BannerOffline";
+import { PasangOffline } from "@/komponen/PasangOffline";
 import { NavUtama } from "./NavUtama";
 import css from "./situs.module.css";
 
@@ -14,9 +16,11 @@ export default function LayoutSitus({ children }: LayoutProps<"/">) {
         </Link>
         <NavUtama />
       </header>
+      <BannerOffline />
       <main id="isi" className={css.isi}>
         {children}
       </main>
+      <PasangOffline />
     </>
   );
 }
