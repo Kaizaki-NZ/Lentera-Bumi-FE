@@ -1,60 +1,114 @@
 # Atribusi, lisensi, dan penggunaan AI — Lentera Bumi
 
-> Draf untuk README. Belum dimasukkan. Bagian bertanda **[cek]** perlu diverifikasi tim, dan bagian bertanda **[isi]** diisi saat implementasi kode.
+Daftar sumber data, komponen pihak ketiga (SBOM), karya sendiri, dan penggunaan asisten AI untuk frontend dan backend Lentera Bumi. Disusun untuk Peraturan 6.5 dan 9.6 serta Ketentuan Teknis 10.1–10.7 MAGMA API Hackathon 2026. Ringkasannya ada di README.
 
 ## 1. Sumber data
 
 | Data | Sumber | Ketentuan |
 | --- | --- | --- |
-| Status dan tingkat aktivitas gunung api, VAR, VEN, VONA, laporan visual dan seismik | MAGMA Indonesia, PVMBG (MAGMA Open API v2) | Ditampilkan sesuai sumber resmi, tanpa ditafsir ulang atau diprakirakan. Penggunaan tidak memberi hak milik atas API, data, maupun sistem MAGMA. |
-| Kajian gempa bumi dirasakan dan M>5 | MAGMA Indonesia, PVMBG | Sama seperti di atas |
+| Status dan tingkat aktivitas gunung api, VAR, VEN, VONA, foto visual, helicorder, laporan khusus | MAGMA Indonesia, PVMBG (MAGMA Open API v2) | Ditampilkan sesuai sumber resmi, tanpa ditafsir ulang atau diprakirakan. Penggunaan tidak memberi hak milik atas API, data, maupun sistem MAGMA. |
+| Kajian gempa bumi | MAGMA Indonesia, PVMBG | Sama seperti di atas |
 | Tanggapan kejadian gerakan tanah | MAGMA Indonesia, PVMBG | Sama seperti di atas |
-| Zona KRB, kerentanan gerakan tanah, rawan gempa, zona tsunami, pemodelan lahar | MAGMA Indonesia, PVMBG (Geohazard Location Awareness, WMS) | Data pemodelan (`volcano_advisory`) selalu ditandai sementara dan tidak disajikan sebagai KRB. |
-| Daftar provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) | Sama seperti di atas |
+| Zona KRB, kerentanan gerakan tanah, rawan gempa, zona tsunami, pemodelan | MAGMA Indonesia, PVMBG (Geohazard Location Awareness) | Data pemodelan (`volcano_advisory`) selalu ditandai sementara dan tidak disajikan sebagai KRB. |
+| Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) | Sama seperti di atas |
+| Peta dasar | © kontributor OpenStreetMap | Data ODbL; ubin mengikuti kebijakan pemakaian ubin OSM |
 
-Setiap tampilan data mencantumkan "MAGMA Indonesia, PVMBG", waktu terbit atau pembaruan, dan pernyataan bahwa Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Data contoh pada desain ditandai "Data ilustrasi".
+Setiap tampilan data mencantumkan "MAGMA Indonesia, PVMBG", waktu terbit atau pembaruan, dan pernyataan bahwa Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Hanya backend yang memanggil MAGMA; frontend tidak pernah memanggilnya langsung.
 
-## 2. Komponen dan aset pihak ketiga
+Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tanggap Tangkas Tangguh Menghadapi Bencana", rekomendasi PVMBG di MAGMA Indonesia, dan panduan gempa dan tsunami BMKG. Sumber dicantumkan di setiap halaman.
 
-| Komponen | Versi | Sumber | Lisensi |
-| --- | --- | --- | --- |
-| Fraunces (huruf judul) | [isi] | https://fonts.google.com/specimen/Fraunces | SIL Open Font License 1.1 |
-| Plus Jakarta Sans (huruf isi) | [isi] | https://fonts.google.com/specimen/Plus+Jakarta+Sans | SIL Open Font License 1.1 |
-| IBM Plex Mono (huruf data) | [isi] | https://fonts.google.com/specimen/IBM+Plex+Mono | SIL Open Font License 1.1 |
-| Lucide (ikon, 24 px, garis 1,75) | [isi] | https://lucide.dev | ISC |
-| Natural Earth 1:110m (garis pantai peta Indonesia) | 1:110m | https://www.naturalearthdata.com, diambil lewat world.geo.json | Domain publik. Lisensi repositori world.geo.json: [cek] |
+## 2. Ringkasan kepatuhan open source
 
-Pustaka kode (Next.js, Leaflet, Serwist, web-push, dan lainnya) ditambahkan ke tabel ini saat implementasi, lengkap dengan versinya. [isi]
+- Semua komponen runtime, frontend dan backend, berlisensi open source dengan lisensi yang jelas.
+- Tidak ada SDK proprietary. Backend memakai Supabase hanya sebagai PostgreSQL lewat driver `pg` standar, dan bisa dipindah ke PostgreSQL self-host (`postgres:16-alpine`) tanpa mengubah kode.
+- Tidak ada komponen GPL atau AGPL, tidak ada layanan AI/LLM saat aplikasi berjalan, dan tidak ada SDK Firebase/FCM. Push memakai Web Push VAPID standar.
+- `npm audit --omit=dev` backend: 0 kerentanan (laporan tim backend).
 
-## 3. Karya sendiri
+## 3. Frontend
 
-Berikut dibuat oleh tim untuk Lentera Bumi dan tidak diambil dari template, kit UI, atau desain pihak lain:
+### Runtime dan dependensi produksi
 
-- Konsep produk, arsitektur informasi, dan alur pengguna.
-- Teks antarmuka.
+| Komponen | Versi | Sumber | Lisensi | Peran |
+| --- | --- | --- | --- | --- |
+| Node.js | 22 (image `node:22-alpine`) | https://nodejs.org | MIT | Runtime server Next.js |
+| Next.js | 16.5.1 | https://nextjs.org | MIT | Kerangka aplikasi, rewrites `/api/*` ke backend, header keamanan |
+| React, React DOM | 19.3.1 | https://react.dev | MIT | Antarmuka |
+| Leaflet | 1.9.4 | https://leafletjs.com | BSD-2-Clause | Peta Risiko dan pilih titik di peta |
+| Lucide (`lucide-react`) | 1.89.0 | https://lucide.dev | ISC | Ikon |
+| Zod | 4.6.7 | https://zod.dev | MIT | Skema kontrak API dan validasi respons |
+| Fraunces, Plus Jakarta Sans, IBM Plex Mono | lewat `next/font` | https://fonts.google.com | SIL Open Font License 1.1 | Huruf judul, isi, dan data; di-host sendiri saat build |
+
+### Alat pengembangan
+
+| Komponen | Versi | Lisensi |
+| --- | --- | --- |
+| TypeScript | 5.9.3 | Apache-2.0 |
+| ESLint, `eslint-config-next` | 10.16.0, 16.5.1 | MIT |
+| tsx | 4.23.15 | MIT |
+| `@types/leaflet`, `@types/node`, `@types/react`, `@types/react-dom` | 1.9.23, 20, 19, 19 | MIT |
+
+## 4. Backend
+
+Disalin dari SBOM repo backend.
+
+### Runtime dan infrastruktur
+
+| Komponen | Versi | Sumber | Lisensi | Peran |
+| --- | --- | --- | --- | --- |
+| Node.js (termasuk `node:sqlite`) | >= 22.13.0 (image `node:24-alpine`) | https://nodejs.org | MIT | Runtime dan cadangan SQLite bawaan |
+| PostgreSQL | 17.12 (Supabase Cloud, Singapura) / 16-alpine (self-host) | https://www.postgresql.org | PostgreSQL License | Cache, token terenkripsi, langganan push, status worker |
+| Caddy (templat reverse proxy) | 2.x | https://caddyserver.com | Apache-2.0 | Terminasi HTTPS dan penimpaan `X-Forwarded-For` |
+
+### Dependensi produksi
+
+| Paket | Versi | Sumber | Lisensi | Peran |
+| --- | --- | --- | --- | --- |
+| `fastify` | 5.12.8 | https://fastify.dev | MIT | Server HTTP dan logging terstruktur |
+| `@fastify/helmet` | 13.2.1 | https://github.com/fastify/fastify-helmet | MIT | Header keamanan HTTP |
+| `zod` | 4.6.7 | https://zod.dev | MIT | Validasi query, body, dan env |
+| `pg` | 8.23.1 | https://github.com/brianc/node-postgres | MIT | Driver PostgreSQL |
+| `web-push` | 3.6.7 | https://github.com/web-push-libs/web-push | MPL-2.0 (tidak dimodifikasi) | Pengiriman Web Push VAPID |
+| `sanitize-html` | 2.18.2 | https://github.com/apostrophecms/sanitize-html | MIT | Sanitasi HTML dengan daftar putih tag |
+| `sharp` | 0.35.6 | https://sharp.pixelplumbing.com | Apache-2.0; binari libvips bawaan LGPL-3.0-or-later | Kompresi dan resize gambar besar di proxy `/api/gambar` |
+| `fast-xml-parser` | 5.12.1 | https://github.com/NaturalIntelligence/fast-xml-parser | MIT | Parser XML CAP dan Atom, `processEntities: false` |
+
+### Alat pengembangan dan pengujian
+
+| Paket | Versi | Lisensi |
+| --- | --- | --- |
+| `typescript` | 5.9.3 | Apache-2.0 |
+| `tsx` | 4.23.15 | MIT |
+| `vitest` | 3.2.7 | MIT |
+| `ajv`, `ajv-formats` | 8.20.0, 3.0.1 | MIT |
+| `@types/node`, `@types/pg`, `@types/sanitize-html`, `@types/web-push` | 22.20.8, 8.23.1, 2.16.2, 3.6.4 | MIT |
+
+## 5. Karya sendiri
+
+Dibuat tim untuk Lentera Bumi, tidak diambil dari template, kit UI, atau desain pihak lain:
+
+- Konsep produk, arsitektur informasi, alur pengguna, dan teks antarmuka.
 - Palet Warm Brown, token warna dan gerak, serta komponen antarmuka.
-- Logo Lentera Bumi.
-- Ilustrasi peta titik.
+- Logo, ikon aplikasi, dan ikon gerakan tanah (Lucide tidak menyediakan ikon longsor).
+- Isi Panduan Siaga dan artikel.
+- Kode frontend dan backend.
 
-Ikon gerakan tanah (`Icon/landslide`) digambar sendiri karena Lucide tidak menyediakan ikon longsor. [cek]
+Ilustrasi peta titik di desain Figma memakai garis pantai Natural Earth 1:110m (domain publik, https://www.naturalearthdata.com), diambil lewat world.geo.json. Ilustrasi ini tidak dipakai di aplikasi.
 
-## 4. Penggunaan asisten kecerdasan artifisial
+## 6. Penggunaan asisten kecerdasan artifisial
 
-| Asisten | Dipakai untuk |
-| --- | --- |
-| Claude (Anthropic), model Claude Opus 5.5, lewat aplikasi Claude Code dan konektor Figma | Menyusun arsitektur informasi dan teks antarmuka. Membangun layar dan komponen di Figma lewat Plugin API. Menyusun spesifikasi keadaan interaksi dan gerak. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dengan endpoint dan ketentuan yang ada. Meninjau kepatuhan desain terhadap aturan atribusi, privasi, dan aksesibilitas. |
+| Asisten | Bagian | Dipakai untuk |
+| --- | --- | --- |
+| Claude (Anthropic), model Claude Opus 5.5, lewat Claude Code dan konektor Figma | Desain dan frontend | Menyusun PRD, arsitektur informasi, dan teks antarmuka. Membangun layar dan komponen di Figma. Menulis dan meninjau kode frontend. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dan kode dengan endpoint dan ketentuannya. Meninjau kepatuhan terhadap aturan atribusi, privasi, keamanan, dan aksesibilitas. |
+| Google Antigravity (Gemini) | Backend | Merancang arsitektur backend dan kerangka TypeScript/Fastify. Menormalkan keanehan data MAGMA API v2. Memperkuat kontrol keamanan (anti-SSRF, sanitasi HTML, anti-XXE, RLS, redaksi log). Menyusun uji Vitest dan Ajv. Menulis dokumentasi teknis dan SBOM. |
 
-Semua keluaran AI ditinjau dan diputuskan oleh tim. Tim bertanggung jawab penuh atas kebenaran, keamanan, dan kepatuhan lisensi seluruh karya, termasuk bagian yang dibuat dengan bantuan AI, dan mampu menjelaskan setiap bagiannya.
+Lentera Bumi **tidak memanggil layanan AI atau LLM apa pun saat berjalan**. Data, status, rekomendasi, dan isi notifikasi berasal dari MAGMA Open API v2 secara deterministik, tanpa perubahan makna, prakiraan, atau skor buatan.
 
-Asisten AI lain yang dipakai saat pengembangan kode dicatat di sini. [isi]
+Semua keluaran AI ditinjau dan diputuskan oleh tim, lalu diuji (lint, typecheck, uji otomatis, `npm audit`, dan uji langsung). Tim bertanggung jawab penuh atas kebenaran, keamanan, dan kepatuhan lisensi seluruh karya, termasuk bagian yang dibuat dengan bantuan AI, dan mampu menjelaskan setiap bagiannya. Tidak ada kredensial MAGMA atau dokumen NDA di kode sumber, repositori, maupun image Docker.
 
-## 5. Alat bantu pengembangan
+## 7. Alat bantu pengembangan
 
-Alat-alat ini tidak termasuk kewajiban open source menurut Ketentuan Teknis angka 10.3:
+Alat ini tidak termasuk kewajiban open source menurut Ketentuan Teknis angka 10.3: Figma (desain dan prototipe), Claude Code, dan Google Antigravity (asisten AI).
 
-- Figma, untuk desain dan prototipe.
-- Claude Code, sebagai asisten AI.
+## 8. Hak kekayaan intelektual
 
-## 6. Hak kekayaan intelektual
-
-Sesuai Peraturan Bagian 9, hak ekonomi atas desain, kode, dan dokumentasi Lentera Bumi dialihkan kepada PVMBG, Badan Geologi, Kementerian ESDM. Hak moral tetap pada tim. Komponen pihak ketiga di atas tetap tunduk pada lisensinya masing-masing.
+Sesuai Peraturan Bagian 9, hak ekonomi atas desain, kode, dan dokumentasi Lentera Bumi dialihkan kepada PVMBG, Badan Geologi, Kementerian ESDM. Hak moral tetap pada tim. Komponen pihak ketiga tetap tunduk pada lisensinya masing-masing.

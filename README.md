@@ -176,9 +176,24 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 | Zod | 4.6.7 | MIT |
 | Fraunces, Plus Jakarta Sans, IBM Plex Mono (lewat `next/font`) | — | SIL Open Font License 1.1 |
 | Ubin peta OpenStreetMap | — | Data ODbL; mengikuti kebijakan pemakaian ubin OSM |
-| PostgreSQL di Supabase (dipakai backend) | [isi versi] | PostgreSQL License; Supabase Apache-2.0 |
 
 Alat pengembangan: TypeScript (Apache-2.0), ESLint (MIT), tsx (MIT), `@types/leaflet` (MIT).
+
+Backend (repo terpisah):
+
+| Komponen | Versi | Lisensi |
+| --- | --- | --- |
+| Node.js | >= 22.13.0 | MIT |
+| PostgreSQL (Supabase Cloud, dipakai sebagai PostgreSQL biasa) | 17.12 | PostgreSQL License |
+| Fastify, `@fastify/helmet` | 5.12.8, 13.2.1 | MIT |
+| Zod | 4.6.7 | MIT |
+| `pg` | 8.23.1 | MIT |
+| `web-push` | 3.6.7 | MPL-2.0 (tidak dimodifikasi) |
+| `sanitize-html` | 2.18.2 | MIT |
+| `sharp` | 0.35.6 | Apache-2.0; binari libvips LGPL-3.0-or-later |
+| `fast-xml-parser` | 5.12.1 | MIT |
+
+Tidak ada komponen GPL atau AGPL dan tidak ada SDK proprietary. Daftar lengkap dengan sumber, peran, dan alat uji ada di [`docs/ATRIBUSI-DAN-LISENSI.md`](docs/ATRIBUSI-DAN-LISENSI.md).
 
 ### Karya sendiri
 
@@ -193,7 +208,10 @@ Dibuat tim untuk Lentera Bumi, tidak diambil dari template, kit UI, atau desain 
 
 | Asisten | Dipakai untuk |
 | --- | --- |
-| Claude (Anthropic), model Claude Opus 5.5, lewat Claude Code dan konektor Figma | Menyusun PRD, arsitektur informasi, dan teks antarmuka. Membangun layar dan komponen di Figma. Menulis dan meninjau kode frontend. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dan kode dengan endpoint dan ketentuannya. Meninjau kepatuhan terhadap aturan atribusi, privasi, dan aksesibilitas. |
+| Claude (Anthropic), model Claude Opus 5.5, lewat Claude Code dan konektor Figma (desain dan frontend) | Menyusun PRD, arsitektur informasi, dan teks antarmuka. Membangun layar dan komponen di Figma. Menulis dan meninjau kode frontend. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dan kode dengan endpoint dan ketentuannya. Meninjau kepatuhan terhadap aturan atribusi, privasi, dan aksesibilitas. |
+| Google Antigravity (Gemini) (backend) | Merancang arsitektur backend dan kerangka TypeScript/Fastify. Menormalkan keanehan data MAGMA API v2. Memperkuat kontrol keamanan (anti-SSRF, sanitasi HTML, anti-XXE, RLS, redaksi log). Menyusun uji otomatis dan menulis dokumentasi teknis serta SBOM. |
+
+Lentera Bumi tidak memanggil layanan AI atau LLM apa pun saat berjalan. Data, status, rekomendasi, dan isi notifikasi berasal dari MAGMA Open API v2 tanpa perubahan makna, prakiraan, atau skor buatan.
 
 Semua keluaran AI ditinjau dan diputuskan oleh tim. Tim bertanggung jawab penuh atas kebenaran, keamanan, dan kepatuhan lisensi seluruh karya, termasuk bagian yang dibuat dengan bantuan AI, dan mampu menjelaskan setiap bagiannya.
 
