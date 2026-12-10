@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ChevronRight, Search } from "lucide-react";
-import type { TanggapanGerakanTanah } from "@/kontrak";
-import { hari } from "../gempa/format-gempa";
-import { kerentananSah, tingkatKerentanan, wilayah, wilayahRinci } from "./format-gerakan-tanah";
+import { AlertTriangle, CheckCircle2, Search } from "lucide-react";
+import { kerentananSah, tingkatKerentanan } from "./format-gerakan-tanah";
 import css from "./gerakan-tanah.module.css";
 
 /**
@@ -42,32 +39,6 @@ export function StatusTanggapan({ rekomendasi }: { rekomendasi: string | null })
   );
 }
 
-/** Satu tanggapan kejadian, menaut ke halaman detailnya. */
-export function BarisGerakanTanah({ g }: { g: TanggapanGerakanTanah }) {
-  return (
-    <Link href={`/gerakan-tanah/${encodeURIComponent(g.id)}`} className={css.baris}>
-      <span className={css.selLokasi}>
-        <span className={css.barisJudul}>{wilayah(g)}</span>
-        <span className={css.barisKet}>{wilayahRinci(g)}</span>
-      </span>
-      <span className={css.selKejadian}>
-        <span className={css.barisWaktu}>
-          {hari(g.waktu)} · {g.waktu.lokal.slice(11, 16)} {g.waktu.zona}
-        </span>
-        <span className={css.deskripsi}>{g.deskripsi}</span>
-      </span>
-      <span className={css.selKerentanan}>
-        <span className={css.labelSel}>Kerentanan</span>
-        <MeterKerentanan teks={g.kerentanan} />
-      </span>
-      <span className={css.selTanggapan}>
-        <span className={css.labelSel}>Tanggapan</span>
-        <StatusTanggapan rekomendasi={g.rekomendasi} />
-      </span>
-    </Link>
-  );
-}
-
 const TANDA = [
   "Retakan baru di tanah atau dinding rumah",
   "Pintu dan jendela tiba-tiba sulit dibuka",
@@ -90,10 +61,6 @@ export function TandaAwal() {
             <li key={t}>{t}</li>
           ))}
         </ul>
-        <Link href="/panduan-siaga?bahaya=longsor" className={css.tautanPanah}>
-          Panduan lengkap tanah longsor
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
       </section>
       <section className={css.kartuTindakan} aria-labelledby="judul-tindakan">
         <h2 id="judul-tindakan" className={css.tindakanJudul}>

@@ -2,15 +2,15 @@
 
 import "leaflet/dist/leaflet.css";
 import type { CircleMarker, LatLngBoundsExpression, Layer, Map as PetaLeaflet, Marker } from "leaflet";
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import type { Titik } from "@/kontrak";
 import type { TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
 
-/** Seluruh Indonesia, dari Sabang sampai Merauke. */
-const INDONESIA: LatLngBoundsExpression = [
-  [-11, 94.5],
-  [6.5, 141.5],
+/** Batas gambar daratan (equirectangular), sama dengan peta di beranda dan Figma. */
+const DARATAN: LatLngBoundsExpression = [
+  [-9.31, 94.6],
+  [6.38, 139.76],
 ];
 
 export type Batas = { selatan: number; barat: number; utara: number; timur: number };
@@ -21,6 +21,10 @@ type Props = {
   titikSaya: Titik | null;
   onPilih: (id: string | null) => void;
   onBatas: (batas: Batas) => void;
+  /** Posisi piksel penanda terpilih di dalam wadah peta, untuk menempelkan kartu. */
+  onPosisi: (posisi: { x: number; y: number } | null) => void;
+  /** Diisi objek peta Leaflet, agar tombol perbesar/perkecil di luar komponen bisa memakainya. */
+  kendali: RefObject<PetaLeaflet | null>;
 };
 
 /** Warna diambil dari token CSS agar sama dengan label level di seluruh situs. */
@@ -33,7 +37,7 @@ function token(nama: string) {
  * Leaflet menyentuh `window` saat dimuat, jadi diimpor di dalam efek, hanya di browser.
  * Penanda tidak bisa difokus keyboard; daftar di samping adalah padanannya.
  */
-export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
+export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, kendali }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const peta = useRef<PetaLeaflet | null>(null);
   const lapisan = useRef<Layer[]>([]);
@@ -42,10 +46,24 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
   // Peta dibuat sekali; callback terbaru dibaca lewat ref.
   const onPilihTerbaru = useRef(onPilih);
   const onBatasTerbaru = useRef(onBatas);
+  const onPosisiTerbaru = useRef(onPosisi);
+  const terpilihTerbaru = useRef(terpilih);
 
   useEffect(() => {
     onPilihTerbaru.current = onPilih;
     onBatasTerbaru.current = onBatas;
+    onPosisiTerbaru.current = onPosisi;
+    terpilihTerbaru.current = terpilih;
+  });
+
+  /** Laporkan posisi piksel penanda terpilih; dipanggil saat pilihan berubah dan saat peta bergeser. */
+  const laporPosisi = useRef(() => {
+    const p = peta.current;
+    const id = terpilihTerbaru.current;
+    const m = id ? penanda.current.get(id) : undefined;
+    if (!p || !m) return onPosisiTerbaru.current(null);
+    const pt = p.latLngToContainerPoint(m.getLatLng());
+    onPosisiTerbaru.current({ x: pt.x, y: pt.y });
   });
 
   // Buat peta sekali.
@@ -53,14 +71,24 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
     let batal = false;
     void import("leaflet").then((L) => {
       if (batal || !wadah.current) return;
-      const p = L.map(wadah.current, { zoomControl: false, minZoom: 4, maxBounds: [[-20, 85], [15, 150]] });
-      p.fitBounds(INDONESIA);
-      L.control.zoom({ position: "topright", zoomInTitle: "Perbesar", zoomOutTitle: "Perkecil" }).addTo(p);
+      const p = L.map(wadah.current, {
+        zoomControl: false,
+        zoomSnap: 0.25,
+        minZoom: 3,
+        maxBounds: [[-20, 85], [15, 150]],
+      });
+      p.fitBounds(DARATAN, { padding: [32, 32] });
+      // Tampilan nasional memakai daratan statis seperti desain. Ubin OSM baru muncul saat diperbesar,
+      // untuk membantu warga mengenali jalan dan desa di sekitar penanda.
+      L.imageOverlay("/gambar/daratan-terang.svg", DARATAN, { interactive: false }).addTo(p);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        minZoom: 7,
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(p);
       p.attributionControl.setPrefix(false);
+      p.on("move zoom", () => laporPosisi.current());
+      kendali.current = p;
 
       const laporBatas = () => {
         const b = p.getBounds();
@@ -77,8 +105,9 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
       batal = true;
       peta.current?.remove();
       peta.current = null;
+      kendali.current = null;
     };
-  }, []);
+  }, [kendali]);
 
   // Gambar ulang penanda saat data atau lapisan berubah.
   useEffect(() => {
@@ -107,6 +136,17 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
         const urutan = [...titik].sort((a, b) => (a.lapisan === "gunung" ? 1 : 0) - (b.lapisan === "gunung" ? 1 : 0));
         for (const t of urutan) {
           let m: CircleMarker | Marker;
+          if (t.lapisan === "gunung" && t.level && t.level.angka >= 3) {
+            // Level III–IV diberi halo, seperti Map/Penanda di desain.
+            const halo = L.circleMarker([t.titik.lat, t.titik.lng], {
+              radius: 14 + t.level.angka * 2,
+              stroke: false,
+              fillColor: warnaLevel[t.level.angka],
+              fillOpacity: 0.22,
+              interactive: false,
+            }).addTo(p);
+            lapisan.current.push(halo);
+          }
           if (t.lapisan === "gunung" && t.level) {
             m = L.circleMarker([t.titik.lat, t.titik.lng], {
               radius: 6 + t.level.angka * 1.5,
@@ -147,6 +187,7 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
           lapisan.current.push(m);
           penanda.current.set(t.id, m);
         }
+        laporPosisi.current();
       });
 
     gambar();
@@ -165,6 +206,10 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
     if (!m) return;
     const tujuan = m.getLatLng();
     if (!p.getBounds().pad(-0.2).contains(tujuan)) p.flyTo(tujuan, Math.max(p.getZoom(), 7), { duration: 0.6 });
+  }, [terpilih]);
+
+  useEffect(() => {
+    laporPosisi.current();
   }, [terpilih]);
 
   // Titik GPS warga: hanya di memori, hanya untuk memusatkan peta.

@@ -1,4 +1,10 @@
-import { ArrowRight, Check, ExternalLink, TriangleAlert, WifiOff } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ExternalLink,
+  TriangleAlert,
+  WifiOff,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,21 +16,27 @@ export function generateStaticParams() {
   return ARTIKEL.map((a) => ({ slug: a.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/artikel/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/artikel/[slug]">): Promise<Metadata> {
   const a = cariArtikel((await params).slug);
   return a ? { title: a.judul, description: a.ringkas } : {};
 }
 
-export default async function HalamanBacaArtikel({ params }: PageProps<"/artikel/[slug]">) {
+export default async function HalamanBacaArtikel({
+  params,
+}: PageProps<"/artikel/[slug]">) {
   const a = cariArtikel((await params).slug);
   if (!a) notFound();
   const urutan = ARTIKEL.indexOf(a);
   const bacaJuga = ARTIKEL.filter((x) => x !== a)
-    .sort((x, y) => Number(y.bahaya === a.bahaya) - Number(x.bahaya === a.bahaya))
+    .sort(
+      (x, y) => Number(y.bahaya === a.bahaya) - Number(x.bahaya === a.bahaya),
+    )
     .slice(0, 3);
 
   return (
-    <article className={css.halaman}>
+    <article className={css.halaman} data-penuh>
       <nav aria-label="Lokasi halaman" className={css.remah}>
         <Link href="/">Beranda</Link>
         <span aria-hidden="true">/</span>
@@ -82,7 +94,11 @@ export default async function HalamanBacaArtikel({ params }: PageProps<"/artikel
         </nav>
 
         <div className={css.isiBaca}>
-          <section id="ringkasan" className={css.intisari} aria-labelledby="judul-ringkasan">
+          <section
+            id="ringkasan"
+            className={css.intisari}
+            aria-labelledby="judul-ringkasan"
+          >
             <h2 id="judul-ringkasan" className={css.alis}>
               Ringkasan 30 detik
             </h2>
@@ -97,7 +113,12 @@ export default async function HalamanBacaArtikel({ params }: PageProps<"/artikel
           </section>
 
           {a.bagian.map((b) => (
-            <section key={b.id} id={b.id} className={css.bagian} aria-labelledby={`judul-${b.id}`}>
+            <section
+              key={b.id}
+              id={b.id}
+              className={css.bagian}
+              aria-labelledby={`judul-${b.id}`}
+            >
               <p className={css.alis}>{b.alis}</p>
               <h2 id={`judul-${b.id}`} className={css.bagianJudul}>
                 {b.judul}
@@ -129,7 +150,11 @@ export default async function HalamanBacaArtikel({ params }: PageProps<"/artikel
             </Link>
           )}
 
-          <section id="sumber" className={css.sumber} aria-labelledby="judul-sumber-artikel">
+          <section
+            id="sumber"
+            className={css.sumber}
+            aria-labelledby="judul-sumber-artikel"
+          >
             <h2 id="judul-sumber-artikel" className={css.alis}>
               Sumber
             </h2>
@@ -149,8 +174,8 @@ export default async function HalamanBacaArtikel({ params }: PageProps<"/artikel
               ))}
             </ul>
             <p className={css.penafian}>
-              Artikel ini panduan umum, bukan kanal peringatan resmi PVMBG. Saat bencana, ikuti arahan BPBD dan petugas
-              setempat.
+              Artikel ini panduan umum, bukan kanal peringatan resmi PVMBG. Saat
+              bencana, ikuti arahan BPBD dan petugas setempat.
             </p>
           </section>
         </div>
@@ -159,7 +184,10 @@ export default async function HalamanBacaArtikel({ params }: PageProps<"/artikel
           <div className={css.kotakPasir}>
             <WifiOff size={20} aria-hidden="true" />
             <p className={css.catatanJudul}>Bisa dibaca tanpa sinyal</p>
-            <p>Artikel yang pernah Anda buka di aplikasi terpasang tetap bisa dibaca saat sinyal hilang.</p>
+            <p>
+              Artikel yang pernah Anda buka di aplikasi terpasang tetap bisa
+              dibaca saat sinyal hilang.
+            </p>
           </div>
         </aside>
       </div>

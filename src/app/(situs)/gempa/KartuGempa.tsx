@@ -214,3 +214,38 @@ export function PanelPosisi({ g }: { g: Gempa }) {
     </figure>
   );
 }
+
+/* ───── Peta episenter (panel kanan di daftar gempa) ───── */
+
+/** Rentang gambar daratan-terang.svg, sama dengan posisi() di beranda. */
+const PETA_BARAT = 94.6;
+const PETA_LEBAR = 45.16;
+const PETA_UTARA = 6.38;
+const PETA_TINGGI = 15.69;
+
+/**
+ * Peta/Indonesia yang diperbesar di sekitar pusat gempa (seperti desain). Lingkaran di sekitar titik
+ * hanya penanda posisi, bukan jangkauan guncangan: MAGMA tidak memberi data jangkauan per wilayah.
+ */
+export function PetaEpisenter({ g }: { g: Gempa }) {
+  const x = ((g.titik.lng - PETA_BARAT) / PETA_LEBAR) * 100;
+  const y = ((PETA_UTARA - g.titik.lat) / PETA_TINGGI) * 100;
+  return (
+    <figure className={css.episenter}>
+      <div className={css.episenterPeta} style={{ transform: `translate(-${x}%, -${y}%)` }} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- SVG statis dari desain */}
+        <img src="/gambar/daratan-terang.svg" width={715.844} height={248.416} alt="" />
+      </div>
+      <span className={css.episenterCincin} data-ukuran="besar" aria-hidden="true" />
+      <span className={css.episenterCincin} data-ukuran="sedang" aria-hidden="true" />
+      <span className={css.episenterCincin} data-ukuran="kecil" aria-hidden="true" />
+      <span className={css.episenterTitik} aria-hidden="true" />
+      <span className={css.episenterLabel} aria-hidden="true">
+        Pusat gempa
+      </span>
+      <figcaption className={css.episenterKet}>
+        Lingkaran hanya penanda posisi, bukan jangkauan guncangan
+      </figcaption>
+    </figure>
+  );
+}

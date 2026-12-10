@@ -2,8 +2,24 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Activity, Bell, LocateFixed, Map as IkonPeta, MapPin, Mountain, ShieldCheck, TriangleAlert, Waves } from "lucide-react";
-import type { HasilCekTitik, HasilCekWilayah, LokasiLangganan, Meta, Titik } from "@/kontrak";
+import {
+  Activity,
+  Bell,
+  LocateFixed,
+  Map as IkonPeta,
+  MapPin,
+  Mountain,
+  ShieldCheck,
+  TriangleAlert,
+  Waves,
+} from "lucide-react";
+import type {
+  HasilCekTitik,
+  HasilCekWilayah,
+  LokasiLangganan,
+  Meta,
+  Titik,
+} from "@/kontrak";
 import { api } from "@/klien/api";
 import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
@@ -18,13 +34,26 @@ import { LabelLevel } from "@/komponen/LabelLevel";
 import { LembarPantau } from "@/komponen/LembarPantau";
 import css from "./cek-lokasi.module.css";
 
-type Pilihan = { jenis: "titik"; titik: Titik; dariPeta?: boolean } | { jenis: "wilayah"; id: string };
-type Props = { pilihan: Pilihan; onGanti: () => void; onGps: (t: Titik) => void; onPeta?: () => void };
+type Pilihan =
+  | { jenis: "titik"; titik: Titik; dariPeta?: boolean }
+  | { jenis: "wilayah"; id: string };
+type Props = {
+  pilihan: Pilihan;
+  onGanti: () => void;
+  onGps: (t: Titik) => void;
+  onPeta?: () => void;
+};
 
 export function Hasil({ pilihan, onGanti, onGps, onPeta }: Props) {
-  const kunci = pilihan.jenis === "titik" ? `titik:${pilihan.titik.lat},${pilihan.titik.lng}` : `wilayah:${pilihan.id}`;
+  const kunci =
+    pilihan.jenis === "titik"
+      ? `titik:${pilihan.titik.lat},${pilihan.titik.lng}`
+      : `wilayah:${pilihan.id}`;
   const data = useData<{ data: HasilCekTitik | HasilCekWilayah; meta: Meta }>(
-    () => (pilihan.jenis === "titik" ? api.cekLokasi.titik(pilihan.titik) : api.cekLokasi.kecamatan(pilihan.id)),
+    () =>
+      pilihan.jenis === "titik"
+        ? api.cekLokasi.titik(pilihan.titik)
+        : api.cekLokasi.kecamatan(pilihan.id),
     kunci,
   );
 
@@ -46,7 +75,11 @@ export function Hasil({ pilihan, onGanti, onGps, onPeta }: Props) {
         <h1 className={css.gagalJudul}>Hasil belum bisa ditampilkan</h1>
         <p>{data.galat.message}</p>
         <div className={css.aksi}>
-          <button type="button" className={css.tombolKedua} onClick={data.ulangi}>
+          <button
+            type="button"
+            className={css.tombolKedua}
+            onClick={data.ulangi}
+          >
             Coba lagi
           </button>
           <button type="button" className={css.tombolTeks} onClick={onGanti}>
@@ -67,12 +100,24 @@ export function Hasil({ pilihan, onGanti, onGps, onPeta }: Props) {
       dariPeta={pilihan.jenis === "titik" && Boolean(pilihan.dariPeta)}
     />
   ) : (
-    <HasilWilayah hasil={hasil} meta={meta} onGanti={onGanti} onGps={onGps} onPeta={onPeta} idKecamatan={pilihan.jenis === "wilayah" ? pilihan.id : null} />
+    <HasilWilayah
+      hasil={hasil}
+      meta={meta}
+      onGanti={onGanti}
+      onGps={onGps}
+      onPeta={onPeta}
+      idKecamatan={pilihan.jenis === "wilayah" ? pilihan.id : null}
+    />
   );
 }
 
 /** Pastikan teks dari sumber diakhiri tanda baca sebelum disambung kalimat lain. */
-const kalimat = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
+const kalimat = (t: string) => {
+  const bersih = t.trim();
+  // Huruf pertama dibesarkan karena kalimat ini berdiri sendiri; isinya tetap kutipan sumber.
+  const awal = bersih.charAt(0).toLocaleUpperCase("id-ID") + bersih.slice(1);
+  return /[.!?]$/.test(awal) ? awal : `${awal}.`;
+};
 
 /** Pindahkan fokus ke judul hasil agar pembaca layar langsung mendengar hasilnya. */
 function useFokusJudul() {
@@ -81,7 +126,13 @@ function useFokusJudul() {
   return ref;
 }
 
-function Alis({ children, onGanti }: { children: ReactNode; onGanti: () => void }) {
+function Alis({
+  children,
+  onGanti,
+}: {
+  children: ReactNode;
+  onGanti: () => void;
+}) {
   return (
     <div className={css.pahlawanAtas}>
       <p className={css.alisGelap}>
@@ -121,14 +172,21 @@ function HasilTitik({
     <>
       <section className={css.pahlawan} aria-labelledby="judul-hasil">
         <Alis onGanti={onGanti}>
-          {dariPeta ? "Titik pilihan" : "Lokasi Anda"} · {hurufJudul(hasil.kabupaten)}, {hurufJudul(hasil.provinsi)}
+          {dariPeta ? "Titik pilihan" : "Lokasi Anda"} ·{" "}
+          {hurufJudul(hasil.kabupaten)}, {hurufJudul(hasil.provinsi)}
         </Alis>
         <div className={css.pahlawanGrid}>
           <div className={css.pahlawanIsi}>
-            <h1 id="judul-hasil" ref={judulRef} tabIndex={-1} className={css.judulHasil}>
+            <h1
+              id="judul-hasil"
+              ref={judulRef}
+              tabIndex={-1}
+              className={css.judulHasil}
+            >
               {krb ? (
                 <>
-                  {subjek} masuk KRB {ROMAWI[krb.tingkat]} {gunung?.nama ?? "gunung api"}
+                  {subjek} masuk KRB {ROMAWI[krb.tingkat]}{" "}
+                  {gunung?.nama ?? "gunung api"}
                   {gunung && (
                     <>
                       , yang sedang <em>{gunung.level.label}</em>
@@ -144,12 +202,14 @@ function HasilTitik({
               {krb ? (
                 <>
                   {kalimat(krb.keterangan)}
-                  {krb.jarakKePuncakKm !== null && <> Jarak ke puncak sekitar {jarak(krb.jarakKePuncakKm)}.</>}
+                  {krb.jarakKePuncakKm !== null && (
+                    <> Jarak ke puncak sekitar {jarak(krb.jarakKePuncakKm)}.</>
+                  )}
                 </>
               ) : terdekat ? (
                 <>
-                  Gunung api terdekat adalah {terdekat.nama}, sekitar {jarak(terdekat.jarakKm)}, saat ini{" "}
-                  {terdekat.level.teks}.
+                  Gunung api terdekat adalah {terdekat.nama}, sekitar{" "}
+                  {jarak(terdekat.jarakKm)}, saat ini {terdekat.level.teks}.
                 </>
               ) : (
                 <>Tidak ada gunung api yang dipantau di dekat titik ini.</>
@@ -165,20 +225,72 @@ function HasilTitik({
                 />
               </div>
             )}
-            <p className={css.catatanGelap}>Zona dihitung untuk titik ini saja, bukan seluruh wilayah sekitarnya.</p>
+            <p className={css.catatanGelap}>
+              Zona dihitung untuk titik ini saja, bukan seluruh wilayah
+              sekitarnya.
+            </p>
           </div>
 
           <ul className={css.zona} aria-label="Zona bahaya di titik ini">
-            <BarisZona ikon={<Mountain />} alis="Gunung api" judul={krb ? `KRB ${ROMAWI[krb.tingkat]} ${gunung?.nama ?? ""}`.trim() : null}
-              ket={krb && gunung ? `${gunung.level.teks}${krb.jarakKePuncakKm !== null ? ` · ${jarak(krb.jarakKePuncakKm)} dari puncak` : ""}` : krb ? krb.keterangan : "Tidak masuk kawasan rawan bencana gunung api yang dipetakan"} />
-            <BarisZona ikon={<Activity />} alis="Gempa bumi" judul={hasil.gempa?.kelas ?? null}
-              ket={hasil.gempa?.keterangan ?? "Tidak masuk kawasan rawan gempa bumi yang dipetakan"} />
-            <BarisZona ikon={<IkonLongsor />} alis="Gerakan tanah" judul={hasil.gerakanTanah ? `Kerentanan ${hasil.gerakanTanah.tingkat.toLowerCase()}` : null}
-              ket={hasil.gerakanTanah?.keterangan ?? "Tidak masuk zona kerentanan gerakan tanah yang dipetakan"} />
-            <BarisZona ikon={<Waves />} alis="Tsunami" judul={hasil.tsunami ? `Rawan ${hasil.tsunami.tingkat.toLowerCase()}` : null}
-              ket={hasil.tsunami ? `${hasil.tsunami.wilayah} · peta tahun ${hasil.tsunami.tahun}` : "Tidak masuk zona rawan tsunami yang dipetakan"} />
+            <BarisZona
+              ikon={<Mountain />}
+              alis="Gunung api"
+              judul={
+                krb
+                  ? `KRB ${ROMAWI[krb.tingkat]} ${gunung?.nama ?? ""}`.trim()
+                  : null
+              }
+              ket={
+                krb && gunung
+                  ? `${gunung.level.teks}${krb.jarakKePuncakKm !== null ? ` · ${jarak(krb.jarakKePuncakKm)} dari puncak` : ""}`
+                  : krb
+                    ? krb.keterangan
+                    : "Tidak masuk kawasan rawan bencana gunung api yang dipetakan"
+              }
+            />
+            <BarisZona
+              ikon={<Activity />}
+              alis="Gempa bumi"
+              judul={hasil.gempa?.kelas ?? null}
+              ket={
+                hasil.gempa?.keterangan ??
+                "Tidak masuk kawasan rawan gempa bumi yang dipetakan"
+              }
+            />
+            <BarisZona
+              ikon={<IkonLongsor />}
+              alis="Gerakan tanah"
+              judul={
+                hasil.gerakanTanah
+                  ? `Kerentanan ${hasil.gerakanTanah.tingkat.toLowerCase()}`
+                  : null
+              }
+              ket={
+                hasil.gerakanTanah?.keterangan ??
+                "Tidak masuk zona kerentanan gerakan tanah yang dipetakan"
+              }
+            />
+            <BarisZona
+              ikon={<Waves />}
+              alis="Tsunami"
+              judul={
+                hasil.tsunami
+                  ? `Rawan ${hasil.tsunami.tingkat.toLowerCase()}`
+                  : null
+              }
+              ket={
+                hasil.tsunami
+                  ? `${hasil.tsunami.wilayah} · peta tahun ${hasil.tsunami.tahun}`
+                  : "Tidak masuk zona rawan tsunami yang dipetakan"
+              }
+            />
             {hasil.pemodelan && (
-              <BarisZona ikon={<TriangleAlert />} alis="Pemodelan · bukan KRB" judul={hasil.pemodelan.nama} ket={hasil.pemodelan.keterangan} />
+              <BarisZona
+                ikon={<TriangleAlert />}
+                alis="Pemodelan · bukan KRB"
+                judul={hasil.pemodelan.nama}
+                ket={hasil.pemodelan.keterangan}
+              />
             )}
           </ul>
         </div>
@@ -194,7 +306,13 @@ function HasilTitik({
               <ul className={css.daftarGunung}>
                 {hasil.gunungTerdekat.map((g) => (
                   <li key={g.kode ?? g.nama}>
-                    {g.kode ? <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`}>{g.nama}</Link> : <span>{g.nama}</span>}
+                    {g.kode ? (
+                      <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`}>
+                        {g.nama}
+                      </Link>
+                    ) : (
+                      <span>{g.nama}</span>
+                    )}
                     <LabelLevel level={g.level} />
                     <span className={css.km}>{jarak(g.jarakKm)}</span>
                   </li>
@@ -207,7 +325,10 @@ function HasilTitik({
               <h2 id="judul-rekomendasi" className={css.kartuJudul}>
                 <ShieldCheck size={20} aria-hidden="true" /> Rekomendasi PVMBG
               </h2>
-              <p className={css.kartuKet}>Dari laporan aktivitas terbaru {gunung?.nama ?? "gunung api terkait"}, dikutip apa adanya.</p>
+              <p className={css.kartuKet}>
+                Dari laporan aktivitas terbaru{" "}
+                {gunung?.nama ?? "gunung api terkait"}, dikutip apa adanya.
+              </p>
               <RekomendasiPvmbg html={hasil.rekomendasiHtml} />
             </section>
           )}
@@ -215,8 +336,9 @@ function HasilTitik({
         </div>
         <p className={css.privasi}>
           <ShieldCheck size={18} aria-hidden="true" />
-          Koordinat dikirim sekali ke layanan zonasi PVMBG lewat server kami untuk mencocokkan zona. Lentera Bumi tidak
-          menyimpan lokasi atau riwayatnya.
+          Koordinat dikirim sekali ke layanan zonasi PVMBG lewat server kami
+          untuk mencocokkan zona. Lentera Bumi tidak menyimpan lokasi atau
+          riwayatnya.
         </p>
         <Atribusi meta={meta} />
       </div>
@@ -225,21 +347,46 @@ function HasilTitik({
 }
 
 /** Rekomendasi sebagai daftar bernomor bila sumbernya bisa dipecah; bila tidak, HTML asli yang sudah disaring. */
+const BUTIR_AWAL = 3;
+
 function RekomendasiPvmbg({ html }: { html: string }) {
   const butir = useMemo(() => butirRekomendasi(html), [html]);
+  const [semua, setSemua] = useState(false);
   if (!butir) return <HtmlAman className={css.rekomendasi} html={html} />;
+  const tampil = semua ? butir : butir.slice(0, BUTIR_AWAL);
+  const sisa = butir.length - BUTIR_AWAL;
   return (
     <div className={css.rekomendasi}>
       <ol>
-        {butir.map((teks, i) => (
+        {tampil.map((teks, i) => (
           <li key={i}>{teks}</li>
         ))}
       </ol>
+      {sisa > 0 && (
+        <button
+          type="button"
+          className={css.tombolTeks}
+          onClick={() => setSemua((s) => !s)}
+          aria-expanded={semua}
+        >
+          {semua ? "Ringkas lagi" : `Tampilkan ${sisa} butir lainnya`}
+        </button>
+      )}
     </div>
   );
 }
 
-function BarisZona({ ikon, alis, judul, ket }: { ikon: ReactNode; alis: string; judul: string | null; ket: string }) {
+function BarisZona({
+  ikon,
+  alis,
+  judul,
+  ket,
+}: {
+  ikon: ReactNode;
+  alis: string;
+  judul: string | null;
+  ket: string;
+}) {
   return (
     <li className={css.barisZona} data-di-luar={judul === null || undefined}>
       <span className={css.ikonZona} aria-hidden="true">
@@ -247,7 +394,9 @@ function BarisZona({ ikon, alis, judul, ket }: { ikon: ReactNode; alis: string; 
       </span>
       <div>
         <p className={css.alisZona}>{alis}</p>
-        <p className={css.judulZona}>{judul ?? "Di luar zona yang dipetakan"}</p>
+        <p className={css.judulZona}>
+          {judul ?? "Di luar zona yang dipetakan"}
+        </p>
         <p className={css.ketZona}>{ket}</p>
       </div>
     </li>
@@ -279,23 +428,41 @@ function HasilWilayah({
     <>
       <section className={css.pahlawan} aria-labelledby="judul-hasil">
         <Alis onGanti={onGanti}>
-          Kec. {hurufJudul(hasil.kecamatan)} · {kab} · {hurufJudul(hasil.provinsi)}
+          Kec. {hurufJudul(hasil.kecamatan)} · {kab} ·{" "}
+          {hurufJudul(hasil.provinsi)}
         </Alis>
         <div className={css.pahlawanIsi}>
-          <h1 id="judul-hasil" ref={judulRef} tabIndex={-1} className={css.judulHasil}>
+          <h1
+            id="judul-hasil"
+            ref={judulRef}
+            tabIndex={-1}
+            className={css.judulHasil}
+          >
             Ringkasan wilayah {kab}
           </h1>
           <p className={css.leadGelap}>
-            Ini ringkasan tingkat kabupaten. Zona bahaya dihitung per titik, jadi untuk mengetahui zona di rumah Anda,
-            pakai GPS dari lokasi itu atau pilih titiknya di peta.
+            Ini ringkasan tingkat kabupaten. Zona bahaya dihitung per titik,
+            jadi untuk mengetahui zona di rumah Anda, pakai GPS dari lokasi itu
+            atau pilih titiknya di peta.
           </p>
           <div className={css.aksi}>
-            <button type="button" className={css.tombolTerang} onClick={gps.minta} disabled={gps.status.tahap === "meminta"}>
+            <button
+              type="button"
+              className={css.tombolTerang}
+              onClick={gps.minta}
+              disabled={gps.status.tahap === "meminta"}
+            >
               <LocateFixed size={18} aria-hidden="true" />
-              {gps.status.tahap === "meminta" ? "Menentukan lokasi…" : "Cek zona dengan GPS"}
+              {gps.status.tahap === "meminta"
+                ? "Menentukan lokasi…"
+                : "Cek zona dengan GPS"}
             </button>
             {onPeta && (
-              <button type="button" className={css.tombolTerang} onClick={onPeta}>
+              <button
+                type="button"
+                className={css.tombolTerang}
+                onClick={onPeta}
+              >
                 <IkonPeta size={18} aria-hidden="true" />
                 Pilih titik di peta
               </button>
@@ -320,15 +487,25 @@ function HasilWilayah({
         <div className={css.kartuGrid}>
           <section className={css.kartu} aria-labelledby="judul-gunung-wilayah">
             <h2 id="judul-gunung-wilayah" className={css.kartuJudul}>
-              <Mountain size={20} aria-hidden="true" /> Gunung api di wilayah ini
+              <Mountain size={20} aria-hidden="true" /> Gunung api di wilayah
+              ini
             </h2>
             {hasil.gunungApi.length === 0 ? (
-              <p className={css.kartuKet}>Tidak ada gunung api yang dipantau PVMBG di kabupaten atau provinsi ini.</p>
+              <p className={css.kartuKet}>
+                Tidak ada gunung api yang dipantau PVMBG di kabupaten atau
+                provinsi ini.
+              </p>
             ) : (
               <ul className={css.daftarGunung}>
                 {hasil.gunungApi.map((g) => (
                   <li key={g.kode ?? g.nama}>
-                    {g.kode ? <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`}>{g.nama}</Link> : <span>{g.nama}</span>}
+                    {g.kode ? (
+                      <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`}>
+                        {g.nama}
+                      </Link>
+                    ) : (
+                      <span>{g.nama}</span>
+                    )}
                     <LabelLevel level={g.level} />
                   </li>
                 ))}
@@ -336,18 +513,25 @@ function HasilWilayah({
             )}
           </section>
 
-          <section className={`${css.kartu} ${css.kartuLebar}`} aria-labelledby="judul-gt">
+          <section
+            className={`${css.kartu} ${css.kartuLebar}`}
+            aria-labelledby="judul-gt"
+          >
             <h2 id="judul-gt" className={css.kartuJudul}>
-              <IkonLongsor size={20} aria-hidden="true" /> Tanggapan gerakan tanah terbaru
+              <IkonLongsor size={20} aria-hidden="true" /> Tanggapan gerakan
+              tanah terbaru
             </h2>
             {hasil.gerakanTanahTerbaru.length === 0 ? (
-              <p className={css.kartuKet}>Belum ada tanggapan gerakan tanah dari PVMBG di {kab}.</p>
+              <p className={css.kartuKet}>
+                Belum ada tanggapan gerakan tanah dari PVMBG di {kab}.
+              </p>
             ) : (
               <ul className={css.daftarGt}>
                 {hasil.gerakanTanahTerbaru.map((t) => (
                   <li key={t.id}>
                     <p className={css.gtWaktu}>
-                      {t.waktu.lokal.slice(0, 16)} {t.waktu.zona} · {hurufJudul(t.kelurahan)}, Kec. {hurufJudul(t.kecamatan)}
+                      {t.waktu.lokal.slice(0, 16)} {t.waktu.zona} ·{" "}
+                      {hurufJudul(t.kelurahan)}, Kec. {hurufJudul(t.kecamatan)}
                     </p>
                     <h3 className={css.gtJudul}>{t.judul}</h3>
                     <p>{t.deskripsi}</p>

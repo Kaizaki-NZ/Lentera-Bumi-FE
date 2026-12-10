@@ -2,12 +2,10 @@
 
 import { ArrowRight, Database, Waves } from "lucide-react";
 import Link from "next/link";
-import type { GunungApiRingkas } from "@/kontrak";
-import { hurufJudul } from "@/klien/format";
 import { useData } from "@/klien/useData";
-import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { hari, jam, kedalaman, magnitudo, rapikanLokasi } from "../gempa/format-gempa";
-import { diAtasNormal, jamDiperbarui, muatDetail, muatGempa, muatGunung, teksPolos, waktuLengkap } from "./data";
+import { diAtasNormal, jamDiperbarui, muatGempa, muatGunung, waktuLengkap } from "./data";
+import { KartuGunungApi } from "./KartuGunungApi";
 import css from "./beranda.module.css";
 
 const SEHARI_MS = 86_400_000;
@@ -115,28 +113,6 @@ export function KondisiTerkini() {
 }
 
 /** Kartu/Gunung Api: badge + waktu, nama, wilayah · elevasi, garis, lalu rekomendasi resmi terakhir. */
-function KartuGunungApi({ g, waktu }: { g: GunungApiRingkas; waktu: string | null }) {
-  const detail = useData(() => (g.kode ? muatDetail(g.kode) : Promise.reject(new Error("tanpa kode"))), `gunung:${g.kode}`);
-  const rekomendasi =
-    detail.status === "berhasil" ? teksPolos(detail.hasil.data.laporanTerakhir.rekomendasiHtml) : null;
-  return (
-    <Link href={g.kode ? `/gunung-api/${encodeURIComponent(g.kode)}` : "/gunung-api"} className={css.kartuGunung}>
-      <span className={css.kartuGunungAtas}>
-        <BadgeLevel level={g.level} />
-        {waktu && <span className={css.monoData}>{waktu}</span>}
-      </span>
-      <span className={css.judulS}>{g.nama}</span>
-      <span className={css.kecil}>
-        {hurufJudul(g.provinsi)} · {g.elevasi.toLocaleString("id-ID")} m
-      </span>
-      <span className={css.garis} aria-hidden="true" />
-      <span className={css.rekomendasi}>
-        {rekomendasi ?? (detail.status === "gagal" ? "Buka untuk membaca rekomendasi resmi PVMBG." : "Memuat rekomendasi…")}
-      </span>
-    </Link>
-  );
-}
-
 function Gagal({ pesan, ulangi }: { pesan: string; ulangi: () => void }) {
   return (
     <div className={css.gagal} role="alert">

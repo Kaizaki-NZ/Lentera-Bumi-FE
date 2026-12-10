@@ -737,3 +737,44 @@
     animation: none;
   }
 }
+
+/* ───── Peta episenter ───── */
+
+.episenter {
+  position: relative;
+  min-height: 320px;
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface-main);
+}
+/* Titik jangkar = pusat gempa, di 50 % lebar dan 44 % tinggi panel (seperti desain). */
+.episenterPeta { position: absolute; left: 50%; top: 44%; width: 485%; }
+.episenterPeta img { display: block; width: 100%; height: auto; }
+
+.episenterCincin,
+.episenterTitik {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.episenterCincin { border: 1px solid var(--text-accent); }
+.episenterCincin[data-ukuran="besar"] { width: 240px; height: 240px; opacity: 0.25; }
+.episenterCincin[data-ukuran="sedang"] { width: 160px; height: 160px; opacity: 0.45; }
+.episenterCincin[data-ukuran="kecil"] { width: 88px; height: 88px; opacity: 0.8; }
+.episenterTitik { width: 16px; height: 16px; background: var(--status-siaga); box-shadow: 0 0 0 2px var(--surface-main); }
+
+.episenterLabel,
+.episenterKet {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.episenterLabel { left: calc(50% + 16px); top: calc(44% - 9px); }
+.episenterKet { left: 24px; right: 24px; bottom: 20px; }

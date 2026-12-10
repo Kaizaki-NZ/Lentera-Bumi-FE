@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Loader2, LocateFixed, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, Loader2, LocateFixed, MapPin, Search } from "lucide-react";
 import type { Titik } from "@/kontrak";
 import { api } from "@/klien/api";
+import { hurufJudul } from "@/klien/format";
 import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
-import { Atribusi } from "@/komponen/Atribusi";
+import { waktuLengkap } from "../beranda/data";
 import { MeterKerentanan } from "./BagianGerakanTanah";
 import css from "./gerakan-tanah.module.css";
+import tata from "./tata.module.css";
 
 /**
- * "Apakah kampung saya rawan longsor?" (desain Desktop 06).
+ * "Apakah kampung saya rawan longsor?" (Figma 25:1434).
  * Zona kerentanan hanya bisa dihitung untuk titik, jadi jalurnya GPS. Titik disimpan di memori saja,
- * tidak di URL atau penyimpanan. Tanpa GPS, warga diarahkan ke Cek Lokasi (ringkasan per kabupaten).
+ * tidak di URL atau penyimpanan. Pilihan kecamatan ada di Cek Lokasi (ringkasan per kabupaten).
  */
 export function CekZona() {
   const [titik, setTitik] = useState<Titik | null>(null);
@@ -22,60 +24,74 @@ export function CekZona() {
   const meminta = gps.status.tahap === "meminta";
 
   return (
-    <section className={css.pita} aria-labelledby="judul-cek-zona">
-      <div className={css.cekKiri}>
-        <h2 id="judul-cek-zona" className={css.judulCek}>
-          Apakah kampung saya rawan longsor?
-        </h2>
-        <p className={css.lead}>
-          Kami cocokkan titik Anda dengan peta zona kerentanan gerakan tanah PVMBG. Zona menunjukkan seberapa mudah
-          lereng di sana bergerak, bukan ramalan kapan longsor terjadi.
-        </p>
-        <button type="button" className={css.tombolUtama} onClick={gps.minta} disabled={meminta} aria-describedby="status-gps-gt">
-          {meminta ? <Loader2 size={20} className={css.putar} aria-hidden="true" /> : <LocateFixed size={20} aria-hidden="true" />}
-          {meminta ? "Menentukan lokasi…" : titik ? "Cek ulang lokasi saya" : "Pakai lokasi saya"}
-        </button>
-        <p id="status-gps-gt" className={css.statusGps} role="status">
-          {gps.status.tahap === "gagal" ? gps.status.pesan : ""}
-        </p>
-        <p className={css.ket}>
-          Tanpa GPS?{" "}
-          <Link href="/cek-lokasi" className={css.tautanPanah}>
-            Pilih kecamatan di Cek Lokasi
-            <ChevronRight size={16} aria-hidden="true" />
-          </Link>
-        </p>
-        <p className={css.privasi}>
-          <ShieldCheck size={18} aria-hidden="true" />
-          Lokasi dikirim sekali untuk mencocokkan zona, lalu dibuang. Lentera Bumi tidak menyimpannya.
-        </p>
-      </div>
+    <section className={tata.pita} aria-labelledby="judul-cek-zona">
+      <div className={tata.bingkai}>
+        <div className={tata.pitaTata}>
+          <div className={tata.cekKiri}>
+            <h2 id="judul-cek-zona" className={tata.judulM}>
+              Apakah kampung saya rawan longsor?
+            </h2>
+            <div className={tata.bidang}>
+              <span className={tata.bidangLabel} id="label-kecamatan">
+                Kecamatan
+              </span>
+              <div className={tata.kolom}>
+                <Search size={20} aria-hidden="true" />
+                <Link href="/cek-lokasi" className={tata.kolomIsi} aria-describedby="bantuan-kecamatan">
+                  Ketik nama kecamatan, mis. Cangkringan
+                </Link>
+                <button
+                  type="button"
+                  className={tata.tombolGps}
+                  onClick={gps.minta}
+                  disabled={meminta}
+                  aria-describedby="status-gps-gt"
+                >
+                  {meminta ? (
+                    <Loader2 size={18} className={css.putar} aria-hidden="true" />
+                  ) : (
+                    <LocateFixed size={18} aria-hidden="true" />
+                  )}
+                  {meminta ? "Mencari…" : "Pakai GPS"}
+                </button>
+              </div>
+              <p id="status-gps-gt" className={tata.statusGps} role="status">
+                {gps.status.tahap === "gagal" ? gps.status.pesan : ""}
+              </p>
+              <p id="bantuan-kecamatan" className={tata.bantuan}>
+                Pilih dari daftar kecamatan resmi, atau pakai GPS. Lokasi hanya dipakai untuk mencocokkan zona bahaya
+                PVMBG, tidak disimpan.
+              </p>
+            </div>
+          </div>
 
-      {titik ? <HasilZona key={`${titik.lat},${titik.lng}`} titik={titik} /> : <KartuPenjelas />}
+          {titik ? <HasilZona key={`${titik.lat},${titik.lng}`} titik={titik} /> : <KartuPenjelas />}
+        </div>
+      </div>
     </section>
   );
 }
 
 function KartuPenjelas() {
   return (
-    <div className={css.kartuGelap}>
-      <p className={css.alisGelap}>
+    <div className={tata.hasil}>
+      <p className={tata.alis}>
         <MapPin size={16} aria-hidden="true" />
         Zona kerentanan gerakan tanah
       </p>
-      <p className={css.judulGelap}>Lihat zona di titik tempat Anda berdiri.</p>
-      <p className={css.teksGelap}>
-        Gerakan tanah lebih mudah terjadi di lereng terjal, tebing jalan, dan tepi lembah sungai, terutama saat curah
-        hujan di atas normal.
+      <p className={tata.judulHasil}>Lihat zona di titik tempat Anda berdiri.</p>
+      <p className={tata.teksHasil}>
+        Gerakan tanah dapat terjadi di daerah yang berbatasan dengan lembah sungai, gawir, tebing jalan, atau lereng yang
+        mengalami gangguan, terutama jika curah hujan di atas normal.
       </p>
       <Fakta />
     </div>
   );
 }
 
-function Fakta() {
+function Fakta({ diperbarui }: { diperbarui?: string | null }) {
   return (
-    <dl className={css.fakta}>
+    <dl className={tata.fakta}>
       <div>
         <dt>Sumber</dt>
         <dd>Peta zonasi PVMBG</dd>
@@ -84,6 +100,12 @@ function Fakta() {
         <dt>Sifat</dt>
         <dd>Kerentanan, bukan ramalan</dd>
       </div>
+      {diperbarui && (
+        <div>
+          <dt>Dicek</dt>
+          <dd>{diperbarui}</dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -99,8 +121,8 @@ function HasilZona({ titik }: { titik: Titik }) {
 
   if (data.status === "memuat") {
     return (
-      <div className={css.kartuGelap} aria-busy="true">
-        <p className={css.alisGelap}>Mencocokkan dengan peta zonasi PVMBG…</p>
+      <div className={tata.hasil} aria-busy="true">
+        <p className={tata.alis}>Mencocokkan dengan peta zonasi PVMBG…</p>
         <div className={css.kerangkaGelap} style={{ height: "2.5rem", width: "80%" }} />
         <div className={css.kerangkaGelap} style={{ height: "4rem" }} />
       </div>
@@ -108,10 +130,10 @@ function HasilZona({ titik }: { titik: Titik }) {
   }
   if (data.status === "gagal") {
     return (
-      <div className={css.kartuGelap} role="alert">
-        <p className={css.judulGelap}>Zona belum bisa dicek.</p>
-        <p className={css.teksGelap}>{data.galat.message}</p>
-        <button type="button" className={css.tombolTerang} onClick={data.ulangi}>
+      <div className={tata.hasil} role="alert">
+        <p className={tata.judulHasil}>Zona belum bisa dicek.</p>
+        <p className={tata.teksHasil}>{data.galat.message}</p>
+        <button type="button" className={tata.tombolTerang} onClick={data.ulangi}>
           Coba lagi
         </button>
       </div>
@@ -121,32 +143,27 @@ function HasilZona({ titik }: { titik: Titik }) {
   const { data: hasil, meta } = data.hasil;
   const zona = hasil.gerakanTanah;
   return (
-    <div className={css.hasilWadah}>
-      <div className={css.kartuGelap}>
-        <div className={css.alisBaris}>
-          <p className={css.alisGelap}>
-            <MapPin size={16} aria-hidden="true" />
-            {hasil.kabupaten} · {hasil.provinsi}
-          </p>
-          {zona && <MeterKerentanan teks={zona.tingkat} gelap />}
-        </div>
-        <p className={css.judulGelap} tabIndex={-1} ref={judul}>
-          {zona
-            ? `Zona kerentanan gerakan tanah ${zona.tingkat.toLowerCase()}.`
-            : "Peta PVMBG tidak mencantumkan zona kerentanan gerakan tanah di titik ini."}
+    <div className={tata.hasil}>
+      <div className={tata.alisBaris}>
+        <p className={tata.alis}>
+          <MapPin size={16} aria-hidden="true" />
+          {hurufJudul(hasil.kabupaten)} · {hurufJudul(hasil.provinsi)}
         </p>
-        <p className={css.teksGelap}>
-          {zona
-            ? zona.keterangan
-            : "Bukan berarti bebas longsor. Tetap waspadai tanda awalnya, terutama saat hujan deras."}
-        </p>
-        <Fakta />
-        <Link href="/cek-lokasi" className={css.tautanTerangPanah}>
-          Cek bahaya lain lewat Cek Lokasi
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
+        {zona && <MeterKerentanan teks={zona.tingkat} gelap />}
       </div>
-      <Atribusi meta={meta} />
+      <p className={tata.judulHasil} tabIndex={-1} ref={judul}>
+        {zona
+          ? `Zona kerentanan gerakan tanah ${zona.tingkat.toLowerCase()}.`
+          : "Peta PVMBG tidak mencantumkan zona kerentanan gerakan tanah di titik ini."}
+      </p>
+      <p className={tata.teksHasil}>
+        {zona ? zona.keterangan : "Bukan berarti bebas longsor. Tetap waspadai tanda awalnya, terutama saat hujan deras."}
+      </p>
+      <Fakta diperbarui={waktuLengkap(meta.diperbaruiSumber ?? meta.diambil)} />
+      <Link href="/cek-lokasi" className={tata.tautanTerang}>
+        Cek bahaya lain lewat Cek Lokasi
+        <ArrowRight size={18} aria-hidden="true" />
+      </Link>
     </div>
   );
 }

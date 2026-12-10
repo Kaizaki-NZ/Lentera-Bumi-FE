@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Titik } from "@/kontrak";
 import { PemilihLokasi } from "./PemilihLokasi";
 import { Hasil } from "./Hasil";
+import css from "./cek-lokasi.module.css";
 
 /**
  * Tiga jalur (PRD R4, R5, R19):
@@ -17,7 +18,10 @@ export function CekLokasi() {
   const path = usePathname();
   const params = useSearchParams();
   const idKecamatan = params.get("kecamatan");
-  const [titik, setTitik] = useState<{ titik: Titik; dariPeta: boolean } | null>(null);
+  const [titik, setTitik] = useState<{
+    titik: Titik;
+    dariPeta: boolean;
+  } | null>(null);
   const [bukaPeta, setBukaPeta] = useState(false);
 
   const pilihTitik = useCallback(
@@ -28,12 +32,17 @@ export function CekLokasi() {
     [idKecamatan, path, router],
   );
 
-  const pilihTitikPeta = useCallback((t: Titik) => pilihTitik(t, true), [pilihTitik]);
+  const pilihTitikPeta = useCallback(
+    (t: Titik) => pilihTitik(t, true),
+    [pilihTitik],
+  );
 
   const pilihKecamatan = useCallback(
     (id: string) => {
       setTitik(null);
-      router.push(`${path}?kecamatan=${encodeURIComponent(id)}`, { scroll: false });
+      router.push(`${path}?kecamatan=${encodeURIComponent(id)}`, {
+        scroll: false,
+      });
     },
     [path, router],
   );
@@ -50,10 +59,35 @@ export function CekLokasi() {
     setBukaPeta(true);
   }, [ganti]);
 
-  if (titik) return <Hasil pilihan={{ jenis: "titik", ...titik }} onGanti={ganti} onGps={pilihTitik} />;
+  // Hasil memakai tata letak selebar layar (Figma 27:1592): pita gelap penuh, isi di bingkai 1280px.
+  if (titik)
+    return (
+      <div className={css.hasilPenuh} data-penuh>
+        <Hasil
+          pilihan={{ jenis: "titik", ...titik }}
+          onGanti={ganti}
+          onGps={pilihTitik}
+        />
+      </div>
+    );
   if (idKecamatan)
     return (
-      <Hasil pilihan={{ jenis: "wilayah", id: idKecamatan }} onGanti={ganti} onGps={pilihTitik} onPeta={kePeta} />
+      <div className={css.hasilPenuh} data-penuh>
+        <Hasil
+          pilihan={{ jenis: "wilayah", id: idKecamatan }}
+          onGanti={ganti}
+          onGps={pilihTitik}
+          onPeta={kePeta}
+        />
+      </div>
     );
-  return <PemilihLokasi key={String(bukaPeta)} onTitik={pilihTitik} onTitikPeta={pilihTitikPeta} onKecamatan={pilihKecamatan} awalPeta={bukaPeta} />;
+  return (
+    <PemilihLokasi
+      key={String(bukaPeta)}
+      onTitik={pilihTitik}
+      onTitikPeta={pilihTitikPeta}
+      onKecamatan={pilihKecamatan}
+      awalPeta={bukaPeta}
+    />
+  );
 }

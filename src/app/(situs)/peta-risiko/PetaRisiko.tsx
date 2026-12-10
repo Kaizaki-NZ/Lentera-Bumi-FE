@@ -1,16 +1,17 @@
 "use client";
 
-import { Activity, ArrowRight, LocateFixed, Mountain, Search, X } from "lucide-react";
+import { Activity, ArrowRight, Database, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
+import type { Map as PetaLeaflet } from "leaflet";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Meta, Titik } from "@/kontrak";
 import { api } from "@/klien/api";
 import { ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
-import { Atribusi } from "@/komponen/Atribusi";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { LabelLevel } from "@/komponen/LabelLevel";
+import { waktuLengkap } from "../beranda/data";
 import { MeterKerentanan } from "../gerakan-tanah/BagianGerakanTanah";
 import { type Batas, Peta } from "./Peta";
 import { cocokCari, dariGempa, dariGerakanTanah, dariGunung, type Lapisan, type TitikPeta } from "./titik-peta";
@@ -78,6 +79,8 @@ export function PetaRisiko() {
   const [tampilan, setTampilan] = useState<"peta" | "daftar">("peta");
   const [titikSaya, setTitikSaya] = useState<Titik | null>(null);
   const gps = useGps(useCallback((t: Titik) => setTitikSaya(t), []));
+  const [posisi, setPosisi] = useState<{ x: number; y: number } | null>(null);
+  const kendali = useRef<PetaLeaflet | null>(null);
 
   const semua = data.status === "berhasil" ? data.hasil.titik : null;
 
@@ -115,17 +118,38 @@ export function PetaRisiko() {
     longsor: muatan ? `${muatan.jumlah.longsor} tanggapan terbaru` : "Memuat…",
   };
 
+  const meta = muatan?.meta ?? null;
+  const diperbarui = meta ? waktuLengkap(meta.diperbaruiSumber ?? meta.diambil) : null;
+
+  const daftarBaris = (
+    <ul className={css.daftar}>
+      {diTampilan.map((t) => (
+        <li key={t.id}>
+          <button
+            type="button"
+            className={css.baris}
+            aria-current={t.id === terpilih ? "true" : undefined}
+            onClick={() => pilihDariDaftar(t.id)}
+          >
+            <span className={css.tanda} data-lapisan={t.lapisan} data-level={t.level?.angka} aria-hidden="true" />
+            <span className={css.barisTeks}>
+              <span className={css.barisJudul}>{t.judul}</span>
+              <span className={css.barisSub}>{t.sub}</span>
+            </span>
+            <span className={css.barisRingkas}>{t.ringkas}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className={css.tata} data-tampilan={tampilan}>
+    <div className={css.tata} data-tampilan={tampilan} data-penuh>
       <aside className={css.samping} aria-label="Lapisan dan daftar">
-        <div className={css.pilihTampilan} role="group" aria-label="Tampilan">
-          <button type="button" aria-pressed={tampilan === "peta"} onClick={() => setTampilan("peta")}>
-            Peta
-          </button>
-          <button type="button" aria-pressed={tampilan === "daftar"} onClick={() => setTampilan("daftar")}>
-            Daftar
-          </button>
-        </div>
+        <header className={css.kepala}>
+          <h1 className={css.judul}>Peta Risiko</h1>
+          <p className={css.lead}>Semua bahaya geologi di Indonesia, dalam satu peta.</p>
+        </header>
 
         <label className={css.cari}>
           <Search size={18} aria-hidden="true" />
@@ -211,95 +235,134 @@ export function PetaRisiko() {
           {semua && diTampilan.length === 0 && (
             <p className={css.ket}>Tidak ada penanda di bagian peta ini. Geser peta atau ubah lapisan dan pencarian.</p>
           )}
-          <ul className={css.daftar}>
-            {diTampilan.map((t) => (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  className={css.baris}
-                  aria-current={t.id === terpilih ? "true" : undefined}
-                  onClick={() => pilihDariDaftar(t.id)}
-                >
-                  <span className={css.tanda} data-lapisan={t.lapisan} data-level={t.level?.angka} aria-hidden="true" />
-                  <span className={css.barisTeks}>
-                    <span className={css.barisJudul}>{t.judul}</span>
-                    <span className={css.barisSub}>{t.sub}</span>
-                  </span>
-                  <span className={css.barisRingkas}>{t.ringkas}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {daftarBaris}
         </section>
+
+        <p className={css.catatanZona}>
+          Zona rawan (KRB dan kerentanan gerakan tanah) belum ditampilkan sebagai lapisan peta. Untuk zona di titik Anda,
+          pakai <Link href="/cek-lokasi">Cek Lokasi</Link>.
+        </p>
       </aside>
 
-      <div className={css.wadahPeta}>
-        <Peta titik={tampil} terpilih={terpilih} titikSaya={titikSaya} onPilih={setTerpilih} onBatas={setBatas} />
+      <div className={css.kanvas}>
+        <div className={css.wadahPeta}>
+          <Peta
+            titik={tampil}
+            terpilih={terpilih}
+            titikSaya={titikSaya}
+            onPilih={setTerpilih}
+            onBatas={setBatas}
+            onPosisi={setPosisi}
+            kendali={kendali}
+          />
+          {dipilih && <KartuTerpilih t={dipilih} posisi={posisi} diperbarui={diperbarui} onTutup={() => setTerpilih(null)} />}
+        </div>
 
-        <button
-          type="button"
-          className={css.tombolLokasi}
-          onClick={gps.minta}
-          disabled={gps.status.tahap === "meminta"}
-          aria-label="Pusatkan peta ke lokasi saya"
-          title="Lokasi saya"
-        >
-          <LocateFixed size={20} aria-hidden="true" />
-        </button>
+        <div className={css.daftarKanvas}>
+          <p className={css.alisBaris}>
+            <span>Di tampilan ini · {semua ? diTampilan.length : "…"}</span>
+            <span>Urut: level</span>
+          </p>
+          {daftarBaris}
+        </div>
+
+        <div className={css.pilihTampilan} role="group" aria-label="Tampilan">
+          <button type="button" aria-pressed={tampilan === "peta"} onClick={() => setTampilan("peta")}>
+            Peta
+          </button>
+          <button type="button" aria-pressed={tampilan === "daftar"} onClick={() => setTampilan("daftar")}>
+            Daftar
+          </button>
+        </div>
+
+        <div className={css.kontrol}>
+          <button type="button" onClick={() => kendali.current?.zoomIn()} aria-label="Perbesar peta" title="Perbesar">
+            <Plus size={20} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => kendali.current?.zoomOut()} aria-label="Perkecil peta" title="Perkecil">
+            <Minus size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={gps.minta}
+            disabled={gps.status.tahap === "meminta"}
+            aria-label="Pusatkan peta ke lokasi saya"
+            title="Lokasi saya"
+          >
+            <LocateFixed size={20} aria-hidden="true" />
+          </button>
+        </div>
         {gps.status.tahap === "gagal" && (
           <p className={css.pesanGps} role="alert">
             Lokasi Anda tidak bisa ditentukan. Izinkan akses lokasi di browser, atau geser peta sendiri.
           </p>
         )}
 
-        {dipilih && <KartuTerpilih t={dipilih} onTutup={() => setTerpilih(null)} />}
-
-        <div className={css.legenda} aria-label="Legenda">
-          <p className={css.alis}>Legenda</p>
-          <ul>
-            <li>
-              <span className={css.tanda} data-lapisan="gunung" data-level="1" aria-hidden="true" />I Normal
-            </li>
-            <li>
-              <span className={css.tanda} data-lapisan="gunung" data-level="2" aria-hidden="true" />
-              II Waspada
-            </li>
-            <li>
-              <span className={css.tanda} data-lapisan="gunung" data-level="3" aria-hidden="true" />
-              III Siaga
-            </li>
-            <li>
-              <span className={css.tanda} data-lapisan="gunung" data-level="4" aria-hidden="true" />
-              IV Awas
-            </li>
-            <li>
-              <span className={css.tanda} data-lapisan="gempa" aria-hidden="true" />
-              Gempa (ukuran = magnitudo)
-            </li>
-            <li>
-              <span className={css.tanda} data-lapisan="longsor" aria-hidden="true" />
-              Tanggapan gerakan tanah
-            </li>
-          </ul>
+        <div className={css.bawah}>
+          <div className={css.legenda} aria-label="Legenda">
+            <p className={css.alis}>Legenda</p>
+            <ul>
+              <li>
+                <span className={css.tanda} data-lapisan="gunung" data-level="1" aria-hidden="true" />I Normal
+              </li>
+              <li>
+                <span className={css.tanda} data-lapisan="gunung" data-level="2" aria-hidden="true" />
+                II Waspada
+              </li>
+              <li>
+                <span className={css.tanda} data-lapisan="gunung" data-level="3" aria-hidden="true" />
+                III Siaga
+              </li>
+              <li>
+                <span className={css.tanda} data-lapisan="gunung" data-level="4" aria-hidden="true" />
+                IV Awas
+              </li>
+            </ul>
+            <ul>
+              <li>
+                <span className={css.tanda} data-lapisan="gempa" aria-hidden="true" />
+                Gempa (ukuran = magnitudo)
+              </li>
+              <li>
+                <span className={css.tanda} data-lapisan="longsor" aria-hidden="true" />
+                Tanggapan gerakan tanah
+              </li>
+            </ul>
+          </div>
+          {meta && (
+            <div className={css.atribusi}>
+              <Database size={18} aria-hidden="true" />
+              <p>
+                Sumber: {meta.sumber}
+                {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan
+                resmi PVMBG.
+              </p>
+              {meta.basi && <span className={css.chipGaris}>Data lama</span>}
+            </div>
+          )}
         </div>
       </div>
-
-      {muatan?.meta && (
-        <div className={css.atribusi}>
-          <Atribusi meta={muatan.meta} />
-          <p className={css.ket}>
-            Zona rawan (KRB dan kerentanan gerakan tanah) belum ditampilkan sebagai lapisan peta. Untuk zona di titik
-            Anda, pakai <Link href="/cek-lokasi">Cek Lokasi</Link>.
-          </p>
-        </div>
-      )}
     </div>
   );
 }
 
-function KartuTerpilih({ t, onTutup }: { t: TitikPeta; onTutup: () => void }) {
+type PropsKartu = {
+  t: TitikPeta;
+  posisi: { x: number; y: number } | null;
+  diperbarui: string | null;
+  onTutup: () => void;
+};
+
+/** Kartu menempel di atas penanda terpilih, dengan ekor penunjuk; tanpa posisi, ia tampil di pojok. */
+function KartuTerpilih({ t, posisi, diperbarui, onTutup }: PropsKartu) {
   return (
-    <section className={css.kartu} aria-labelledby="judul-terpilih" aria-live="polite">
+    <section
+      className={css.kartu}
+      data-menempel={posisi ? "" : undefined}
+      style={posisi ? { left: posisi.x, top: posisi.y } : undefined}
+      aria-labelledby="judul-terpilih"
+      aria-live="polite"
+    >
       <div className={css.kartuAtas}>
         {t.level ? (
           <LabelLevel level={t.level} />
@@ -315,10 +378,11 @@ function KartuTerpilih({ t, onTutup }: { t: TitikPeta; onTutup: () => void }) {
       </h2>
       <p className={css.kartuSub}>{t.sub}</p>
       {t.lapisan === "longsor" && <MeterKerentanan teks={t.kerentanan ?? null} />}
+      {diperbarui && <p className={css.alis}>Diperbarui {diperbarui}</p>}
       {t.href && (
         <Link href={t.href} className={css.tombolUtama}>
-          Lihat detail
-          <ArrowRight size={16} aria-hidden="true" />
+          {t.lapisan === "gunung" ? `Lihat detail ${t.judul}` : "Lihat detail"}
+          <ArrowRight size={18} aria-hidden="true" />
         </Link>
       )}
     </section>

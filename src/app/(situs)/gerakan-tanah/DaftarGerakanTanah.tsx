@@ -1,28 +1,43 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ChevronDown, Database } from "lucide-react";
 import type { TanggapanGerakanTanah } from "@/kontrak";
 import { api } from "@/klien/api";
+import { hurufJudul } from "@/klien/format";
 import { useData } from "@/klien/useData";
-import { Atribusi } from "@/komponen/Atribusi";
-import { BarisGerakanTanah, TandaAwal } from "./BagianGerakanTanah";
-import { tingkatKerentanan } from "./format-gerakan-tanah";
+import { waktuLengkap } from "../beranda/data";
+import { MeterKerentanan, StatusTanggapan, TandaAwal } from "./BagianGerakanTanah";
 import css from "./gerakan-tanah.module.css";
+import tata from "./tata.module.css";
 
-type Saringan = "semua" | "tinggi" | "berjalan";
+const HARI_MS = 86_400_000;
+type Rentang = "30" | "90" | "semua";
 
-const SARINGAN: { id: Saringan; label: string; cocok: (g: TanggapanGerakanTanah) => boolean }[] = [
-  { id: "semua", label: "Semua", cocok: () => true },
-  { id: "tinggi", label: "Kerentanan tinggi", cocok: (g) => tingkatKerentanan(g.kerentanan) === 3 },
-  { id: "berjalan", label: "Kajian berjalan", cocok: (g) => g.rekomendasi === null },
-];
+const tanggalPendek = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", timeZone: "UTC" });
+
+/** "KABUPATEN BOGOR" → "Kab. Bogor", "KOTA BATU" → "Kota Batu". Hanya menyingkat kata dari sumber. */
+function namaKabupaten(teks: string) {
+  return hurufJudul(teks).replace(/^Kabupaten\s+/i, "Kab. ");
+}
+
+/** "Laporan Penyelidikan Tanggap Darurat Gerakan Tanah di Kecamatan Kubung, …" → bagian sebelum " di Kecamatan". */
+function jenisLaporan(judul: string) {
+  return judul.replace(/\s+/g, " ").split(/\s+di\s+(?=(?:Kec(?:amatan)?\.?|Desa|Kel(?:urahan)?|Kab(?:upaten)?\.?|Kota|Kawasan|Ruas|Jalan)\b)/i)[0].trim();
+}
+
+function tanggal(g: TanggapanGerakanTanah) {
+  const d = new Date(`${g.waktu.lokal.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? g.waktu.lokal.slice(0, 10) : tanggalPendek.format(d);
+}
 
 export function DaftarGerakanTanah() {
   const awal = useData(() => api.gerakanTanah.daftar({ halaman: 1 }), "gerakan-tanah:1");
   const [lanjutan, setLanjutan] = useState<{ item: TanggapanGerakanTanah[]; halaman: number }>({ item: [], halaman: 1 });
   const [memuatLagi, setMemuatLagi] = useState(false);
   const [galatLagi, setGalatLagi] = useState<string | null>(null);
-  const [saringan, setSaringan] = useState<Saringan>("semua");
+  const [rentang, setRentang] = useState<Rentang>("30");
 
   const semua = useMemo(
     () => (awal.status === "berhasil" ? [...awal.hasil.data.item, ...lanjutan.item] : []),
@@ -57,68 +72,60 @@ export function DaftarGerakanTanah() {
       <div className={css.gagal} role="alert">
         <p className={css.barisJudul}>Tanggapan gerakan tanah belum bisa dimuat</p>
         <p>{awal.galat.message}</p>
-        <button type="button" className={css.tombolUtama} onClick={awal.ulangi}>
+        <button type="button" className={tata.tombolSekunder} onClick={awal.ulangi}>
           Coba lagi
         </button>
       </div>
     );
   } else {
-    const aturan = SARINGAN.find((s) => s.id === saringan) ?? SARINGAN[0];
-    const tampil = semua.filter(aturan.cocok);
+    // Patokan rentang = waktu data diambil server, agar render tetap murni.
+    const patokan = new Date(awal.hasil.meta.diambil).getTime();
+    const tampil = semua.filter((g) => {
+      if (rentang === "semua") return true;
+      const t = g.waktu.iso ? new Date(g.waktu.iso).getTime() : NaN;
+      return Number.isFinite(t) && patokan - t <= Number(rentang) * HARI_MS;
+    });
     const adaLagi = lanjutan.halaman < awal.hasil.data.totalHalaman;
     isi = (
       <>
-        {semua.length > 0 && (
-          <>
-            <div className={css.saringan} role="group" aria-label="Saring tanggapan">
-              {SARINGAN.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={css.chip}
-                  aria-pressed={saringan === s.id}
-                  onClick={() => setSaringan(s.id)}
-                >
-                  {s.label}
-                  <span className={css.chipJumlah}>{semua.filter(s.cocok).length}</span>
-                </button>
-              ))}
-            </div>
-            <p className={css.ket} aria-live="polite">
-              {saringan === "semua"
-                ? `${semua.length} tanggapan dimuat`
-                : `${tampil.length} dari ${semua.length} tanggapan yang sudah dimuat`}
-            </p>
-          </>
-        )}
-
         {tampil.length > 0 ? (
-          <div className={css.tabel}>
-            <div className={css.tabelKepala} aria-hidden="true">
-              <span>Lokasi</span>
-              <span>Kejadian</span>
-              <span>Kerentanan</span>
-              <span>Tanggapan</span>
+          <div className={tata.tabel} role="table" aria-label="Tanggapan kejadian gerakan tanah">
+            <div className={tata.tabelKepala} role="row">
+              <span role="columnheader">Lokasi</span>
+              <span role="columnheader">Kejadian &amp; dampak</span>
+              <span role="columnheader">Kerentanan</span>
+              <span role="columnheader">Tanggapan</span>
             </div>
-            <ol className={css.daftar}>
-              {tampil.map((g) => (
-                <li key={g.id}>
-                  <BarisGerakanTanah g={g} />
-                </li>
-              ))}
-            </ol>
+            {tampil.map((g) => (
+              <Link key={g.id} href={`/gerakan-tanah/${encodeURIComponent(g.id)}`} className={tata.baris} role="row">
+                <span role="cell" className={tata.selLokasi}>
+                  {namaKabupaten(g.kabupaten)}, {hurufJudul(g.provinsi)}
+                </span>
+                <span role="cell" className={tata.selKejadian}>
+                  {tanggal(g)} · {jenisLaporan(g.judul)}
+                </span>
+                <span role="cell" className={tata.selKecil}>
+                  <span className={tata.labelSel}>Kerentanan</span>
+                  <MeterKerentanan teks={g.kerentanan} />
+                </span>
+                <span role="cell" className={tata.selKecil}>
+                  <span className={tata.labelSel}>Tanggapan</span>
+                  <StatusTanggapan rekomendasi={g.rekomendasi} />
+                </span>
+              </Link>
+            ))}
           </div>
         ) : (
-          <p className={css.kosong}>
+          <p className={tata.kosong}>
             {semua.length === 0
               ? "Belum ada tanggapan gerakan tanah dari PVMBG yang bisa ditampilkan."
-              : "Tidak ada tanggapan yang cocok di antara yang sudah dimuat. Muat yang lebih lama atau pilih Semua."}
+              : `Tidak ada tanggapan dalam ${rentang} hari terakhir. Pilih rentang yang lebih panjang.`}
           </p>
         )}
 
-        {adaLagi && (
-          <div className={css.muatLagi}>
-            <button type="button" className={css.tombolKedua} onClick={muatLagi} disabled={memuatLagi}>
+        {adaLagi && rentang === "semua" && (
+          <div className={tata.muatLagi}>
+            <button type="button" className={tata.tombolSekunder} onClick={muatLagi} disabled={memuatLagi}>
               {memuatLagi ? "Memuat…" : "Muat tanggapan lebih lama"}
             </button>
             {galatLagi && (
@@ -129,24 +136,53 @@ export function DaftarGerakanTanah() {
           </div>
         )}
 
-        <p className={css.catatan}>
-          Meter batang dan teks dipakai alih-alih warna merah atau kuning, supaya tidak tertukar dengan level gunung api
-          dan tetap terbaca oleh pengguna buta warna.
+        <p className={tata.catatan}>
+          Meter batang + teks dipakai alih-alih warna merah/kuning, supaya tidak tertukar dengan level gunung api dan
+          tetap terbaca oleh buta warna.
         </p>
-        <Atribusi meta={awal.hasil.meta} />
       </>
     );
   }
 
+  const meta = awal.status === "berhasil" ? awal.hasil.meta : null;
+  const diperbarui = meta ? waktuLengkap(meta.diperbaruiSumber ?? meta.diambil) : null;
+
   return (
-    <div className={css.duaKolom}>
-      <section aria-labelledby="judul-tanggapan" className={css.daftarBagian}>
-        <h2 id="judul-tanggapan" className={css.judulBagian}>
-          Tanggapan kejadian terbaru
-        </h2>
-        {isi}
-      </section>
-      <TandaAwal />
-    </div>
+    <section className={tata.daftarBagian} aria-labelledby="judul-tanggapan">
+      <div className={tata.bingkai}>
+        <div className={tata.duaKolom}>
+          <div className={tata.kolomTabel}>
+            <div className={tata.tabelAtas}>
+              <h2 id="judul-tanggapan" className={tata.judulS}>
+                Tanggapan kejadian terbaru
+              </h2>
+              <label className={tata.pilih}>
+                <span className="sr-only">Rentang waktu</span>
+                <select value={rentang} onChange={(e) => setRentang(e.target.value as Rentang)}>
+                  <option value="30">30 hari terakhir</option>
+                  <option value="90">90 hari terakhir</option>
+                  <option value="semua">Semua tanggapan</option>
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </label>
+            </div>
+            {isi}
+          </div>
+          <TandaAwal />
+        </div>
+
+        {meta && (
+          <div className={tata.atribusi}>
+            <Database size={18} aria-hidden="true" />
+            <p>
+              Sumber: {meta.sumber}
+              {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan
+              resmi PVMBG.
+            </p>
+            {meta.basi && <span className={tata.chipGaris}>Data lama</span>}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

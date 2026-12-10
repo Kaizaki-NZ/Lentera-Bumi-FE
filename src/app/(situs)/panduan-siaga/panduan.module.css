@@ -1,6 +1,10 @@
+/* Figma 26:1479. Halaman selebar layar (data-penuh); isi di bingkai 1280px + tepi. */
 .halaman {
   display: grid;
-  gap: var(--space-7);
+  gap: 64px;
+  max-width: var(--lebar-bingkai);
+  margin-inline: auto;
+  padding: 0 var(--tepi) 72px;
 }
 
 /* Pita selebar layar: isi tetap di kolom halaman, latar meluas ke tepi. */
@@ -17,8 +21,8 @@
   --latar: var(--brand-primary);
   display: grid;
   gap: var(--space-5);
-  margin-top: calc(-1 * var(--space-5));
-  padding: var(--space-7) 0;
+  gap: 28px;
+  padding: clamp(48px, 5vw, 72px) 0;
   color: var(--text-on-dark);
 }
 
@@ -60,10 +64,10 @@
 }
 
 .judul {
-  font-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);
-  line-height: 1;
+  font-size: clamp(2.75rem, 4.17vw, 3.75rem);
+  line-height: 1.04;
   letter-spacing: -0.02em;
-  max-width: 16ch;
+  max-width: 640px;
 }
 
 .judul em {
@@ -72,9 +76,9 @@
 }
 
 .lead {
-  max-width: 52ch;
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  max-width: 600px;
+  font-size: 1.125rem;
+  line-height: 1.65;
   color: var(--text-on-dark-muted);
 }
 
@@ -290,13 +294,13 @@
 .pita {
   --latar: var(--surface-sand);
   display: grid;
-  gap: var(--space-6) var(--space-7);
-  padding: var(--space-7) 0;
+  gap: 48px;
+  padding: clamp(56px, 6vw, 88px) 0 clamp(56px, 6.7vw, 96px);
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1100px) {
   .pita {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 420px;
     align-items: start;
   }
 }
@@ -314,13 +318,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
+  justify-content: space-between;
   gap: var(--space-3) var(--space-5);
 }
 
 .kemajuan {
   display: grid;
-  gap: var(--space-1);
-  flex: 1 1 10rem;
+  gap: 8px;
+  flex: 0 1 220px;
 }
 
 .kemajuanTeks {
@@ -329,7 +334,7 @@
 }
 
 .kemajuanBatang {
-  height: 6px;
+  height: 8px;
   border-radius: var(--radius-pill);
   background: var(--border-default);
   overflow: hidden;
@@ -345,8 +350,8 @@
 
 .daftarTas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;

@@ -20,19 +20,22 @@ const JENIS = [
     judul: "Gunung api",
     Ikon: Mountain,
     isi: "Level aktivitas, rekomendasi PVMBG, laporan pengamatan, VEN, dan VONA.",
-    segar: "Level diperiksa server kami tiap 2 menit; laporan pengamatan terbit per periode 6 jam.",
+    segar:
+      "Level diperiksa server kami tiap 2 menit; laporan pengamatan terbit per periode 6 jam.",
   },
   {
     judul: "Gempa bumi",
     Ikon: Activity,
     isi: "Magnitudo, lokasi, kedalaman, intensitas MMI, dan tanggapan Badan Geologi.",
-    segar: "Gempa terbaru diperiksa tiap 2 menit; daftar kajian disimpan paling lama 5 menit.",
+    segar:
+      "Gempa terbaru diperiksa tiap 2 menit; daftar kajian disimpan paling lama 5 menit.",
   },
   {
     judul: "Gerakan tanah",
     Ikon: IkonLongsor,
     isi: "Tanggapan kejadian dan zona kerentanan di titik lokasi Anda.",
-    segar: "Daftar tanggapan disimpan paling lama 10 menit; zona dibaca langsung saat Anda cek.",
+    segar:
+      "Daftar tanggapan disimpan paling lama 10 menit; zona dibaca langsung saat Anda cek.",
   },
 ] as const;
 
@@ -42,18 +45,61 @@ const ALUR = [
     judul: "Server Lentera Bumi",
     isi: "Satu-satunya yang memanggil API. Token disimpan di server, hasilnya disimpan sementara (cache).",
   },
-  { judul: "Perangkat Anda", isi: "Hanya menerima data jadi. Tidak pernah memegang kunci API." },
+  {
+    judul: "Perangkat Anda",
+    isi: "Hanya menerima data jadi. Tidak pernah memegang kunci API.",
+  },
 ] as const;
 
 const SUMBER = [
-  { data: "Level gunung api", endpoint: "volcano/list/status", jadwal: "Tiap 2 menit", lama: "15 menit" },
-  { data: "Detail gunung api, VEN, VONA", endpoint: "volcano/var, ven, vona", jadwal: "5–15 menit", lama: "1 jam" },
-  { data: "Gambar helicorder", endpoint: "volcano/helicorder", jadwal: "3 menit", lama: "3 menit" },
-  { data: "Gempa terbaru", endpoint: "earthquake-tsunami/latest", jadwal: "Tiap 2 menit", lama: "15 menit" },
-  { data: "Daftar gempa", endpoint: "earthquake-tsunami", jadwal: "5 menit", lama: "—" },
-  { data: "Gerakan tanah", endpoint: "ground-movement", jadwal: "10 menit", lama: "6 jam" },
-  { data: "Bahaya di titik Anda", endpoint: "geohazard/my-location", jadwal: "Tiap pengecekan", lama: "—" },
-  { data: "Provinsi, kabupaten, kecamatan", endpoint: "area", jadwal: "7 hari", lama: "Tidak pernah" },
+  {
+    data: "Level gunung api",
+    endpoint: "volcano/list/status",
+    jadwal: "Tiap 2 menit",
+    lama: "15 menit",
+  },
+  {
+    data: "Detail gunung api, VEN, VONA",
+    endpoint: "volcano/var, ven, vona",
+    jadwal: "5–15 menit",
+    lama: "1 jam",
+  },
+  {
+    data: "Gambar helicorder",
+    endpoint: "volcano/helicorder",
+    jadwal: "3 menit",
+    lama: "3 menit",
+  },
+  {
+    data: "Gempa terbaru",
+    endpoint: "earthquake-tsunami/latest",
+    jadwal: "Tiap 2 menit",
+    lama: "15 menit",
+  },
+  {
+    data: "Daftar gempa",
+    endpoint: "earthquake-tsunami",
+    jadwal: "5 menit",
+    lama: "—",
+  },
+  {
+    data: "Gerakan tanah",
+    endpoint: "ground-movement",
+    jadwal: "10 menit",
+    lama: "6 jam",
+  },
+  {
+    data: "Bahaya di titik Anda",
+    endpoint: "geohazard/my-location",
+    jadwal: "Tiap pengecekan",
+    lama: "—",
+  },
+  {
+    data: "Provinsi, kabupaten, kecamatan",
+    endpoint: "area",
+    jadwal: "7 hari",
+    lama: "Tidak pernah",
+  },
 ] as const;
 
 const JANJI = [
@@ -73,7 +119,7 @@ const BATASAN = [
 
 export default function HalamanTentangData() {
   return (
-    <div className={css.halaman}>
+    <div className={css.halaman} data-penuh>
       <header className={css.kepala}>
         <nav aria-label="Lokasi halaman" className={css.remah}>
           <Link href="/">Beranda</Link>
@@ -81,10 +127,13 @@ export default function HalamanTentangData() {
           <span aria-current="page">Tentang data</span>
         </nav>
         {/* Tanda hubung tak terputus: "angka-angka" tidak dipotong di ujung baris. */}
-        <h1 className={css.judul}>Dari mana angka{"\u2011"}angka ini berasal?</h1>
+        <h1 className={css.judul}>
+          Dari mana angka{"\u2011"}angka ini berasal?
+        </h1>
         <p className={css.lead}>
-          Lentera Bumi tidak membuat data sendiri. Kami menerjemahkan data resmi MAGMA Indonesia milik PVMBG menjadi
-          bahasa sehari-hari, lalu menunjukkan sumber dan waktunya di setiap halaman.
+          Lentera Bumi tidak membuat data sendiri. Kami menerjemahkan data resmi
+          MAGMA Indonesia milik PVMBG menjadi bahasa sehari-hari, lalu
+          menunjukkan sumber dan waktunya di setiap halaman.
         </p>
       </header>
 
@@ -113,11 +162,22 @@ export default function HalamanTentangData() {
         </h2>
         <ol className={css.alur}>
           {ALUR.map((a, i) => (
-            <li key={a.judul} className={i === 1 ? css.alurGelap : css.alurItem}>
-              <span className={css.nomor}>{String(i + 1).padStart(2, "0")}</span>
+            <li
+              key={a.judul}
+              className={i === 1 ? css.alurGelap : css.alurItem}
+            >
+              <span className={css.nomor}>
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <h3 className={css.alurJudul}>{a.judul}</h3>
               <p className={css.alurIsi}>{a.isi}</p>
-              {i < ALUR.length - 1 && <ArrowRight className={css.panah} size={18} aria-hidden="true" />}
+              {i < ALUR.length - 1 && (
+                <ArrowRight
+                  className={css.panah}
+                  size={18}
+                  aria-hidden="true"
+                />
+              )}
             </li>
           ))}
         </ol>
@@ -129,8 +189,9 @@ export default function HalamanTentangData() {
             Sumber dan kesegaran
           </h2>
           <p className={css.ket}>
-            Semua data diambil dari API MAGMA Indonesia v2. Kolom terakhir: setelah selama itu tanpa pembaruan, data
-            diberi label &ldquo;Data lama&rdquo;.
+            Semua data diambil dari API MAGMA Indonesia v2. Kolom terakhir:
+            setelah selama itu tanpa pembaruan, data diberi label &ldquo;Data
+            lama&rdquo;.
           </p>
         </div>
         <div className={css.tabelWadah}>
@@ -183,10 +244,10 @@ export default function HalamanTentangData() {
       </div>
 
       <p className={css.atribusi}>
-        <Database size={16} aria-hidden="true" />
+        <Database size={18} aria-hidden="true" />
         <span>
-          Sumber data: MAGMA Indonesia, PVMBG, Badan Geologi, Kementerian ESDM. Lentera Bumi bukan kanal peringatan
-          resmi PVMBG.
+          Sumber data: MAGMA Indonesia, PVMBG, Badan Geologi, Kementerian ESDM.
+          Lentera Bumi bukan kanal peringatan resmi PVMBG.
         </span>
       </p>
     </div>

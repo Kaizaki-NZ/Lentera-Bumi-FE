@@ -15,12 +15,12 @@ export const metadata: Metadata = {
 
 export default function HalamanPanduanSiaga() {
   return (
-    <div className={css.halaman}>
+    <div className={css.halaman} data-penuh>
       <header className={css.pahlawan}>
         <nav aria-label="Lokasi halaman" className={css.remah}>
           <Link href="/">Beranda</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Panduan siaga</span>
+          <span aria-current="page">Panduan Siaga</span>
         </nav>
         <div className={css.pahlawanIsi}>
           <div className={css.pahlawanTeks}>
