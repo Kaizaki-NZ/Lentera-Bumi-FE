@@ -1,0 +1,72 @@
+import type { Gempa, GunungApiRingkas, Level, TanggapanGerakanTanah, Titik } from "@/kontrak";
+import { hurufJudul, ROMAWI } from "@/klien/format";
+import { jam, magnitudo, rapikanLokasi } from "../gempa/format-gempa";
+import { tingkatKerentanan } from "../gerakan-tanah/format-gerakan-tanah";
+
+export type Lapisan = "gunung" | "gempa" | "longsor";
+
+/** Satu penanda di peta sekaligus satu baris di daftar. */
+export type TitikPeta = {
+  id: string;
+  lapisan: Lapisan;
+  judul: string;
+  sub: string;
+  /** Teks kolom kanan daftar, mis. "III · Siaga". */
+  ringkas: string;
+  titik: Titik;
+  /** Makin besar makin atas di daftar. */
+  bobot: number;
+  href: string | null;
+  level?: Level;
+  magnitudo?: number;
+  kerentanan?: string | null;
+};
+
+export function dariGunung(g: GunungApiRingkas): TitikPeta {
+  return {
+    id: `gunung-${g.kode ?? g.nama}`,
+    lapisan: "gunung",
+    judul: g.nama,
+    sub: `${hurufJudul(g.kabupaten)} · ${hurufJudul(g.provinsi)}`,
+    ringkas: `${ROMAWI[g.level.angka]} · ${g.level.label}`,
+    titik: g.titik,
+    // Level menentukan urutan; gunung di atas gempa dan gerakan tanah pada level yang sama.
+    bobot: g.level.angka * 10 + 2,
+    href: g.kode ? `/gunung-api/${encodeURIComponent(g.kode)}` : null,
+    level: g.level,
+  };
+}
+
+export function dariGempa(g: Gempa): TitikPeta {
+  return {
+    id: `gempa-${g.id}`,
+    lapisan: "gempa",
+    judul: `Gempa M ${magnitudo(g.magnitudo)}`,
+    sub: `${rapikanLokasi(g.lokasi)} · ${jam(g.waktuKejadian)}`,
+    ringkas: `M ${magnitudo(g.magnitudo)}`,
+    titik: g.titik,
+    bobot: g.magnitudo >= 5 ? 21 : 11,
+    href: `/gempa/${encodeURIComponent(g.id)}`,
+    magnitudo: g.magnitudo,
+  };
+}
+
+export function dariGerakanTanah(g: TanggapanGerakanTanah): TitikPeta {
+  const tingkat = tingkatKerentanan(g.kerentanan);
+  return {
+    id: `longsor-${g.id}`,
+    lapisan: "longsor",
+    judul: `Gerakan tanah · ${hurufJudul(g.kabupaten)}`,
+    sub: `${hurufJudul(g.provinsi)} · ${g.waktu.lokal.slice(0, 10)}`,
+    ringkas: g.kerentanan ?? "Belum dinilai",
+    titik: g.titik,
+    bobot: (tingkat ?? 0) * 10,
+    href: `/gerakan-tanah/${encodeURIComponent(g.id)}`,
+    kerentanan: g.kerentanan,
+  };
+}
+
+export function cocokCari(t: TitikPeta, cari: string) {
+  const kata = cari.trim().toLowerCase();
+  return !kata || `${t.judul} ${t.sub}`.toLowerCase().includes(kata);
+}

@@ -1,0 +1,326 @@
+"use client";
+
+import { Activity, ArrowRight, LocateFixed, Mountain, Search, X } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useMemo, useState } from "react";
+import type { Meta, Titik } from "@/kontrak";
+import { api } from "@/klien/api";
+import { ROMAWI } from "@/klien/format";
+import { useData } from "@/klien/useData";
+import { useGps } from "@/klien/useGps";
+import { Atribusi } from "@/komponen/Atribusi";
+import { IkonLongsor } from "@/komponen/IkonLongsor";
+import { LabelLevel } from "@/komponen/LabelLevel";
+import { MeterKerentanan } from "../gerakan-tanah/BagianGerakanTanah";
+import { type Batas, Peta } from "./Peta";
+import { cocokCari, dariGempa, dariGerakanTanah, dariGunung, type Lapisan, type TitikPeta } from "./titik-peta";
+import css from "./peta-risiko.module.css";
+
+type Muatan = {
+  titik: TitikPeta[];
+  meta: Meta | null;
+  gagal: Lapisan[];
+  jumlah: Record<Lapisan, number>;
+  gunungNaik: number;
+};
+
+/** Tiga sumber dimuat bersamaan; satu gagal tidak menghapus dua lainnya. */
+async function muat(): Promise<Muatan> {
+  const [gunung, gempa, longsor] = await Promise.allSettled([
+    api.gunungApi.daftar(),
+    api.gempa.daftar(1),
+    api.gerakanTanah.daftar(),
+  ]);
+  if (gunung.status === "rejected" && gempa.status === "rejected" && longsor.status === "rejected") {
+    throw gunung.reason;
+  }
+  const g = gunung.status === "fulfilled" ? gunung.value : null;
+  const e = gempa.status === "fulfilled" ? gempa.value : null;
+  const l = longsor.status === "fulfilled" ? longsor.value : null;
+
+  const metaSemua = [g?.meta, e?.meta, l?.meta].filter((m): m is Meta => Boolean(m));
+  const meta = metaSemua[0] ? { ...metaSemua[0], basi: metaSemua.some((m) => m.basi) } : null;
+
+  return {
+    titik: [
+      ...(g?.data.map(dariGunung) ?? []),
+      ...(e?.data.item.map(dariGempa) ?? []),
+      ...(l?.data.item.map(dariGerakanTanah) ?? []),
+    ],
+    meta,
+    gagal: [!g && "gunung", !e && "gempa", !l && "longsor"].filter((x): x is Lapisan => Boolean(x)),
+    jumlah: { gunung: g?.data.length ?? 0, gempa: e?.data.item.length ?? 0, longsor: l?.data.item.length ?? 0 },
+    gunungNaik: g?.data.filter((x) => x.level.angka > 1).length ?? 0,
+  };
+}
+
+const LAPISAN: { kunci: Lapisan; label: string; Ikon: typeof Mountain | typeof IkonLongsor }[] = [
+  { kunci: "gunung", label: "Gunung api", Ikon: Mountain },
+  { kunci: "gempa", label: "Gempa bumi", Ikon: Activity },
+  { kunci: "longsor", label: "Gerakan tanah", Ikon: IkonLongsor },
+];
+
+const NAMA_LEVEL = { 4: "Awas", 3: "Siaga", 2: "Waspada", 1: "Normal" } as const;
+
+function dalamBatas(t: TitikPeta, b: Batas | null) {
+  if (!b) return true;
+  const { lat, lng } = t.titik;
+  return lat >= b.selatan && lat <= b.utara && lng >= b.barat && lng <= b.timur;
+}
+
+export function PetaRisiko() {
+  const data = useData(muat, "peta-risiko");
+  const [aktif, setAktif] = useState<Record<Lapisan, boolean>>({ gunung: true, gempa: true, longsor: true });
+  const [levelAktif, setLevelAktif] = useState<number[]>([1, 2, 3, 4]);
+  const [cari, setCari] = useState("");
+  const [terpilih, setTerpilih] = useState<string | null>(null);
+  const [batas, setBatas] = useState<Batas | null>(null);
+  const [tampilan, setTampilan] = useState<"peta" | "daftar">("peta");
+  const [titikSaya, setTitikSaya] = useState<Titik | null>(null);
+  const gps = useGps(useCallback((t: Titik) => setTitikSaya(t), []));
+
+  const semua = data.status === "berhasil" ? data.hasil.titik : null;
+
+  const tampil = useMemo(
+    () =>
+      (semua ?? []).filter(
+        (t) =>
+          aktif[t.lapisan] &&
+          (t.lapisan !== "gunung" || (t.level && levelAktif.includes(t.level.angka))) &&
+          cocokCari(t, cari),
+      ),
+    [semua, aktif, levelAktif, cari],
+  );
+
+  const diTampilan = useMemo(
+    () => tampil.filter((t) => dalamBatas(t, batas)).sort((a, b) => b.bobot - a.bobot || a.judul.localeCompare(b.judul)),
+    [tampil, batas],
+  );
+
+  const dipilih = tampil.find((t) => t.id === terpilih) ?? null;
+
+  function pilihDariDaftar(id: string) {
+    setTerpilih(id);
+    setTampilan("peta");
+  }
+
+  function ubahLevel(angka: number) {
+    setLevelAktif((l) => (l.includes(angka) ? l.filter((x) => x !== angka) : [...l, angka]));
+  }
+
+  const muatan = data.status === "berhasil" ? data.hasil : null;
+  const ketLapisan: Record<Lapisan, string> = {
+    gunung: muatan ? `${muatan.gunungNaik} di atas normal` : "Memuat…",
+    gempa: muatan ? `${muatan.jumlah.gempa} kajian terbaru` : "Memuat…",
+    longsor: muatan ? `${muatan.jumlah.longsor} tanggapan terbaru` : "Memuat…",
+  };
+
+  return (
+    <div className={css.tata} data-tampilan={tampilan}>
+      <aside className={css.samping} aria-label="Lapisan dan daftar">
+        <div className={css.pilihTampilan} role="group" aria-label="Tampilan">
+          <button type="button" aria-pressed={tampilan === "peta"} onClick={() => setTampilan("peta")}>
+            Peta
+          </button>
+          <button type="button" aria-pressed={tampilan === "daftar"} onClick={() => setTampilan("daftar")}>
+            Daftar
+          </button>
+        </div>
+
+        <label className={css.cari}>
+          <Search size={18} aria-hidden="true" />
+          <span className="sr-only">Cari gunung, kota, atau provinsi</span>
+          <input
+            type="search"
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari gunung, kota, atau provinsi"
+            autoComplete="off"
+          />
+        </label>
+
+        <section className={css.kelompok} aria-labelledby="judul-lapisan">
+          <h2 id="judul-lapisan" className={css.alis}>
+            Lapisan
+          </h2>
+          <ul className={css.lapisan}>
+            {LAPISAN.map(({ kunci, label, Ikon }) => {
+              const gagal = muatan?.gagal.includes(kunci);
+              return (
+                <li key={kunci}>
+                  <Ikon size={20} aria-hidden="true" />
+                  <span className={css.lapisanTeks}>
+                    <span id={`lapisan-${kunci}`} className={css.lapisanNama}>
+                      {label}
+                    </span>
+                    <span className={css.lapisanKet}>{gagal ? "Gagal dimuat" : ketLapisan[kunci]}</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={aktif[kunci]}
+                    aria-labelledby={`lapisan-${kunci}`}
+                    className={css.sakelar}
+                    onClick={() => setAktif((a) => ({ ...a, [kunci]: !a[kunci] }))}
+                  >
+                    <span aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className={css.kelompok} aria-labelledby="judul-level">
+          <h2 id="judul-level" className={css.alis}>
+            Level gunung api
+          </h2>
+          <div className={css.chipLevel}>
+            {([4, 3, 2, 1] as const).map((angka) => (
+              <button
+                key={angka}
+                type="button"
+                className={css.chip}
+                data-level={angka}
+                aria-pressed={levelAktif.includes(angka)}
+                onClick={() => ubahLevel(angka)}
+              >
+                <span className={css.romawi} aria-hidden="true">
+                  {ROMAWI[angka]}
+                </span>
+                Level {ROMAWI[angka]} · {NAMA_LEVEL[angka]}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className={css.kelompokDaftar} aria-labelledby="judul-daftar">
+          <h2 id="judul-daftar" className={css.alisBaris}>
+            <span>Di tampilan ini · {semua ? diTampilan.length : "…"}</span>
+            <span>Urut: level</span>
+          </h2>
+          {data.status === "memuat" && <p className={css.ket}>Memuat data MAGMA…</p>}
+          {data.status === "gagal" && (
+            <div className={css.gagal} role="alert">
+              <p>{data.galat.message}</p>
+              <button type="button" className={css.tombolKedua} onClick={data.ulangi}>
+                Coba lagi
+              </button>
+            </div>
+          )}
+          {semua && diTampilan.length === 0 && (
+            <p className={css.ket}>Tidak ada penanda di bagian peta ini. Geser peta atau ubah lapisan dan pencarian.</p>
+          )}
+          <ul className={css.daftar}>
+            {diTampilan.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  className={css.baris}
+                  aria-current={t.id === terpilih ? "true" : undefined}
+                  onClick={() => pilihDariDaftar(t.id)}
+                >
+                  <span className={css.tanda} data-lapisan={t.lapisan} data-level={t.level?.angka} aria-hidden="true" />
+                  <span className={css.barisTeks}>
+                    <span className={css.barisJudul}>{t.judul}</span>
+                    <span className={css.barisSub}>{t.sub}</span>
+                  </span>
+                  <span className={css.barisRingkas}>{t.ringkas}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </aside>
+
+      <div className={css.wadahPeta}>
+        <Peta titik={tampil} terpilih={terpilih} titikSaya={titikSaya} onPilih={setTerpilih} onBatas={setBatas} />
+
+        <button
+          type="button"
+          className={css.tombolLokasi}
+          onClick={gps.minta}
+          disabled={gps.status.tahap === "meminta"}
+          aria-label="Pusatkan peta ke lokasi saya"
+          title="Lokasi saya"
+        >
+          <LocateFixed size={20} aria-hidden="true" />
+        </button>
+        {gps.status.tahap === "gagal" && (
+          <p className={css.pesanGps} role="alert">
+            Lokasi Anda tidak bisa ditentukan. Izinkan akses lokasi di browser, atau geser peta sendiri.
+          </p>
+        )}
+
+        {dipilih && <KartuTerpilih t={dipilih} onTutup={() => setTerpilih(null)} />}
+
+        <div className={css.legenda} aria-label="Legenda">
+          <p className={css.alis}>Legenda</p>
+          <ul>
+            <li>
+              <span className={css.tanda} data-lapisan="gunung" data-level="1" aria-hidden="true" />I Normal
+            </li>
+            <li>
+              <span className={css.tanda} data-lapisan="gunung" data-level="2" aria-hidden="true" />
+              II Waspada
+            </li>
+            <li>
+              <span className={css.tanda} data-lapisan="gunung" data-level="3" aria-hidden="true" />
+              III Siaga
+            </li>
+            <li>
+              <span className={css.tanda} data-lapisan="gunung" data-level="4" aria-hidden="true" />
+              IV Awas
+            </li>
+            <li>
+              <span className={css.tanda} data-lapisan="gempa" aria-hidden="true" />
+              Gempa (ukuran = magnitudo)
+            </li>
+            <li>
+              <span className={css.tanda} data-lapisan="longsor" aria-hidden="true" />
+              Tanggapan gerakan tanah
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {muatan?.meta && (
+        <div className={css.atribusi}>
+          <Atribusi meta={muatan.meta} />
+          <p className={css.ket}>
+            Zona rawan (KRB dan kerentanan gerakan tanah) belum ditampilkan sebagai lapisan peta. Untuk zona di titik
+            Anda, pakai <Link href="/cek-lokasi">Cek Lokasi</Link>.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function KartuTerpilih({ t, onTutup }: { t: TitikPeta; onTutup: () => void }) {
+  return (
+    <section className={css.kartu} aria-labelledby="judul-terpilih" aria-live="polite">
+      <div className={css.kartuAtas}>
+        {t.level ? (
+          <LabelLevel level={t.level} />
+        ) : (
+          <span className={css.alis}>{t.lapisan === "gempa" ? "Gempa bumi" : "Gerakan tanah"}</span>
+        )}
+        <button type="button" className={css.tutup} onClick={onTutup} aria-label="Tutup">
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+      <h2 id="judul-terpilih" className={css.kartuJudul}>
+        {t.judul}
+      </h2>
+      <p className={css.kartuSub}>{t.sub}</p>
+      {t.lapisan === "longsor" && <MeterKerentanan teks={t.kerentanan ?? null} />}
+      {t.href && (
+        <Link href={t.href} className={css.tombolUtama}>
+          Lihat detail
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      )}
+    </section>
+  );
+}

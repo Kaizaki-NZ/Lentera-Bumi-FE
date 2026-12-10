@@ -7,6 +7,7 @@ import css from "./situs.module.css";
 
 const TAUTAN = [
   { href: "/", label: "Gunung api", aktif: (p: string) => p === "/" || p.startsWith("/gunung-api") },
+  { href: "/peta-risiko", label: "Peta risiko", aktif: (p: string) => p.startsWith("/peta-risiko") },
   { href: "/gempa", label: "Gempa bumi", aktif: (p: string) => p.startsWith("/gempa") },
   { href: "/gerakan-tanah", label: "Gerakan tanah", aktif: (p: string) => p.startsWith("/gerakan-tanah") },
   { href: "/panduan-siaga", label: "Panduan siaga", aktif: (p: string) => p.startsWith("/panduan-siaga") },
