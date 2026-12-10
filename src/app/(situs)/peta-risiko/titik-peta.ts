@@ -13,6 +13,8 @@ export type TitikPeta = {
   sub: string;
   /** Teks kolom kanan daftar, mis. "III · Siaga". */
   ringkas: string;
+  /** Teks saat penanda disorot di peta: cukup untuk mengenali titik tanpa membuka kartu. */
+  tooltip: string;
   titik: Titik;
   /** Makin besar makin atas di daftar. */
   bobot: number;
@@ -29,6 +31,7 @@ export function dariGunung(g: GunungApiRingkas): TitikPeta {
     judul: g.nama,
     sub: `${hurufJudul(g.kabupaten)} · ${hurufJudul(g.provinsi)}`,
     ringkas: `${ROMAWI[g.level.angka]} · ${g.level.label}`,
+    tooltip: `${g.nama} · ${ROMAWI[g.level.angka]} · ${g.level.label}`,
     titik: g.titik,
     // Level menentukan urutan; gunung di atas gempa dan gerakan tanah pada level yang sama.
     bobot: g.level.angka * 10 + 2,
@@ -44,6 +47,8 @@ export function dariGempa(g: Gempa): TitikPeta {
     judul: `Gempa M ${magnitudo(g.magnitudo)}`,
     sub: `${rapikanLokasi(g.lokasi)} · ${jam(g.waktuKejadian)}`,
     ringkas: `M ${magnitudo(g.magnitudo)}`,
+    // Magnitudo sudah ada di judul; tooltip menambah lokasi supaya gempa yang berdekatan bisa dibedakan.
+    tooltip: `Gempa M ${magnitudo(g.magnitudo)} · ${rapikanLokasi(g.lokasi)}`,
     titik: g.titik,
     bobot: g.magnitudo >= 5 ? 21 : 11,
     href: `/gempa/${encodeURIComponent(g.id)}`,
@@ -59,6 +64,7 @@ export function dariGerakanTanah(g: TanggapanGerakanTanah): TitikPeta {
     judul: `Gerakan tanah · ${hurufJudul(g.kabupaten)}`,
     sub: `${hurufJudul(g.provinsi)} · ${g.waktu.lokal.slice(0, 10)}`,
     ringkas: g.kerentanan ?? "Belum dinilai",
+    tooltip: `Gerakan tanah · ${hurufJudul(g.kabupaten)} · ${g.kerentanan ?? "Belum dinilai"}`,
     titik: g.titik,
     bobot: (tingkat ?? 0) * 10,
     href: `/gerakan-tanah/${encodeURIComponent(g.id)}`,
