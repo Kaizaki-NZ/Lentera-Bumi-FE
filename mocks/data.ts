@@ -260,21 +260,43 @@ export const kecamatan: Record<string, Wilayah[]> = {
   "5306": [{ id: "530608", nama: "WULANGGITANG" }],
 };
 
-export const gerakanTanahSleman: TanggapanGerakanTanah = {
-  id: "tiruan-gt-1",
-  judul: "Tanggapan Gerakan Tanah di Kec. Cangkringan (data tiruan)",
-  waktu: { lokal: "2026-12-08 16:30:00", zona: "WIB", iso: "2026-12-08T16:30:00+0700" },
-  diperbarui: "2026-12-09 08:00:00",
-  titik: { lat: -7.61, lng: 110.45 },
-  provinsi: "DI Yogyakarta",
-  kabupaten: "Sleman",
-  kecamatan: "Cangkringan",
-  kelurahan: "Umbulharjo",
-  deskripsi: "Longsoran tebing setinggi 4 meter menutup sebagian jalan desa setelah hujan deras. Deskripsi tiruan untuk pengembangan antarmuka…",
-  kerentanan: null,
-  rekomendasi: null,
-  foto: null,
+type IsiGerakanTanah = Omit<TanggapanGerakanTanah, "judul" | "waktu" | "diperbarui" | "foto"> & {
+  lokal: string;
+  iso: string;
+  foto?: boolean;
 };
+
+const buatGerakanTanah = (g: IsiGerakanTanah): TanggapanGerakanTanah => ({
+  id: g.id,
+  judul: `Tanggapan Gerakan Tanah di Kec. ${g.kecamatan}, Kab. ${g.kabupaten}, ${g.provinsi} (data tiruan)`,
+  waktu: { lokal: g.lokal, zona: g.iso.endsWith("+0800") ? "WITA" : "WIB", iso: g.iso },
+  diperbarui: g.lokal,
+  titik: g.titik,
+  provinsi: g.provinsi,
+  kabupaten: g.kabupaten,
+  kecamatan: g.kecamatan,
+  kelurahan: g.kelurahan,
+  deskripsi: g.deskripsi,
+  kerentanan: g.kerentanan,
+  rekomendasi: g.rekomendasi,
+  // Sengaja menunjuk gambar yang tidak ada, supaya tampilan cadangan foto ikut teruji.
+  foto: g.foto ? "/api/gambar?u=https%3A%2F%2Fmagma.esdm.go.id%2Ftiruan-foto-gerakan-tanah.jpg" : null,
+});
+
+const REKOMENDASI_TIRUAN =
+  "Masyarakat yang tinggal di sekitar lokasi agar meningkatkan kewaspadaan, terutama saat dan setelah hujan deras. Jangan membangun di dekat tebing atau lereng yang terjal. Segera tutup retakan tanah dengan tanah lempung agar air hujan tidak meresap. Ikuti arahan BPBD dan aparat setempat (data tiruan).";
+
+/** Urut dari yang terbaru, seperti respons /api/gerakan-tanah. */
+export const daftarGerakanTanah: TanggapanGerakanTanah[] = [
+  buatGerakanTanah({ id: "tiruan-gt-1", lokal: "2026-12-08 16:30:00", iso: "2026-12-08T16:30:00+0700", titik: { lat: -7.61, lng: 110.45 }, provinsi: "DI Yogyakarta", kabupaten: "Sleman", kecamatan: "Cangkringan", kelurahan: "Umbulharjo", deskripsi: "Longsoran tebing setinggi 4 meter menutup sebagian jalan desa setelah hujan deras sejak siang. Tidak ada korban jiwa; dua rumah di bawah tebing diungsikan sementara. Deskripsi tiruan untuk pengembangan antarmuka…", kerentanan: null, rekomendasi: null }),
+  buatGerakanTanah({ id: "tiruan-gt-2", lokal: "2026-12-07 05:10:00", iso: "2026-12-07T05:10:00+0700", titik: { lat: -6.68, lng: 106.83 }, provinsi: "Jawa Barat", kabupaten: "Bogor", kecamatan: "Megamendung", kelurahan: "Sukamaju", deskripsi: "Gerakan tanah tipe longsoran bahan rombakan merusak 2 rumah dan menutup jalan desa sepanjang 15 meter. Material longsoran berupa tanah pelapukan bercampur bongkah batuan. Deskripsi tiruan untuk pengembangan antarmuka…", kerentanan: "Menengah hingga Tinggi", rekomendasi: REKOMENDASI_TIRUAN, foto: true }),
+  buatGerakanTanah({ id: "tiruan-gt-3", lokal: "2026-12-04 21:45:00", iso: "2026-12-04T21:45:00+0700", titik: { lat: -0.3, lng: 100.2 }, provinsi: "Sumatera Barat", kabupaten: "Agam", kecamatan: "Palembayan", kelurahan: "Salareh Aia", deskripsi: "Retakan tanah sepanjang 40 meter dengan lebar 5–20 cm muncul di permukiman; 12 rumah terancam. Retakan bertambah setelah hujan dua hari berturut-turut. Deskripsi tiruan untuk pengembangan antarmuka…", kerentanan: "Tinggi", rekomendasi: null }),
+  buatGerakanTanah({ id: "tiruan-gt-4", lokal: "2026-11-29 14:00:00", iso: "2026-11-29T14:00:00+0700", titik: { lat: -7.36, lng: 109.69 }, provinsi: "Jawa Tengah", kabupaten: "Banjarnegara", kecamatan: "Pejawaran", kelurahan: "Karangsari", deskripsi: "Longsoran menimpa 1 rumah hingga rusak berat. Lereng di belakang rumah dipotong tegak untuk perluasan bangunan tanpa penguat. Deskripsi tiruan untuk pengembangan antarmuka…", kerentanan: "Tinggi", rekomendasi: REKOMENDASI_TIRUAN }),
+  buatGerakanTanah({ id: "tiruan-gt-5", lokal: "2026-11-25 07:20:00", iso: "2026-11-25T07:20:00+0700", titik: { lat: -6.86, lng: 107.92 }, provinsi: "Jawa Barat", kabupaten: "Sumedang", kecamatan: "Cimanggung", kelurahan: "Sindangpakuon", deskripsi: "Tebing jalan provinsi longsor dan menutup satu lajur. Lalu lintas dialihkan sementara. Deskripsi tiruan untuk pengembangan antarmuka…", kerentanan: "Menengah", rekomendasi: REKOMENDASI_TIRUAN }),
+  buatGerakanTanah({ id: "tiruan-gt-6", lokal: "2026-11-21 18:05:00", iso: "2026-11-21T18:05:00+0800", titik: { lat: -2.93, lng: 119.9 }, provinsi: "Sulawesi Selatan", kabupaten: "Toraja Utara", kecamatan: "Sesean", kelurahan: "Lempo", deskripsi: "Longsoran merusak 4 rumah dan menyebabkan 3 orang luka ringan. Deskripsi tiruan untuk pengembangan antarmuka…", kerentanan: "Menengah", rekomendasi: REKOMENDASI_TIRUAN, foto: true }),
+];
+
+export const gerakanTanahSleman = daftarGerakanTanah[0];
 
 export const cekWilayah = (idKecamatan: string): HasilCekWilayah => {
   const nama = Object.values(kecamatan).flat().find((k) => k.id === idKecamatan)?.nama ?? "TIDAK DIKENAL";

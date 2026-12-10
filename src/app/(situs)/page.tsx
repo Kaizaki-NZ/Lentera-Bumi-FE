@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DaftarGunungApi } from "./DaftarGunungApi";
 import { GempaTerbaru } from "./GempaTerbaru";
+import { GerakanTanahTerbaru } from "./GerakanTanahTerbaru";
 import css from "./beranda.module.css";
 
 export default function Beranda() {
@@ -18,6 +19,7 @@ export default function Beranda() {
       </section>
       <DaftarGunungApi />
       <GempaTerbaru />
+      <GerakanTanahTerbaru />
     </div>
   );
 }

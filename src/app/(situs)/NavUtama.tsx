@@ -8,6 +8,7 @@ import css from "./situs.module.css";
 const TAUTAN = [
   { href: "/", label: "Gunung api", aktif: (p: string) => p === "/" || p.startsWith("/gunung-api") },
   { href: "/gempa", label: "Gempa bumi", aktif: (p: string) => p.startsWith("/gempa") },
+  { href: "/gerakan-tanah", label: "Gerakan tanah", aktif: (p: string) => p.startsWith("/gerakan-tanah") },
 ] as const;
 
 /** Navigasi utama. Tautan halaman disembunyikan di layar sempit; beranda menautkan ke setiap halaman. */

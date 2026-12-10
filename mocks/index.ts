@@ -28,6 +28,19 @@ const rute: [string, RegExp, Penjawab][] = [
     return { data: gempa, meta: d.meta("2026-12-10T14:20:00+07:00") };
   }],
   ["GET", /^\/api\/gempa\/terbaru$/, () => ({ data: d.gempaTerbaru, meta: d.meta("2026-12-10T09:20:00+07:00", true) })],
+  ["GET", /^\/api\/gerakan-tanah$/, (_, url) => {
+    // 4 tanggapan per halaman; ?kabupaten= dicocokkan tanpa peduli huruf besar/kecil, seperti backend.
+    const kab = url.searchParams.get("kabupaten")?.toUpperCase();
+    const semua = d.daftarGerakanTanah.filter((g) => !kab || g.kabupaten.toUpperCase() === kab);
+    const halaman = Math.max(1, Number(url.searchParams.get("halaman") ?? 1));
+    const totalHalaman = Math.ceil(semua.length / 4);
+    return { data: { item: semua.slice((halaman - 1) * 4, halaman * 4), halaman, totalHalaman }, meta: d.meta("2026-12-09T08:00:00+07:00") };
+  }],
+  ["GET", /^\/api\/gerakan-tanah\/([^/]+)$/, (m) => {
+    const tanggapan = d.daftarGerakanTanah.find((g) => g.id === decodeURIComponent(m[1]));
+    if (!tanggapan) throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Tanggapan gerakan tanah dengan id itu tidak ada di data MAGMA.");
+    return { data: tanggapan, meta: d.meta("2026-12-09T08:00:00+07:00") };
+  }],
   ["GET", /^\/api\/wilayah\/provinsi$/, () => ({ data: d.provinsi, meta: d.meta(null) })],
   ["GET", /^\/api\/wilayah\/kabupaten$/, (_, url) => ({ data: d.kabupaten[url.searchParams.get("provinsi") ?? ""] ?? [], meta: d.meta(null) })],
   ["GET", /^\/api\/wilayah\/kecamatan$/, (_, url) => ({ data: d.kecamatan[url.searchParams.get("kabupaten") ?? ""] ?? [], meta: d.meta(null) })],
