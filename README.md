@@ -124,6 +124,8 @@ npm run start
 | `npm run start` | Menjalankan hasil build |
 | `npm run kontrak:ekspor` | Ekspor skema kontrak ke `docs/kontrak/*.schema.json` untuk backend |
 
+**Deploy.** Repo berisi `Dockerfile` (Next.js standalone, Node 22, pengguna non-root). Langkah memasangnya di Coolify, termasuk domain HTTPS dan build variable, ada di [`docs/DEPLOY-COOLIFY.md`](docs/DEPLOY-COOLIFY.md).
+
 ### Struktur
 
 | Folder | Isi |
@@ -134,7 +136,7 @@ npm run start
 | `src/kontrak` | Skema Zod semua permintaan dan respons |
 | `public/sw.js` | Service worker (cache dan push) |
 | `mocks/` | Data tiruan berbentuk persis kontrak |
-| `docs/` | Kontrak API, atribusi, dan JSON Schema hasil ekspor |
+| `docs/` | Kontrak API, atribusi, panduan deploy Coolify, dan JSON Schema hasil ekspor |
 
 ## Tim
 

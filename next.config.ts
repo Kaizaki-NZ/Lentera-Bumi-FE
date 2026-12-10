@@ -56,6 +56,8 @@ function cspHalaman(pengembangan: boolean) {
 }
 
 const buatKonfigurasi = (pengembangan: boolean): NextConfig => ({
+  // Server mandiri di .next/standalone untuk image Docker (Dockerfile, docs/DEPLOY-COOLIFY.md).
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
