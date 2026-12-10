@@ -26,6 +26,7 @@ const KOLOM = [
     judul: "Tentang",
     tautan: [
       ["Tentang data", "/tentang-data"],
+      ["Cara kerja", "/#cara-kerja"],
       ["Kode sumber", "https://github.com/Kaizaki-NZ/Lentera-Bumi-FE"],
     ],
   },

@@ -7,22 +7,27 @@ import { diAtasNormal, muatGunung } from "./data";
 import { PetaTitik } from "./PetaTitik";
 import css from "./beranda.module.css";
 
-/** Isi kartu Gunung Api di "Jelajahi fitur": gunung di atas Normal hari ini. */
+/** "Berstatus Siaga hari ini" di kartu Gunung Api. Bila tidak ada yang Siaga atau Awas, tampilkan yang di atas Normal. */
 export function DaftarAtasNormal() {
   const data = useData(muatGunung, "gunung:semua");
-  if (data.status !== "berhasil") return <div className={css.kerangkaKotak} aria-busy={data.status === "memuat"} />;
-  const daftar = diAtasNormal(data.hasil.data);
+  if (data.status !== "berhasil") return <div className={css.siagaSekarang} aria-busy={data.status === "memuat"} />;
+  const atas = diAtasNormal(data.hasil.data);
+  const siaga = atas.filter((g) => g.level.angka >= 3);
+  const daftar = siaga.length ? siaga : atas;
+  const label = siaga.length
+    ? siaga.some((g) => g.level.angka === 4)
+      ? "Berstatus Siaga dan Awas hari ini"
+      : "Berstatus Siaga hari ini"
+    : "Di atas Normal hari ini";
   return (
-    <div className={css.daftarRingkas}>
-      <p className={css.mono}>Di atas Normal hari ini · {daftar.length} gunung</p>
+    <div className={css.siagaSekarang}>
+      <p className={css.mono}>{label}</p>
       <ul>
         {daftar.slice(0, 4).map((g) => (
           <li key={g.kode ?? g.nama}>
             <BadgeLevel level={g.level} />
-            <span>
-              <strong>{g.nama}</strong>
-              <span className={css.kecil}>{hurufJudul(g.provinsi)}</span>
-            </span>
+            <span className={css.siagaNama}>{g.nama}</span>
+            <span className={css.kecil}>{hurufJudul(g.provinsi)}</span>
           </li>
         ))}
       </ul>
@@ -33,9 +38,5 @@ export function DaftarAtasNormal() {
 /** Peta terang di kartu Peta Risiko. */
 export function PetaRingkas() {
   const data = useData(muatGunung, "gunung:semua");
-  return data.status === "berhasil" ? (
-    <PetaTitik gunung={data.hasil.data} nada="terang" />
-  ) : (
-    <div className={`${css.peta} ${css.petaKosong}`} data-nada="terang" />
-  );
+  return <PetaTitik gunung={data.status === "berhasil" ? data.hasil.data : []} nada="terang" />;
 }

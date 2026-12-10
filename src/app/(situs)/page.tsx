@@ -4,6 +4,8 @@ import {
   Backpack,
   BookOpen,
   Check,
+  Clock,
+  Database,
   Locate,
   Map as IkonPeta,
   MapPin,
@@ -11,16 +13,15 @@ import {
   Navigation,
   Phone,
   Search,
-  Server,
-  ShieldCheck,
-  Smartphone,
+  Share2,
+  Shield,
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
-import { ARTIKEL, tanggal } from "./artikel/konten";
-import { Sampul } from "./artikel/Sampul";
 import { DaftarAtasNormal, PetaRingkas } from "./beranda/DaftarAtasNormal";
+import { KabarArtikel } from "./beranda/KabarArtikel";
 import { KondisiTerkini } from "./beranda/KondisiTerkini";
 import { PetaPahlawan } from "./beranda/PetaPahlawan";
 import css from "./beranda/beranda.module.css";
@@ -29,45 +30,90 @@ const PERTANYAAN = [
   {
     no: "i.",
     judul: "Apa yang sedang terjadi?",
-    isi: "Status gunung api, gempa terbaru, dan tanggapan gerakan tanah dari PVMBG, ditulis ulang dengan kalimat sehari-hari.",
-    contoh: "“Merapi Level III Siaga” menjadi “Gunung sedang aktif, erupsi bisa terjadi. Jauhi radius yang ditetapkan.”",
+    isi: "Status gunung api, gempa terbaru, dan peringatan gerakan tanah, ditulis dalam bahasa sehari-hari, lengkap dengan level resminya.",
+    contoh: "Level III · Siaga artinya: aktivitas meningkat, ada potensi erupsi.",
   },
   {
     no: "ii.",
     judul: "Seberapa dekat dengan saya?",
-    isi: "Pilih kecamatan atau pakai GPS. Jarak ke gunung dan gempa dihitung di perangkat Anda, lokasi tidak disimpan.",
-    contoh: "Jarak ke gunung api terdekat, gempa terakhir di sekitar, dan zona kerentanan gerakan tanah.",
+    isi: "Masukkan desa atau kota. Kami hitung jarak ke sumber bahaya dan apakah Anda berada di dalam kawasan rawan bencana.",
+    contoh: "Anda 9 km dari puncak Merapi, di luar radius bahaya 7 km.",
   },
   {
     no: "iii.",
     judul: "Apa yang harus saya lakukan?",
-    isi: "Rekomendasi resmi PVMBG ditampilkan apa adanya, dilengkapi langkah sebelum, saat, dan sesudah bencana.",
-    contoh: "Isi tas siaga, titik kumpul keluarga, dan nomor darurat yang bisa dibuka tanpa sinyal.",
+    isi: "Langkah konkret sesuai rekomendasi PVMBG: hindari radius tertentu, siapkan tas siaga, kenali jalur evakuasi.",
+    contoh: "Jangan beraktivitas di alur Kali Gendol dan Kali Woro.",
   },
 ];
 
 const CEK = [
-  "Gunung api terdekat dan level resminya",
-  "Gempa terakhir di sekitar lokasi",
-  "Zona kerentanan gerakan tanah",
-  "Langkah yang perlu dilakukan sekarang",
+  "Jarak ke tiap gunung api, gempa, dan titik rawan longsor",
+  "Apakah Anda di dalam kawasan rawan bencana (KRB)",
+  "Langkah sesuai rekomendasi resmi PVMBG",
+  "Bisa dibagikan ke grup keluarga lewat WhatsApp",
 ];
 
 const FITUR = [
-  { href: "/gempa", Ikon: Activity, tag: "BMKG · PVMBG", judul: "Gempa Bumi", tanya: "Tadi itu gempa di mana?", isi: "Kajian gempa dari PVMBG: lokasi, kedalaman, potensi tsunami, dan rekomendasinya.", aksi: "Buka Gempa Bumi" },
-  { href: "/gerakan-tanah", Ikon: IkonLongsor, tag: "Tanggapan", judul: "Gerakan Tanah", tanya: "Apakah lereng di dekat saya rawan?", isi: "Tanggapan kejadian gerakan tanah dan zona kerentanan per kabupaten.", aksi: "Buka Gerakan Tanah" },
-  { href: "/panduan-siaga", Ikon: BookOpen, tag: "Bisa luring", judul: "Panduan Siaga", tanya: "Apa yang saya siapkan hari ini?", isi: "Langkah sebelum, saat, dan sesudah bencana, isi tas siaga, dan nomor darurat.", aksi: "Buka Panduan Siaga" },
+  {
+    href: "/gempa",
+    Ikon: Activity,
+    tag: "Gempa · Tsunami",
+    judul: "Gempa Bumi",
+    tanya: "Apakah gempa tadi berbahaya?",
+    isi: "Gempa terkini, intensitas yang dirasakan, dan potensi tsunami, dengan tanggapan Badan Geologi.",
+    aksi: "Buka gempa bumi",
+  },
+  {
+    href: "/gerakan-tanah",
+    Ikon: IkonLongsor,
+    tag: "Kejadian & zona",
+    judul: "Gerakan Tanah",
+    tanya: "Apakah kampung saya rawan longsor?",
+    isi: "Tanggapan PVMBG atas kejadian longsor terbaru, dan zona kerentanan gerakan tanah di lokasi Anda.",
+    aksi: "Buka gerakan tanah",
+  },
+  {
+    href: "/panduan-siaga",
+    Ikon: BookOpen,
+    tag: "Bisa dibaca offline",
+    judul: "Panduan Siaga",
+    tanya: "Apa yang harus saya siapkan?",
+    isi: "Langkah sebelum, saat, dan sesudah bencana. Daftar isi tas siaga, jalur evakuasi, dan nomor darurat.",
+    aksi: "Buka panduan siaga",
+  },
 ] as const;
 
 const SIAGA = [
-  { Ikon: Backpack, judul: "Isi tas siaga", isi: "Dokumen, obat, air, senter, masker. Centang satu per satu.", href: "/panduan-siaga#judul-tas" },
-  { Ikon: Users, judul: "Rencana keluarga", isi: "Titik temu dan satu kontak di luar kota, disepakati sebelum bencana.", href: "/artikel" },
-  { Ikon: Navigation, judul: "Jalur evakuasi", isi: "Ikuti jalur dan titik kumpul dari BPBD setempat.", href: "/panduan-siaga" },
-  { Ikon: Phone, judul: "Nomor penting", isi: "112, BPBD, PMI, dan rumah sakit terdekat.", href: "/panduan-siaga#judul-darurat" },
+  { Ikon: Backpack, judul: "Isi tas siaga", isi: "12 barang yang wajib ada, termasuk masker N95 untuk abu vulkanik", href: "/panduan-siaga#judul-tas" },
+  { Ikon: Users, judul: "Rencana keluarga", isi: "Titik kumpul, siapa menjemput siapa, dan kontak darurat", href: "/panduan-siaga" },
+  { Ikon: Navigation, judul: "Jalur evakuasi", isi: "Rute ke barak pengungsian terdekat dari desa Anda", href: "/panduan-siaga" },
+  { Ikon: Phone, judul: "Nomor penting", isi: "112, BPBD setempat, pos pengamatan gunung api", href: "/panduan-siaga#judul-darurat" },
+];
+
+const ALUR = [
+  {
+    Ikon: Database,
+    alis: "Sumber",
+    judul: "MAGMA Indonesia · PVMBG",
+    butir: ["Status & laporan gunung api", "Gempa bumi & tsunami", "Peringatan gerakan tanah"],
+  },
+  {
+    Ikon: Shield,
+    alis: "Server kami",
+    judul: "Penghubung yang aman",
+    butir: ["Kunci rahasia hanya di server", "Login API maksimal 1× per jam", "Cache 60 detik, bukan polling < 3 detik"],
+    gelap: true,
+  },
+  {
+    Ikon: Clock,
+    alis: "Perangkat Anda",
+    judul: "Ringan dan jujur soal waktu",
+    butir: ["Tanpa kunci API di browser", "Halaman < 200 KB, jalan di HP lama", "Data basi diberi tanda jelas"],
+  },
 ];
 
 export default function Beranda() {
-  const [utama, ...lain] = ARTIKEL;
   return (
     <div data-penuh>
       {/* ---------- Hero ---------- */}
@@ -76,14 +122,17 @@ export default function Beranda() {
           <h1 id="judul-beranda" className={css.judulHero}>
             Tahu risiko di sekitar Anda, <em>sebelum</em> semuanya terlambat.
           </h1>
-          <div className={css.heroTata}>
+          <div className={css.heroIsi}>
             <div className={css.heroKiri}>
               <p className={css.lead}>
-                Lentera Bumi menerjemahkan data resmi MAGMA Indonesia menjadi panduan yang langsung dipahami: apa yang
-                terjadi, seberapa dekat, dan apa yang harus dilakukan.
+                Lentera Bumi membaca status gunung api, gempa bumi, dan gerakan tanah dari MAGMA Indonesia, lalu
+                menjelaskan artinya untuk lokasi Anda dan langkah yang perlu diambil.
               </p>
-              <BidangLokasi label="Mulai dari kecamatan Anda" gelap />
-              <p className={css.bantuan}>Lokasi hanya dipakai di perangkat Anda dan tidak disimpan.</p>
+              <BidangLokasi
+                label="Mulai dari kecamatan Anda"
+                bantuan="Pilih dari daftar kecamatan resmi, atau pakai GPS. Lokasi hanya dipakai untuk mencocokkan zona bahaya PVMBG, tidak disimpan."
+                gelap
+              />
               <Link href="/cek-lokasi" className={css.tombolTerang}>
                 Cek risiko di lokasi saya <ArrowRight size={18} aria-hidden="true" />
               </Link>
@@ -112,10 +161,11 @@ export default function Beranda() {
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
             <h2 id="judul-tiga" className={css.judulXL}>
-              Tiga pertanyaan yang dijawab setiap halaman.
+              Tiga pertanyaan yang dijawab dalam sepuluh detik.
             </h2>
-            <p className={css.lead}>
-              Data kebencanaan biasanya ditulis untuk ahli. Kami menyusunnya ulang mengikuti urutan pertanyaan warga.
+            <p className={css.lead} data-lebar="440">
+              Situs resmi MAGMA dibuat untuk ahli. Kami memakai data yang sama, tapi menyusunnya dari sudut pandang warga
+              yang sedang cemas dan butuh jawaban cepat.
             </p>
           </div>
           <ol className={css.tiga}>
@@ -127,7 +177,7 @@ export default function Beranda() {
                 <h3 className={css.judulS}>{p.judul}</h3>
                 <p>{p.isi}</p>
                 <p className={css.contoh}>
-                  <span className={css.mono}>Contoh:</span> {p.contoh}
+                  <strong>Contoh:</strong> {p.contoh}
                 </p>
               </li>
             ))}
@@ -142,7 +192,10 @@ export default function Beranda() {
             <h2 id="judul-cek" className={css.judulL}>
               Satu halaman, khusus untuk tempat Anda berdiri.
             </h2>
-            <p>Pilih kecamatan atau pakai GPS. Lentera Bumi mengumpulkan semua yang relevan dengan lokasi itu.</p>
+            <p className={css.lead}>
+              Tidak perlu membaca peta ahli. Ketik nama desa, dan Lentera Bumi merangkum semua bahaya di sekitar Anda dalam
+              satu layar.
+            </p>
             <ul className={css.daftarCentang}>
               {CEK.map((c) => (
                 <li key={c}>
@@ -157,49 +210,63 @@ export default function Beranda() {
               Coba dengan lokasi Anda <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
-          <figure className={css.pratinjau}>
-            <figcaption className={css.mono}>
-              <MapPin size={14} aria-hidden="true" /> Contoh tampilan · bukan data lokasi nyata
-            </figcaption>
-            <p className={css.judulM}>Di kecamatan Anda, ini yang perlu diketahui hari ini.</p>
-            <ul className={css.pratinjauBaris}>
+
+          <figure className={css.kartuHasil} aria-label="Contoh hasil Cek lokasi, data ilustrasi">
+            <div className={css.kartuHasilAtas}>
+              <p className={css.kartuHasilLokasi}>
+                <span className={css.mono}>
+                  <MapPin size={16} aria-hidden="true" /> Cangkringan, Sleman · DI Yogyakarta
+                </span>
+                <span className={css.chipGaris}>Data ilustrasi</span>
+              </p>
+              <p className={css.judulM}>Anda di luar zona bahaya Merapi, tetapi tetap waspada.</p>
+            </div>
+            <ul className={css.kartuHasilBahaya}>
               <li>
                 <span className={css.ikonKotak}>
                   <Mountain size={20} aria-hidden="true" />
                 </span>
-                <span>
-                  <span className={css.mono}>Gunung api terdekat</span>
-                  <strong>Nama, jarak, dan level resmi PVMBG</strong>
+                <span className={css.kartuHasilTeks}>
+                  <span className={css.mono}>Gunung api</span>
+                  <span className={css.labelKuat}>Merapi · 9 km dari Anda</span>
                 </span>
+                <BadgeLevel level={{ angka: 3, label: "Siaga", teks: "Siaga" }} />
               </li>
               <li>
                 <span className={css.ikonKotak}>
                   <Activity size={20} aria-hidden="true" />
                 </span>
-                <span>
-                  <span className={css.mono}>Gempa terakhir di sekitar</span>
-                  <strong>Magnitudo, jarak, dan potensi tsunami</strong>
+                <span className={css.kartuHasilTeks}>
+                  <span className={css.mono}>Gempa bumi</span>
+                  <span className={css.labelKuat}>2 gempa dirasakan dalam 7 hari</span>
                 </span>
+                <span className={css.pilSekunder}>M 3,1–4,6</span>
               </li>
               <li>
                 <span className={css.ikonKotak}>
                   <IkonLongsor size={20} aria-hidden="true" />
                 </span>
-                <span>
+                <span className={css.kartuHasilTeks}>
                   <span className={css.mono}>Gerakan tanah</span>
-                  <strong>Zona kerentanan dan tanggapan terakhir</strong>
+                  <span className={css.labelKuat}>Potensi menengah di Kec. Cangkringan</span>
                 </span>
+                <span className={css.pilSekunder}>Menengah</span>
               </li>
             </ul>
-            <div className={css.pratinjauLangkah}>
+            <div className={css.kartuHasilLangkah}>
               <p className={css.labelKuat}>Yang perlu Anda lakukan</p>
               <ol>
-                <li>Rekomendasi resmi PVMBG untuk wilayah ini</li>
-                <li>Langkah siaga sesuai bahaya terdekat</li>
-                <li>Nomor darurat dan BPBD setempat</li>
+                <li>Jangan beraktivitas di alur Kali Gendol, Kuning, dan Woro.</li>
+                <li>Siapkan tas siaga dan simpan nomor darurat 112.</li>
+                <li>Ikuti arahan BPBD Sleman jika status berubah.</li>
               </ol>
             </div>
-            <p className={css.pratinjauKaki}>Sumber: MAGMA Indonesia, PVMBG</p>
+            <div className={css.kartuHasilKaki}>
+              <p>Sumber: MAGMA Indonesia, PVMBG · 14:20 WIB · bukan peringatan resmi</p>
+              <span className={css.bagikan}>
+                <Share2 size={16} aria-hidden="true" /> Bagikan
+              </span>
+            </div>
           </figure>
         </div>
       </section>
@@ -211,40 +278,41 @@ export default function Beranda() {
             <h2 id="judul-fitur" className={css.judulXL}>
               Setiap menu menjawab satu pertanyaan.
             </h2>
-            <p className={css.lead}>Mulai dari peta untuk gambaran besar, atau langsung ke jenis bahaya yang Anda cari.</p>
+            <p className={css.lead} data-lebar="420">
+              Menu atas bukan sekadar daftar halaman. Masing-masing dibuat untuk satu kebutuhan warga, dengan data MAGMA yang
+              sesuai.
+            </p>
           </div>
           <div className={css.fiturAtas}>
-            <Link href="/peta-risiko" className={`${css.kartuFitur} ${css.kartuFiturPeta}`}>
-              <KepalaFitur Ikon={IkonPeta} tag="Gunung api · gempa · gerakan tanah" />
+            <Link href="/peta-risiko" className={css.kartuFitur} data-tinggi="besar">
+              <KepalaFitur Ikon={IkonPeta} tag="4 lapisan data" />
               <PetaRingkas />
-              <h3 className={css.judulM}>Peta Risiko</h3>
-              <p className={css.tanya}>“Bahaya apa saja di sekitar saya?”</p>
-              <p>Semua bahaya geologi dalam satu peta. Nyalakan lapisan yang Anda perlukan.</p>
-              <span className={css.tautanPanah}>
-                Buka Peta Risiko <ArrowRight size={18} aria-hidden="true" />
-              </span>
+              <span className={css.pengisi} />
+              <IsiFitur
+                judul="Peta Risiko"
+                tanya="Apa saja yang terjadi di Indonesia sekarang?"
+                isi="Semua gunung api, gempa terbaru, dan wilayah rawan longsor di satu peta. Saring per jenis bahaya atau per provinsi."
+                aksi="Buka peta risiko"
+              />
             </Link>
-            <Link href="/gunung-api" className={css.kartuFitur}>
+            <Link href="/gunung-api" className={css.kartuFitur} data-tinggi="besar">
               <KepalaFitur Ikon={Mountain} tag="Status · VONA" />
               <DaftarAtasNormal />
-              <h3 className={css.judulM}>Gunung Api</h3>
-              <p className={css.tanya}>“Gunung mana yang sedang aktif?”</p>
-              <p>Level, radius bahaya, dan rekomendasi resmi untuk setiap gunung api.</p>
-              <span className={css.tautanPanah}>
-                Buka Gunung Api <ArrowRight size={18} aria-hidden="true" />
-              </span>
+              <span className={css.pengisi} />
+              <IsiFitur
+                judul="Gunung Api"
+                tanya="Gunung mana yang sedang naik statusnya?"
+                isi="Daftar gunung api dengan level resmi, riwayat perubahan, rekomendasi radius, dan laporan pengamatan harian."
+                aksi="Buka gunung api"
+              />
             </Link>
           </div>
           <div className={css.fiturBawah}>
             {FITUR.map((f) => (
               <Link key={f.href} href={f.href} className={css.kartuFitur}>
                 <KepalaFitur Ikon={f.Ikon} tag={f.tag} />
-                <h3 className={css.judulM}>{f.judul}</h3>
-                <p className={css.tanya}>“{f.tanya}”</p>
-                <p>{f.isi}</p>
-                <span className={css.tautanPanah}>
-                  {f.aksi} <ArrowRight size={18} aria-hidden="true" />
-                </span>
+                <span className={css.pengisi} />
+                <IsiFitur judul={f.judul} tanya={f.tanya} isi={f.isi} aksi={f.aksi} />
               </Link>
             ))}
           </div>
@@ -262,60 +330,14 @@ export default function Beranda() {
       </section>
 
       {/* ---------- Kabar & artikel ---------- */}
-      <section className={`${css.bagian} ${css.pasir}`} aria-labelledby="judul-artikel">
+      <section className={`${css.bagian} ${css.pasir}`} aria-labelledby="judul-artikel" data-jarak="112">
         <div className={css.bingkai}>
-          <div className={css.kepalaBagian}>
-            <h2 id="judul-artikel" className={css.judulXL}>
-              Bacaan singkat, dan <em>cara menghadapinya</em>.
-            </h2>
-            <p>Ditulis Tim Lentera Bumi dari panduan resmi BNPB, PVMBG, dan BMKG, dengan tautan ke sumber aslinya.</p>
-          </div>
-          <div className={css.artikelTata}>
-            {utama && (
-              <Link href={`/artikel/${utama.slug}`} className={css.artikelUtama}>
-                <Sampul bahaya={utama.bahaya} nada={2} besar />
-                <span className={css.artikelIsi}>
-                  <span className={css.monoAksen}>
-                    {utama.kategori} · {utama.menit} menit baca
-                  </span>
-                  <span className={css.judulM}>{utama.judul}</span>
-                  <span className={css.kecil}>{utama.ringkas}</span>
-                  <span className={css.mono}>
-                    {tanggal(utama.terbit)} · Ditinjau dari {utama.ditinjauDari}
-                  </span>
-                </span>
-              </Link>
-            )}
-            <div className={css.artikelDaftar}>
-              <p className={css.mono}>Terbaru</p>
-              <ul>
-                {lain.map((a, i) => (
-                  <li key={a.slug}>
-                    <Link href={`/artikel/${a.slug}`} className={css.barisArtikel}>
-                      <span className={css.sampulKecil}>
-                        <Sampul bahaya={a.bahaya} nada={i + 1} />
-                      </span>
-                      <span className={css.artikelIsiKecil}>
-                        <span className={css.monoAksen}>{a.kategori}</span>
-                        <span className={css.labelKuat}>{a.judul}</span>
-                        <span className={css.mono}>
-                          {tanggal(a.terbit)} · Tim Lentera Bumi
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link href="/artikel" className={css.tautanPanah}>
-                Semua artikel <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          <KabarArtikel />
         </div>
       </section>
 
       {/* ---------- Panduan siaga ---------- */}
-      <section className={`${css.bagian} ${css.cokelat}`} aria-labelledby="judul-siaga">
+      <section className={`${css.bagian} ${css.cokelat}`} aria-labelledby="judul-siaga" data-jarak="120">
         <div className={`${css.bingkai} ${css.siagaTata}`}>
           <div className={css.siagaKiri}>
             <h2 id="judul-siaga" className={css.kutipan}>
@@ -334,7 +356,7 @@ export default function Beranda() {
                     <span className={css.judulS}>{judul}</span>
                     <span>{isi}</span>
                   </span>
-                  <ArrowRight size={18} aria-hidden="true" className={css.siagaPanah} />
+                  <ArrowRight size={20} aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -343,48 +365,41 @@ export default function Beranda() {
       </section>
 
       {/* ---------- Cara kerja data ---------- */}
-      <section className={css.bagian} aria-labelledby="judul-cara">
+      <section id="cara-kerja" className={css.bagian} aria-labelledby="judul-cara">
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
-            <h2 id="judul-cara" className={css.judulXL}>
+            <h2 id="judul-cara" className={css.judulXL} data-lebar="760">
               Data resmi, tidak pernah ditafsir ulang.
             </h2>
-            <p className={css.lead}>
-              Level, rekomendasi, dan angka tampil persis seperti dari PVMBG. Yang kami ubah hanya cara penyampaiannya.
+            <p className={css.lead} data-lebar="420">
+              Status gunung api dan peringatan lain ditampilkan persis seperti yang diterbitkan PVMBG. Kami hanya
+              menerjemahkan bahasanya, bukan isinya.
             </p>
           </div>
           <ol className={css.alur}>
-            <li className={css.alurKartu}>
-              <span className={css.mono}>01 · Sumber</span>
-              <ShieldCheck size={28} aria-hidden="true" />
-              <h3 className={css.judulS}>MAGMA Indonesia · PVMBG</h3>
-              <p>Status gunung api, kajian gempa, dan tanggapan gerakan tanah dari Badan Geologi.</p>
-            </li>
-            <li className={`${css.alurKartu} ${css.alurGelap}`}>
-              <span className={css.mono}>02 · Server kami</span>
-              <Server size={28} aria-hidden="true" />
-              <h3 className={css.judulS}>Penghubung yang aman</h3>
-              <ul>
-                <li>Kunci rahasia hanya di server</li>
-                <li>Login API maksimal 1× per jam</li>
-                <li>Cache 60 detik, bukan polling cepat</li>
-              </ul>
-            </li>
-            <li className={css.alurKartu}>
-              <span className={css.mono}>03 · Perangkat Anda</span>
-              <Smartphone size={28} aria-hidden="true" />
-              <h3 className={css.judulS}>Ringan dan jujur soal waktu</h3>
-              <p>Setiap data menampilkan waktu pembaruan. Bila sumber belum diperbarui, kami katakan terus terang.</p>
-            </li>
+            {ALUR.map(({ Ikon, alis, judul, butir, gelap }) => (
+              <li key={alis} className={css.alurKartu} data-gelap={gelap || undefined}>
+                <span className={css.alurIkon}>
+                  <Ikon size={22} aria-hidden="true" />
+                </span>
+                <span className={css.monoAksen}>{alis}</span>
+                <h3 className={css.judulS}>{judul}</h3>
+                <ul>
+                  {butir.map((b) => (
+                    <li key={b}>
+                      <Check size={16} aria-hidden="true" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
           </ol>
-          <Link href="/tentang-data" className={css.tautanPanah}>
-            Selengkapnya tentang data <ArrowRight size={18} aria-hidden="true" />
-          </Link>
         </div>
       </section>
 
       {/* ---------- Ajakan akhir ---------- */}
-      <section className={`${css.bagian} ${css.pasir} ${css.ajakan}`} aria-labelledby="judul-ajakan">
+      <section className={`${css.bagian} ${css.pasir} ${css.ajakan}`} aria-labelledby="judul-ajakan" data-jarak="120">
         <h2 id="judul-ajakan" className={css.judulXL}>
           Mulai dari lokasi Anda.
         </h2>
@@ -404,7 +419,7 @@ export default function Beranda() {
  * Input/Lokasi versi beranda: pintu masuk ke halaman Cek lokasi, tempat pemilih kecamatan
  * dan GPS yang sebenarnya berada. Tidak ada koordinat yang dibawa lewat URL.
  */
-function BidangLokasi({ label, gelap = false }: { label: string; gelap?: boolean }) {
+function BidangLokasi({ label, bantuan, gelap = false }: { label: string; bantuan?: string; gelap?: boolean }) {
   return (
     <div className={css.bidang} data-gelap={gelap || undefined}>
       <span className={css.bidangLabel}>{label}</span>
@@ -415,6 +430,7 @@ function BidangLokasi({ label, gelap = false }: { label: string; gelap?: boolean
           <Locate size={18} aria-hidden="true" /> Pakai GPS
         </span>
       </Link>
+      {bantuan && <span className={css.bidangBantuan}>{bantuan}</span>}
     </div>
   );
 }
@@ -427,5 +443,18 @@ function KepalaFitur({ Ikon, tag }: { Ikon: typeof IkonPeta | typeof IkonLongsor
       </span>
       <span className={css.mono}>{tag}</span>
     </span>
+  );
+}
+
+function IsiFitur({ judul, tanya, isi, aksi }: { judul: string; tanya: string; isi: string; aksi: string }) {
+  return (
+    <>
+      <h3 className={css.judulM}>{judul}</h3>
+      <span className={css.tanya}>“{tanya}”</span>
+      <span className={css.isiFitur}>{isi}</span>
+      <span className={css.tautanPanah}>
+        {aksi} <ArrowRight size={18} aria-hidden="true" />
+      </span>
+    </>
   );
 }

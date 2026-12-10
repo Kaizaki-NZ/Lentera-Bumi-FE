@@ -6,6 +6,10 @@ import { sekali } from "@/klien/sekali";
 export const muatGunung = () => sekali("gunung:semua", () => api.gunungApi.daftar());
 /** Halaman pertama kajian gempa. */
 export const muatGempa = () => sekali("gempa:halaman-1", () => api.gempa.daftar(1));
+/** Halaman pertama tanggapan gerakan tanah. */
+export const muatGerakanTanah = () => sekali("gerakan-tanah:halaman-1", () => api.gerakanTanah.daftar());
+/** Detail satu gunung (untuk rekomendasi di kartu). */
+export const muatDetail = (kode: string) => sekali(`gunung:${kode}`, () => api.gunungApi.detail(kode));
 
 /** Gunung di atas Normal, level tertinggi dahulu. */
 export const diAtasNormal = (daftar: GunungApiRingkas[]) =>
@@ -20,8 +24,28 @@ export function posisi(lat: number, lng: number) {
 }
 
 const formatJam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
-export function jamDiperbarui(iso: string | null | undefined) {
+const formatTanggalJam = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+
+function tanggal(iso: string | null | undefined) {
   if (!iso) return null;
   const t = new Date(iso);
-  return Number.isNaN(t.getTime()) ? null : formatJam.format(t);
+  return Number.isNaN(t.getTime()) ? null : t;
+}
+
+/** "14.20 WIB" */
+export const jamDiperbarui = (iso: string | null | undefined) => {
+  const t = tanggal(iso);
+  return t ? formatJam.format(t).replace(".", ":") : null;
+};
+
+/** "09 Des 2026 · 14:20 WIB" */
+export const waktuLengkap = (iso: string | null | undefined) => {
+  const t = tanggal(iso);
+  return t ? `${formatTanggalJam.format(t)} · ${jamDiperbarui(iso)}` : null;
+};
+
+/** Teks polos dari HTML rekomendasi yang sudah disanitasi backend. */
+export function teksPolos(html: string) {
+  if (typeof DOMParser === "undefined") return html.replace(/<[^>]+>/g, " ");
+  return (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
 }

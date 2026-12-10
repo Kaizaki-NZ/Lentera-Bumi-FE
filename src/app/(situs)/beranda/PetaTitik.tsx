@@ -8,17 +8,25 @@ const GAMBAR = {
 } as const;
 
 /**
- * Peta/Indonesia statis: daratan dari desain + penanda gunung api dari koordinat MAGMA.
- * Warna dan ukuran penanda mengikuti level; level III–IV diberi lingkar berdenyut.
+ * Peta/Indonesia statis dari desain + Map/Penanda dari koordinat MAGMA.
+ * Ukuran penanda naik bersama level; level III–IV diberi halo yang berdenyut.
  * Hanya hiasan: informasi yang sama tertulis di kartu dan daftar sebelahnya.
  */
-export function PetaTitik({ gunung, nada }: { gunung: GunungApiRingkas[]; nada: keyof typeof GAMBAR }) {
+export function PetaTitik({
+  gunung,
+  nada,
+  children,
+}: {
+  gunung: GunungApiRingkas[];
+  nada: keyof typeof GAMBAR;
+  children?: React.ReactNode;
+}) {
   const g = GAMBAR[nada];
   const urut = [...gunung].sort((a, b) => a.level.angka - b.level.angka);
   return (
-    <div className={css.peta} data-nada={nada} aria-hidden="true">
+    <div className={css.peta} data-nada={nada}>
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG statis dari desain */}
-      <img src={g.src} width={g.w} height={g.h} alt="" className={css.petaDarat} />
+      <img src={g.src} width={g.w} height={g.h} alt="" className={css.petaDarat} aria-hidden="true" />
       {urut.map((v) => {
         const { x, y } = posisi(v.titik.lat, v.titik.lng);
         return (
@@ -27,9 +35,11 @@ export function PetaTitik({ gunung, nada }: { gunung: GunungApiRingkas[]; nada: 
             className={css.penanda}
             data-level={v.level.angka}
             style={{ left: `${x}%`, top: `${y}%` }}
+            aria-hidden="true"
           />
         );
       })}
+      {children}
     </div>
   );
 }
