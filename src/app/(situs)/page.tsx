@@ -22,6 +22,9 @@ export default function Beranda() {
         <Link href="/peta-risiko" className={css.tautanCek}>
           Lihat semua bahaya di peta →
         </Link>
+        <Link href="/artikel" className={css.tautanCek}>
+          Kabar &amp; artikel: strategi warga →
+        </Link>
       </section>
       <DaftarGunungApi />
       <GempaTerbaru />

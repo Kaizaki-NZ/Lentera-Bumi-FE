@@ -49,7 +49,7 @@ export default function HalamanPanduanSiaga() {
       <p className={css.sumber}>
         Disusun Lentera Bumi dari buku saku BNPB &ldquo;Tanggap Tangkas Tangguh Menghadapi Bencana&rdquo;, imbauan
         PVMBG, dan panduan evakuasi tsunami BMKG. Ini bukan kanal peringatan resmi PVMBG. Saat bencana, ikuti arahan
-        BPBD dan petugas setempat.
+        BPBD dan petugas setempat. Penjelasan lebih panjang ada di <Link href="/artikel">Kabar &amp; artikel</Link>.
       </p>
     </div>
   );
