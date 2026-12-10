@@ -61,9 +61,10 @@ function waktu(w: Waktu) {
 const koordinat = (lat: number, lng: number) =>
   `${Math.abs(lat).toLocaleString("id-ID", { maximumFractionDigits: 2 })}° ${lat < 0 ? "LS" : "LU"} ${Math.abs(lng).toLocaleString("id-ID", { maximumFractionDigits: 2 })}° BT`;
 
-/** Hanya tautan https dari sumber yang dipasang. */
+/** Hanya proxy gambar kita sendiri (/api/gambar, kontrak §3.6) atau tautan https yang dipasang. */
 const urlAman = (u: string | null) => {
   if (!u) return null;
+  if (u.startsWith("/api/gambar?")) return u;
   try {
     return new URL(u).protocol === "https:" ? u : null;
   } catch {
