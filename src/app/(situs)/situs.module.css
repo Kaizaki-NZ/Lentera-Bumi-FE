@@ -14,9 +14,26 @@
 }
 
 .kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   max-width: var(--lebar-isi);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
 }
 
 .merek {

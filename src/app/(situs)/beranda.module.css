@@ -125,3 +125,13 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.tautanCek {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text-accent);
+  text-underline-offset: 3px;
+}

@@ -11,6 +11,11 @@ export default function LayoutSitus({ children }: LayoutProps<"/">) {
         <Link href="/" className={css.merek}>
           Lentera Bumi
         </Link>
+        <nav aria-label="Utama">
+          <Link href="/cek-lokasi" className={css.cta}>
+            Cek lokasi saya
+          </Link>
+        </nav>
       </header>
       <main id="isi" className={css.isi}>
         {children}

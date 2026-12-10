@@ -43,7 +43,7 @@ async function ambil<S extends z.ZodType>(
 
   if (MODE_TIRUAN) {
     const { dataTiruan } = await import("../../mocks");
-    return skema.parse(await dataTiruan(path, metode));
+    return skema.parse(await dataTiruan(path, metode, init.body));
   }
 
   let res: Response;

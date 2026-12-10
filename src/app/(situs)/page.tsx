@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DaftarGunungApi } from "./DaftarGunungApi";
 import css from "./beranda.module.css";
 
@@ -10,6 +11,9 @@ export default function Beranda() {
           Status dari pengamatan resmi PVMBG, ditulis ulang dengan bahasa sehari-hari. Gunung dengan level tertinggi
           tampil paling atas.
         </p>
+        <Link href="/cek-lokasi" className={css.tautanCek}>
+          Cek bahaya di lokasi Anda →
+        </Link>
       </section>
       <DaftarGunungApi />
     </div>

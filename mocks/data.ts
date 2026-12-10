@@ -8,7 +8,10 @@ import type {
   GunungApiDetail,
   GunungApiRingkas,
   HasilCekTitik,
+  HasilCekWilayah,
+  Langganan,
   Meta,
+  TanggapanGerakanTanah,
   Wilayah,
 } from "@/kontrak";
 import { SUMBER } from "@/kontrak";
@@ -152,3 +155,68 @@ export const cekTitikMerapi: HasilCekTitik = {
   gunungTerdekat: [{ ...daftarGunungApi[1], jarakKm: 9.4 }],
   rekomendasiHtml: "<p>Rekomendasi tiruan dari VAR terbaru.</p>",
 };
+
+export const kabupaten: Record<string, Wilayah[]> = {
+  "34": [
+    { id: "3404", nama: "KABUPATEN SLEMAN" },
+    { id: "3402", nama: "KABUPATEN BANTUL" },
+    { id: "3471", nama: "KOTA YOGYAKARTA" },
+  ],
+  "35": [{ id: "3508", nama: "KABUPATEN LUMAJANG" }],
+  "53": [{ id: "5306", nama: "KABUPATEN FLORES TIMUR" }],
+};
+
+export const kecamatan: Record<string, Wilayah[]> = {
+  "3404": [
+    { id: "340409", nama: "CANGKRINGAN" },
+    { id: "340408", nama: "PAKEM" },
+    { id: "340410", nama: "TURI" },
+    { id: "340401", nama: "DEPOK" },
+  ],
+  "3402": [{ id: "340201", nama: "BANTUL" }],
+  "3471": [{ id: "347101", nama: "GONDOKUSUMAN" }],
+  "3508": [{ id: "350817", nama: "PRONOJIWO" }],
+  "5306": [{ id: "530608", nama: "WULANGGITANG" }],
+};
+
+export const gerakanTanahSleman: TanggapanGerakanTanah = {
+  id: "tiruan-gt-1",
+  judul: "Tanggapan Gerakan Tanah di Kec. Cangkringan (data tiruan)",
+  waktu: { lokal: "2026-12-08 16:30:00", zona: "WIB", iso: "2026-12-08T16:30:00+0700" },
+  diperbarui: "2026-12-09 08:00:00",
+  titik: { lat: -7.61, lng: 110.45 },
+  provinsi: "DI Yogyakarta",
+  kabupaten: "Sleman",
+  kecamatan: "Cangkringan",
+  kelurahan: "Umbulharjo",
+  deskripsi: "Longsoran tebing setinggi 4 meter menutup sebagian jalan desa setelah hujan deras. Deskripsi tiruan untuk pengembangan antarmuka…",
+  kerentanan: null,
+  rekomendasi: null,
+  foto: null,
+};
+
+export const cekWilayah = (idKecamatan: string): HasilCekWilayah => {
+  const nama = Object.values(kecamatan).flat().find((k) => k.id === idKecamatan)?.nama ?? "TIDAK DIKENAL";
+  const diSleman = idKecamatan.startsWith("3404");
+  return {
+    jenis: "wilayah",
+    kecamatan: nama,
+    kabupaten: diSleman ? "Sleman" : "Bantul",
+    provinsi: "DI Yogyakarta",
+    gunungApi: diSleman ? [daftarGunungApi[1]] : [],
+    gerakanTanahTerbaru: diSleman ? [gerakanTanahSleman] : [],
+  };
+};
+
+/** Kunci publik VAPID khusus data tiruan (pasangan privatnya sudah dibuang). Backend memakai kuncinya sendiri. */
+export const kunciPublikTiruan = "BP4bn2J7cpgCg_MtHBcGxnotKPd_FcW5TYQq_vFEGhxva4WF265nC9xgq_kyEQa6A84dy_dgaxDrEKuHp5buDOg";
+
+export const langgananTiruan = (wilayah: string, jenis: Langganan["jenis"], menerimaGempa: boolean): Langganan => ({
+  id: crypto.randomUUID(),
+  wilayah,
+  ringkasanZona: menerimaGempa ? "KRB II Merapi · kerentanan gerakan tanah tinggi (data tiruan)" : null,
+  jenis,
+  menerimaGempa,
+  dibuat: new Date().toISOString(),
+  kabarTerakhir: null,
+});
