@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Search } from "lucide-react";
 import type { TanggapanGerakanTanah } from "@/kontrak";
 import { hari } from "../gempa/format-gempa";
 import { tingkatKerentanan, wilayah, wilayahRinci } from "./format-gerakan-tanah";
@@ -90,6 +90,10 @@ export function TandaAwal() {
             <li key={t}>{t}</li>
           ))}
         </ul>
+        <Link href="/panduan-siaga?bahaya=longsor" className={css.tautanPanah}>
+          Panduan lengkap tanah longsor
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
       </section>
       <section className={css.kartuTindakan} aria-labelledby="judul-tindakan">
         <h2 id="judul-tindakan" className={css.tindakanJudul}>

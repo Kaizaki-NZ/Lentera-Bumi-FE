@@ -1,0 +1,498 @@
+.halaman {
+  display: grid;
+  gap: var(--space-7);
+}
+
+/* Pita selebar layar: isi tetap di kolom halaman, latar meluas ke tepi. */
+.pahlawan,
+.pita {
+  box-shadow: 0 0 0 100vmax var(--latar);
+  clip-path: inset(0 -100vmax);
+  background: var(--latar);
+}
+
+/* ───── Kepala gelap ───── */
+
+.pahlawan {
+  --latar: var(--brand-primary);
+  display: grid;
+  gap: var(--space-5);
+  margin-top: calc(-1 * var(--space-5));
+  padding: var(--space-7) 0;
+  color: var(--text-on-dark);
+}
+
+.remah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+}
+
+.remah a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.remah [aria-current] {
+  color: var(--text-on-dark);
+}
+
+.pahlawanIsi {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 860px) {
+  .pahlawanIsi {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.pahlawanTeks {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.judul {
+  font-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+
+.judul em {
+  font-weight: 400;
+  color: var(--text-on-dark-muted);
+}
+
+.lead {
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--text-on-dark-muted);
+}
+
+.offline {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+@media (min-width: 860px) {
+  .offline {
+    justify-items: end;
+    max-width: 18rem;
+    text-align: end;
+  }
+}
+
+.tombolTerang {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--text-on-dark);
+  color: var(--surface-ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-cepat) var(--ease-out);
+}
+
+.tombolTerang:active {
+  transform: scale(0.98);
+}
+
+.tombolTerang:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.tombolTerang:focus-visible {
+  box-shadow: 0 0 0 3px var(--brand-primary), 0 0 0 5px var(--text-on-dark);
+}
+
+.statusOffline {
+  font-size: 0.8125rem;
+  color: var(--text-on-dark-muted);
+}
+
+.statusOffline:empty {
+  display: none;
+}
+
+/* ───── Tab bahaya ───── */
+
+.bagianTab {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.daftarTab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-cepat) var(--ease-out), transform var(--dur-cepat) var(--ease-out);
+}
+
+.tab:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    background: var(--surface-sand);
+  }
+}
+
+.tab[aria-selected="true"] {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+  font-weight: 600;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tahapDaftar {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .tahapDaftar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tahap,
+.tahapGelap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+
+/* "Saat" adalah tahap yang dibaca dalam keadaan panik: paling menonjol. */
+.tahapGelap {
+  --garis: rgb(247 245 239 / 0.16);
+  border-color: var(--surface-ink);
+  background: var(--surface-ink);
+  color: var(--text-on-dark);
+}
+
+.judulTahap {
+  font-size: 1.75rem;
+}
+
+.angkaTahap {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-accent);
+}
+
+.tahapGelap .angkaTahap {
+  color: var(--text-on-dark-muted);
+}
+
+.ketTahap {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--garis, var(--border-default));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.tahapGelap .ketTahap {
+  color: var(--text-on-dark-muted);
+}
+
+.langkah {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.langkah li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--garis, var(--border-default));
+  line-height: 1.5;
+}
+
+.langkah li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.nomorLangkah {
+  padding-top: 0.15em;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-accent);
+}
+
+.tahapGelap .nomorLangkah {
+  color: var(--text-on-dark-muted);
+}
+
+.catatanBahaya {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--brand-primary);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  background: var(--surface-card);
+  max-width: 70ch;
+}
+
+.judulCatatan {
+  font-size: 1.125rem;
+}
+
+/* ───── Pita pasir: tas siaga & nomor darurat ───── */
+
+.pita {
+  --latar: var(--surface-sand);
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-7) 0;
+}
+
+@media (min-width: 1000px) {
+  .pita {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.judulBagian {
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+}
+
+.tas {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tasKepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3) var(--space-5);
+}
+
+.kemajuan {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 10rem;
+}
+
+.kemajuanTeks {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.kemajuanBatang {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border-default);
+  overflow: hidden;
+}
+
+.kemajuanBatang span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-primary);
+  transition: inline-size var(--dur-sedang) var(--ease-out);
+}
+
+.daftarTas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Semua kotak dalam satu baris setinggi yang tertinggi. */
+.daftarTas li {
+  display: grid;
+}
+
+.barang {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+  background: var(--surface-card);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+/* Kotak centang asli tetap ada untuk keyboard dan pembaca layar, hanya tak terlihat. */
+.kotakAsli {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.kotak {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--text-secondary);
+  border-radius: 6px;
+  background: var(--surface-card);
+  color: transparent;
+  transition: background-color var(--dur-cepat) var(--ease-out);
+}
+
+.kotakAsli:checked + .kotak {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}
+
+.kotakAsli:checked ~ .namaBarang {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.barang:has(.kotakAsli:focus-visible) {
+  box-shadow: var(--fokus);
+}
+
+.alis {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* ───── Nomor darurat ───── */
+
+.darurat {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--surface-ink);
+  color: var(--text-on-dark);
+}
+
+.judulDarurat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.25rem;
+}
+
+.daftarNomor {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nomor {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid rgb(247 245 239 / 0.16);
+  color: inherit;
+  text-decoration: none;
+}
+
+.angkaNomor {
+  font-family: var(--font-body);
+  font-size: 1.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ketNomor {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-on-dark-muted);
+}
+
+.nomor svg {
+  transition: transform var(--dur-cepat) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .nomor:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.nomor:focus-visible {
+  box-shadow: 0 0 0 3px var(--surface-ink), 0 0 0 5px var(--text-on-dark);
+}
+
+.alisGelap {
+  font-size: 0.8125rem;
+  color: var(--text-on-dark-muted);
+}
+
+.tautanTerang {
+  color: var(--text-on-dark);
+  text-underline-offset: 3px;
+}
+
+.sumber {
+  max-width: 72ch;
+  margin-top: calc(-1 * var(--space-4));
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}

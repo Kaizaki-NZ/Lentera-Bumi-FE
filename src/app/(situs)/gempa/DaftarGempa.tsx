@@ -164,6 +164,10 @@ export function DaftarGempa() {
               <li>Jauhi kaca, lemari, dan benda yang bisa jatuh.</li>
               <li>Di pantai dan guncangannya kuat? Segera ke tempat tinggi, jangan tunggu sirene.</li>
             </ol>
+            <Link href="/panduan-siaga?bahaya=gempa" className={css.tautanPanah}>
+              Panduan lengkap gempa
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
           </section>
         </aside>
       </div>

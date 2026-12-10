@@ -67,7 +67,8 @@
   gap: var(--space-5);
 }
 
-@media (min-width: 720px) {
+/* Empat tautan + tombol muat tanpa terlipat mulai ±920px; di bawahnya beranda menautkan setiap halaman. */
+@media (min-width: 920px) {
   .navDaftar {
     display: flex;
   }
@@ -75,6 +76,7 @@
 
 .navTautan {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   min-height: 44px;
   color: var(--text-secondary);

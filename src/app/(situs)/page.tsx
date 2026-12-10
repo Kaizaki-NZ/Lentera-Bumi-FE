@@ -16,6 +16,9 @@ export default function Beranda() {
         <Link href="/cek-lokasi" className={css.tautanCek}>
           Cek bahaya di lokasi Anda →
         </Link>
+        <Link href="/panduan-siaga" className={css.tautanCek}>
+          Panduan siaga: sebelum, saat, sesudah bencana →
+        </Link>
       </section>
       <DaftarGunungApi />
       <GempaTerbaru />
