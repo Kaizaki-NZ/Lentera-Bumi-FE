@@ -1,0 +1,388 @@
+.halaman {
+  display: grid;
+  gap: var(--space-7);
+}
+
+/* ───── Remah roti ───── */
+
+.remah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.remah a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.remah [aria-current] {
+  color: var(--text-primary);
+}
+
+/* ───── Kepala ───── */
+
+.kepala {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin-top: calc(-1 * var(--space-5));
+}
+
+.nama {
+  font-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.nama:focus,
+.nama:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.identitas {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.fakta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: var(--space-2) 0 0;
+}
+
+.fakta dt {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.fakta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.tombolUtama,
+.tombolKedua {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--dur-cepat) var(--ease-out);
+}
+
+.tombolUtama {
+  border: 0;
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}
+
+.tombolKedua {
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.tombolUtama:active,
+.tombolKedua:active {
+  transform: scale(0.98);
+}
+
+/* ───── Pita rekomendasi (selebar layar) ───── */
+
+.pita {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-7) 0;
+  background: var(--surface-sand);
+  box-shadow: 0 0 0 100vmax var(--surface-sand);
+  clip-path: inset(0 -100vmax);
+}
+
+.pitaKepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+
+.judulBagian {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  text-wrap: balance;
+}
+
+.periode {
+  color: var(--text-accent);
+}
+
+.ket {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.rekomendasi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .rekomendasi {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .rekomendasi {
+    grid-template-columns: repeat(var(--kolom, 3), 1fr);
+  }
+}
+
+.rekomendasi li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface-card);
+  border-radius: var(--radius-m);
+}
+
+.nomor {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-accent);
+}
+
+/* ───── Kartu ───── */
+
+.bagian {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.grid3,
+.grid2 {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 720px) {
+  .grid3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kartuLebar {
+    grid-column: 1 / -1;
+  }
+}
+
+.kartu {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+}
+
+.labelKartu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.ikon {
+  display: flex;
+}
+
+.ikon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.isiKartu {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.html :is(ol, ul) {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.daftarGempa {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.waktu {
+  font-weight: 600;
+}
+
+.rincian {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.rincian dt {
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.rincian dd {
+  margin: 0;
+}
+
+.warnaPenerbangan {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.warnaPenerbangan::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--warna);
+}
+
+.warnaPenerbangan[data-warna="GREEN"] { --warna: var(--status-normal); }
+.warnaPenerbangan[data-warna="YELLOW"] { --warna: var(--status-waspada); }
+.warnaPenerbangan[data-warna="ORANGE"] { --warna: var(--status-siaga); }
+.warnaPenerbangan[data-warna="RED"] { --warna: var(--status-awas); }
+
+.catatan {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.daftarKhusus {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.daftarKhusus li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.tautanBaris {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.tautanLuar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* ───── Gagal & memuat ───── */
+
+.gagal {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 36rem;
+  padding: var(--space-6) 0;
+}
+
+.judulGagal {
+  font-size: 2rem;
+}
+
+.kerangka {
+  border-radius: var(--radius-s);
+  background: var(--border-default);
+  animation: denyut 1.4s ease-in-out infinite;
+}
+
+.kerangkaLabel { width: 9rem; height: 2rem; border-radius: var(--radius-pill); }
+.kerangkaJudul { width: min(100%, 22rem); height: 4.5rem; }
+.kerangkaBaris { width: min(100%, 32rem); height: 3.5rem; }
+.kerangkaBlok { height: 16rem; }
+
+@keyframes denyut {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kerangka {
+    animation: none;
+  }
+}

@@ -42,8 +42,14 @@ async function ambil<S extends z.ZodType>(
   const metode = init.method ?? "GET";
 
   if (MODE_TIRUAN) {
-    const { dataTiruan } = await import("../../mocks");
-    return skema.parse(await dataTiruan(path, metode, init.body));
+    const { dataTiruan, GalatTiruan } = await import("../../mocks");
+    try {
+      return skema.parse(await dataTiruan(path, metode, init.body));
+    } catch (e) {
+      if (!(e instanceof GalatTiruan)) throw e;
+      const { galat } = RespGagalSchema.parse(e.respons);
+      throw new GalatApi(galat.kode, e.status, galat.pesan);
+    }
   }
 
   let res: Response;

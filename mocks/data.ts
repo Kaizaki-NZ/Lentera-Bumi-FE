@@ -116,6 +116,62 @@ export const detailKra: GunungApiDetail = {
   helicorder: null,
 };
 
+/** Detail tiruan untuk setiap gunung yang punya kode. Merapi dan Lewotobi diberi isi lebih lengkap. */
+export function detailGunungApi(kode: string): GunungApiDetail | null {
+  if (kode === "KRA") return detailKra;
+  const g = daftarGunungApi.find((x) => x.kode === kode);
+  if (!g) return null;
+  const dasar: GunungApiDetail = {
+    ...g,
+    laporanTerakhir: {
+      nomor: "202612100600",
+      tanggal: "2026-12-10",
+      periode: "00:00–06:00 WIB",
+      visual: "Gunung api terlihat jelas. Asap kawah bertekanan lemah, putih, tipis, tinggi 50 m dari puncak (data tiruan).",
+      klimatologi: "Cuaca cerah, angin lemah ke arah barat (data tiruan).",
+      gempa: ["3 kali gempa Hembusan (data tiruan).", "1 kali gempa Vulkanik Dalam (data tiruan)."],
+      rekomendasiHtml:
+        "<ol><li>Masyarakat tidak beraktivitas dalam radius 3 km dari puncak (data tiruan).</li><li>Masyarakat agar mewaspadai bahaya lahar saat hujan di seputar gunung (data tiruan).</li></ol>",
+      foto: null,
+    },
+    letusanTerakhir: null,
+    vonaTerakhir: null,
+    laporanKhusus: [],
+    helicorder: null,
+  };
+  if (kode === "MER") {
+    dasar.laporanTerakhir.gempa = [
+      "45 kali gempa Guguran dengan amplitudo 3–18 mm (data tiruan).",
+      "3 kali gempa Hybrid/Fase Banyak (data tiruan).",
+      "1 kali gempa Vulkanik Dangkal (data tiruan).",
+    ];
+    dasar.laporanTerakhir.rekomendasiHtml =
+      "<ol><li>Potensi bahaya saat ini berupa guguran lava dan awan panas pada sektor selatan–barat daya meliputi Sungai Boyong sejauh maksimal 5 km (data tiruan).</li>" +
+      "<li>Pada sektor tenggara meliputi Sungai Woro sejauh maksimal 3 km dan Sungai Gendol 5 km (data tiruan).</li>" +
+      "<li>Lontaran material vulkanik bila terjadi letusan eksplosif dapat menjangkau radius 3 km dari puncak (data tiruan).</li>" +
+      "<li>Masyarakat agar mewaspadai bahaya lahar dan awan panas guguran terutama saat terjadi hujan di seputar Gunung Merapi (data tiruan).</li></ol>";
+    dasar.laporanKhusus = [
+      { judul: "Laporan Aktivitas Mingguan Gunung Merapi (data tiruan)", tanggal: "2026-12-05", tautan: "https://magma.esdm.go.id" },
+    ];
+  }
+  if (kode === "LWK") {
+    dasar.letusanTerakhir = {
+      waktu: { lokal: "2026-12-09 21:14:00", zona: "WITA", iso: "2026-12-09T13:14:00Z" },
+      tingkatAktivitas: "Level IV (Awas)",
+      visual: "Tinggi kolom abu teramati 1.500 m di atas puncak, berwarna kelabu (data tiruan).",
+      instrumental: "Terekam di seismogram dengan amplitudo maksimum 47 mm dan durasi 62 detik (data tiruan).",
+      rekomendasi: "Masyarakat tidak melakukan aktivitas apa pun dalam radius 7 km dari pusat erupsi (data tiruan).",
+    };
+    dasar.vonaTerakhir = {
+      nomor: "2026LWK51",
+      terbit: { lokal: "2026-12-09 21:30:00", zona: "WITA", iso: "2026-12-09T13:30:00Z" },
+      kodeWarnaPenerbangan: "ORANGE",
+      ringkasan: "Abu vulkanik teramati setinggi sekitar 3.084 m di atas permukaan laut, bergerak ke barat (data tiruan).",
+    };
+  }
+  return dasar;
+}
+
 export const gempaTerbaru: Gempa = {
   id: "tiruan-gempa-1",
   judul: "Tanggapan Kejadian Gempa Bumi (data tiruan)",
