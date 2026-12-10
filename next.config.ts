@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
 
 /**
  * Backend ada di repo terpisah. Frontend tetap memanggil /api/* di domainnya sendiri,
@@ -25,7 +25,37 @@ function tolakTiruanDiProduksi(phase: string) {
   }
 }
 
-const nextConfig: NextConfig = {
+/**
+ * Content-Security-Policy halaman. Gambar MAGMA selalu lewat proxy /api/gambar (KONTRAK §3.6),
+ * jadi satu-satunya host luar adalah ubin OpenStreetMap.
+ *
+ * script-src masih memakai 'unsafe-inline' karena Next.js menyisipkan skrip inline (data RSC).
+ * Pengganti yang lebih ketat adalah nonce per permintaan, tetapi itu memaksa semua halaman dirender
+ * dinamis dan mematikan halaman statis serta cache offline. Batas lainnya tetap berlaku: tidak ada
+ * skrip dari host luar, tidak ada <object>, <base>, form ke luar, atau framing.
+ */
+function cspHalaman(pengembangan: boolean) {
+  const aturan = {
+    "default-src": ["'self'"],
+    // Mode pengembangan butuh eval dan websocket untuk muat ulang cepat.
+    "script-src": ["'self'", "'unsafe-inline'", ...(pengembangan ? ["'unsafe-eval'"] : [])],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org"],
+    "font-src": ["'self'"],
+    "connect-src": ["'self'", ...(pengembangan ? ["ws:"] : [])],
+    "worker-src": ["'self'"],
+    "manifest-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+  };
+  return Object.entries(aturan)
+    .map(([k, v]) => `${k} ${v.join(" ")}`)
+    .join("; ");
+}
+
+const buatKonfigurasi = (pengembangan: boolean): NextConfig => ({
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
@@ -50,13 +80,16 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           // GPS hanya untuk halaman kita sendiri; kamera dan mikrofon tidak dipakai.
           { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
+          { key: "Content-Security-Policy", value: cspHalaman(pengembangan) },
+          // HSTS diabaikan browser di HTTP biasa, jadi aman juga untuk uji lokal.
+          ...(pengembangan ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
         ],
       },
     ];
   },
-};
+});
 
 export default function konfigurasi(phase: string): NextConfig {
   tolakTiruanDiProduksi(phase);
-  return nextConfig;
+  return buatKonfigurasi(phase === PHASE_DEVELOPMENT_SERVER);
 }

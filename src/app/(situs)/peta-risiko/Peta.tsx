@@ -134,7 +134,11 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas }: Props) {
               keyboard: false,
             });
           }
-          m.bindTooltip(`${t.judul} · ${t.ringkas}`, { direction: "top", offset: [0, -6] });
+          // Leaflet menulis tooltip berupa string lewat innerHTML. Teks dari API dipasang
+          // sebagai textContent supaya tidak pernah dibaca sebagai HTML.
+          const isiTooltip = document.createElement("span");
+          isiTooltip.textContent = `${t.judul} · ${t.ringkas}`;
+          m.bindTooltip(isiTooltip, { direction: "top", offset: [0, -6] });
           m.on("click", (e) => {
             e.originalEvent?.stopPropagation();
             onPilihTerbaru.current(t.id);

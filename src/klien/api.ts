@@ -34,6 +34,21 @@ export class GalatApi extends Error {
   }
 }
 
+/**
+ * Validasi respons terhadap kontrak. Bila bentuknya tidak sesuai, warga mendapat pesan umum;
+ * rincian ZodError (nama field, struktur internal) hanya dicatat di konsol untuk pengembang.
+ */
+function urai<S extends z.ZodType>(skema: S, data: unknown, path: string, status: number): z.infer<S> {
+  const hasil = skema.safeParse(data);
+  if (hasil.success) return hasil.data;
+  console.error(`Respons ${path} tidak sesuai kontrak`, hasil.error.issues);
+  throw new GalatApi(
+    "GALAT_SERVER",
+    status,
+    "Data dari server belum bisa dibaca. Coba lagi sebentar lagi, atau buka MAGMA Indonesia langsung.",
+  );
+}
+
 async function ambil<S extends z.ZodType>(
   path: string,
   skema: S,
@@ -44,7 +59,7 @@ async function ambil<S extends z.ZodType>(
   if (MODE_TIRUAN) {
     const { dataTiruan, GalatTiruan } = await import("../../mocks");
     try {
-      return skema.parse(await dataTiruan(path, metode, init.body));
+      return urai(skema, await dataTiruan(path, metode, init.body), path, 200);
     } catch (e) {
       if (!(e instanceof GalatTiruan)) throw e;
       const { galat } = RespGagalSchema.parse(e.respons);
@@ -62,7 +77,7 @@ async function ambil<S extends z.ZodType>(
     throw new GalatApi("SUMBER_TIDAK_TERSEDIA", 0, "Tidak ada koneksi. Periksa jaringan Anda lalu coba lagi.");
   }
 
-  if (res.status === 204) return skema.parse(undefined);
+  if (res.status === 204) return urai(skema, undefined, path, 204);
   const json: unknown = await res.json().catch(() => null);
 
   if (!res.ok) {
@@ -72,7 +87,7 @@ async function ambil<S extends z.ZodType>(
       ? new GalatApi(gagal.data.galat.kode, res.status, gagal.data.galat.pesan, retry)
       : new GalatApi("GALAT_SERVER", res.status, "Terjadi galat di server. Coba lagi sebentar lagi.", retry);
   }
-  const hasil = skema.parse(json);
+  const hasil = urai(skema, json, path, res.status);
   // Service worker memberi tanda ini saat offline dan data diambil dari cache (public/sw.js).
   if (res.headers.get("X-Lentera-Cache") === "lama") tandaiLama(hasil);
   return hasil;

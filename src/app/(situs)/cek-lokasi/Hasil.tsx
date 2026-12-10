@@ -193,7 +193,7 @@ function HasilTitik({
               <ul className={css.daftarGunung}>
                 {hasil.gunungTerdekat.map((g) => (
                   <li key={g.kode ?? g.nama}>
-                    {g.kode ? <Link href={`/gunung-api/${g.kode}`}>{g.nama}</Link> : <span>{g.nama}</span>}
+                    {g.kode ? <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`}>{g.nama}</Link> : <span>{g.nama}</span>}
                     <LabelLevel level={g.level} />
                     <span className={css.km}>{jarak(g.jarakKm)}</span>
                   </li>
@@ -312,7 +312,7 @@ function HasilWilayah({
               <ul className={css.daftarGunung}>
                 {hasil.gunungApi.map((g) => (
                   <li key={g.kode ?? g.nama}>
-                    {g.kode ? <Link href={`/gunung-api/${g.kode}`}>{g.nama}</Link> : <span>{g.nama}</span>}
+                    {g.kode ? <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`}>{g.nama}</Link> : <span>{g.nama}</span>}
                     <LabelLevel level={g.level} />
                   </li>
                 ))}

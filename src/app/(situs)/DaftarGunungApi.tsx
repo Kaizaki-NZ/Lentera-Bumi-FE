@@ -57,7 +57,7 @@ export function DaftarGunungApi() {
           return (
             <li key={g.kode ?? g.nama}>
               {g.kode ? (
-                <Link href={`/gunung-api/${g.kode}`} className={`${css.kartu} ${css.kartuTautan}`}>
+                <Link href={`/gunung-api/${encodeURIComponent(g.kode)}`} className={`${css.kartu} ${css.kartuTautan}`}>
                   {isi}
                   <ChevronRight className={css.panah} size={20} aria-hidden="true" />
                 </Link>

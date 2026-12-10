@@ -19,12 +19,28 @@ function tampilkan(iso: string | null) {
 }
 
 /**
+ * Tautan "Lihat di MAGMA" berasal dari API, jadi hanya dipasang bila https dan mengarah
+ * ke domain ESDM (magma.esdm.go.id, vsi.esdm.go.id, dan sejenisnya). Alamat lain diabaikan.
+ */
+function tautanEsdm(u: string | null) {
+  if (!u) return null;
+  try {
+    const url = new URL(u);
+    const hostEsdm = url.hostname === "esdm.go.id" || url.hostname.endsWith(".esdm.go.id");
+    return url.protocol === "https:" && hostEsdm ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Atribusi wajib di setiap tampilan data (PRD R2): sumber, waktu, label "Data lama",
  * dan pernyataan bukan kanal resmi. Pakai di dalam komponen klien agar zona waktu
  * mengikuti perangkat warga.
  */
 export function Atribusi({ meta }: { meta: Meta }) {
   const waktu = tampilkan(meta.diperbaruiSumber) ?? tampilkan(meta.diambil);
+  const tautan = tautanEsdm(meta.tautanSumber);
   return (
     <footer className={css.atribusi}>
       <p className={css.baris}>
@@ -34,8 +50,8 @@ export function Atribusi({ meta }: { meta: Meta }) {
           Sumber: {meta.sumber}
           {waktu && <> · diperbarui {waktu}</>}
         </span>
-        {meta.tautanSumber && (
-          <a className={css.tautan} href={meta.tautanSumber} target="_blank" rel="noopener noreferrer">
+        {tautan && (
+          <a className={css.tautan} href={tautan} target="_blank" rel="noopener noreferrer">
             Lihat di MAGMA
             <ExternalLink size={14} aria-hidden="true" />
             <span className="sr-only">(membuka tab baru)</span>
