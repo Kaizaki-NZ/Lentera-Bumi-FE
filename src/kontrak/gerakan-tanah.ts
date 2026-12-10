@@ -13,6 +13,11 @@ export const TanggapanGerakanTanahSchema = z.object({
   kelurahan: z.string(),
   /** Maks. 300 karakter + "…" dari sumber. */
   deskripsi: z.string(),
+  /**
+   * Tingkat kerentanan singkat, disalin dari sumber: "Rendah", "Menengah", "Tinggi",
+   * "Menengah hingga Tinggi", atau "Zona kerentanan gerakan tanah tinggi".
+   * null bila sumber tidak menyebut tingkatnya. Bukan kutipan kondisi daerah atau morfologi.
+   */
   kerentanan: z.string().nullable(),
   /** null → tampilkan "Kajian lapangan berjalan". */
   rekomendasi: z.string().nullable(),

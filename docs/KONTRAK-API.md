@@ -1,7 +1,7 @@
 # Kontrak API internal — Lentera Bumi
 
 > Kesepakatan antara **frontend** (halaman dan komponen) dan **backend** (proxy MAGMA, cache, push) di dua repo terpisah.
-> Versi 0.2, 10 Desember 2026. Perubahan kontrak harus disepakati kedua pihak, lalu dicatat di Riwayat di akhir dokumen.
+> Versi 0.2.3, 10 Desember 2026. Perubahan kontrak harus disepakati kedua pihak, lalu dicatat di Riwayat di akhir dokumen.
 > Rujukan: dokumen kebutuhan produk internal (R1–R13), MAGMA Open API v2.
 
 ## 1. Repo, alur, dan kepemilikan
@@ -202,11 +202,13 @@ type TanggapanGerakanTanah = {
   titik: Titik;
   provinsi: string; kabupaten: string; kecamatan: string; kelurahan: string;
   deskripsi: string;            // ≤ 300 karakter + "…" dari sumber
-  kerentanan: string | null;
+  kerentanan: string | null;    // tingkat singkat dari sumber, mis. "Menengah hingga Tinggi"; null bila tidak disebut
   rekomendasi: string | null;   // null → frontend menulis "Kajian lapangan berjalan"
   foto: string | null;
 };
 ```
+
+`kerentanan` hanya berisi tingkat kerentanan yang disalin dari sumber: `"Rendah"`, `"Menengah"`, `"Tinggi"`, `"Menengah hingga Tinggi"`, atau bentuk panjang seperti `"Zona kerentanan gerakan tanah tinggi"`. Bila sumber tidak menyebut tingkatnya, kirim `null`; jangan menebak dari teks laporan. Kutipan kondisi daerah, morfologi, atau geologi tidak boleh masuk ke field ini. Frontend menampilkan teks lain sebagai "Belum dinilai".
 
 ### 3.4 Wilayah
 
@@ -346,3 +348,4 @@ Service worker juga menilai kesegaran di sisi klien saat offline, memakai `meta.
 | 0.2 | 10 Des 2026 | Backend dipindah ke repo terpisah dengan PostgreSQL lokal. Frontend meneruskan `/api/*` lewat Next.js rewrites. Ekspor JSON Schema untuk backend. |
 | 0.2.1 | 10 Des 2026 | Hasil diskusi dengan backend: `?dekat=` dihapus (jarak dihitung di klien), cache helicorder maks. 3 menit. JSON Schema tidak berubah. |
 | 0.2.2 | 10 Des 2026 | Basis data memakai PostgreSQL di Supabase, hanya sebagai PostgreSQL. Endpoint dan JSON Schema tidak berubah. |
+| 0.2.3 | 10 Des 2026 | Hasil uji dengan data asli: `kerentanan` gerakan tanah ditegaskan berisi tingkat singkat dari sumber atau `null`, bukan kutipan laporan. Bentuk field dan JSON Schema tidak berubah. |
