@@ -2,7 +2,7 @@
 
 Aplikasi web dan PWA yang mengubah data resmi MAGMA Indonesia (PVMBG) menjadi panduan berbahasa sehari-hari sesuai lokasi warga. Dibuat untuk MAGMA API Hackathon 2026.
 
-Repo ini berisi **frontend**. Backend (proxy MAGMA, cache, PostgreSQL, pengiriman push) ada di repo terpisah. Frontend tidak pernah memanggil MAGMA langsung dan tidak menyimpan kredensial apa pun.
+Repo ini berisi **frontend**. Backend (proxy MAGMA, cache, PostgreSQL di Supabase, pengiriman push) ada di repo terpisah. Frontend tidak pernah memanggil MAGMA langsung dan tidak menyimpan kredensial apa pun.
 
 > Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Status dan data ditampilkan sesuai sumber, tanpa ditafsir ulang atau diprakirakan. Saat bencana, ikuti arahan BPBD dan petugas setempat.
 
@@ -87,6 +87,7 @@ Rute `/api/*` yang dipanggil frontend:
 | Tampilan | CSS Modules dengan token warna, jarak, dan gerak di `globals.css` |
 | Offline dan push | Service worker tulisan sendiri (`public/sw.js`), Web App Manifest, Web Push API |
 | Mutu | ESLint, pemeriksaan tipe `tsc`, build produksi |
+| Basis data (di backend) | PostgreSQL di Supabase, dipakai hanya sebagai PostgreSQL agar bisa dipindah ke Supabase self-host atau PostgreSQL biasa |
 
 Semua komponen runtime berlisensi open source (lihat [Atribusi dan lisensi](#atribusi-dan-lisensi)).
 
@@ -163,6 +164,7 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 | Zod | 4.6.7 | MIT |
 | Fraunces, Plus Jakarta Sans, IBM Plex Mono (lewat `next/font`) | — | SIL Open Font License 1.1 |
 | Ubin peta OpenStreetMap | — | Data ODbL; mengikuti kebijakan pemakaian ubin OSM |
+| PostgreSQL di Supabase (dipakai backend) | [isi versi] | PostgreSQL License; Supabase Apache-2.0 |
 
 Alat pengembangan: TypeScript (Apache-2.0), ESLint (MIT), tsx (MIT), `@types/leaflet` (MIT).
 
