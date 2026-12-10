@@ -8,7 +8,8 @@ import { api, GalatApi } from "@/klien/api";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { HtmlAman } from "@/komponen/HtmlAman";
-import { butirRekomendasi, magnitudo, rapikanLokasi } from "../format-gempa";
+import { butirRekomendasi } from "@/klien/rekomendasi";
+import { magnitudo, rapikanLokasi } from "../format-gempa";
 import { KartuGempaUtama, PanelPosisi } from "../KartuGempa";
 import css from "../gempa.module.css";
 

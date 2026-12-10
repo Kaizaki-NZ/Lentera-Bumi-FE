@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Activity, Check, CloudSun, ExternalLink, Eye, FileText, MapPin, Plane, Share2 } from "lucide-react";
 import type { GunungApiDetail, Meta, Waktu } from "@/kontrak";
 import { api, GalatApi } from "@/klien/api";
+import { butirRekomendasi } from "@/klien/rekomendasi";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { HtmlAman } from "@/komponen/HtmlAman";
@@ -71,13 +72,6 @@ const urlAman = (u: string | null) => {
     return null;
   }
 };
-
-/** Pecah <ol><li> rekomendasi jadi butir teks tanpa mengubah isinya. */
-function butirRekomendasi(html: string): string[] | null {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const butir = [...doc.querySelectorAll("li")].map((li) => li.textContent?.trim() ?? "").filter(Boolean);
-  return butir.length > 1 ? butir : null;
-}
 
 function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
   const judul = useRef<HTMLHeadingElement>(null);

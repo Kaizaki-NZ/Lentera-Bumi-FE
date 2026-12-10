@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ChevronRight, Search } from "lucide-react";
 import type { TanggapanGerakanTanah } from "@/kontrak";
 import { hari } from "../gempa/format-gempa";
-import { tingkatKerentanan, wilayah, wilayahRinci } from "./format-gerakan-tanah";
+import { kerentananSah, tingkatKerentanan, wilayah, wilayahRinci } from "./format-gerakan-tanah";
 import css from "./gerakan-tanah.module.css";
 
 /**
@@ -22,7 +22,7 @@ export function MeterKerentanan({ teks, gelap }: { teks: string | null; gelap?: 
           ))}
         </span>
       )}
-      <span>{teks ?? "Belum dinilai"}</span>
+      <span>{kerentananSah(teks) ?? "Belum dinilai"}</span>
     </span>
   );
 }

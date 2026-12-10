@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Activity, Bell, LocateFixed, Map as IkonPeta, MapPin, Mountain, ShieldCheck, TriangleAlert, Waves } from "lucide-react";
 import type { HasilCekTitik, HasilCekWilayah, LokasiLangganan, Meta, Titik } from "@/kontrak";
 import { api } from "@/klien/api";
 import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
+import { butirRekomendasi } from "@/klien/rekomendasi";
 import { useData } from "@/klien/useData";
 import { bacaLangganan } from "@/klien/push";
 import { useGps } from "@/klien/useGps";
@@ -207,7 +208,7 @@ function HasilTitik({
                 <ShieldCheck size={20} aria-hidden="true" /> Rekomendasi PVMBG
               </h2>
               <p className={css.kartuKet}>Dari laporan aktivitas terbaru {gunung?.nama ?? "gunung api terkait"}, dikutip apa adanya.</p>
-              <HtmlAman className={css.rekomendasi} html={hasil.rekomendasiHtml} />
+              <RekomendasiPvmbg html={hasil.rekomendasiHtml} />
             </section>
           )}
           <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} />
@@ -220,6 +221,21 @@ function HasilTitik({
         <Atribusi meta={meta} />
       </div>
     </>
+  );
+}
+
+/** Rekomendasi sebagai daftar bernomor bila sumbernya bisa dipecah; bila tidak, HTML asli yang sudah disaring. */
+function RekomendasiPvmbg({ html }: { html: string }) {
+  const butir = useMemo(() => butirRekomendasi(html), [html]);
+  if (!butir) return <HtmlAman className={css.rekomendasi} html={html} />;
+  return (
+    <div className={css.rekomendasi}>
+      <ol>
+        {butir.map((teks, i) => (
+          <li key={i}>{teks}</li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

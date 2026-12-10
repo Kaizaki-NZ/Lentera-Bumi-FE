@@ -70,16 +70,6 @@ export function rentangMmi(teks: string | null): [number, number] | null {
 /** Gempa yang intensitasnya dilaporkan, artinya dirasakan warga. */
 export const dirasakan = (mmi: string | null) => Boolean(mmi && mmi.trim());
 
-/** Pecah rekomendasi jadi butir bila sumber menulisnya sebagai daftar <li> atau paragraf bernomor. */
-export function butirRekomendasi(html: string): string[] | null {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const li = [...doc.querySelectorAll("li")].map((e) => e.textContent?.trim() ?? "").filter(Boolean);
-  if (li.length > 1) return li;
-  const p = [...doc.querySelectorAll("p")].map((e) => e.textContent?.trim() ?? "").filter(Boolean);
-  const bernomor = p.filter((t) => /^\d+[.)]\s/.test(t));
-  return bernomor.length > 1 && bernomor.length === p.length ? bernomor.map((t) => t.replace(/^\d+[.)]\s+/, "")) : null;
-}
-
 /** Hanya proxy gambar kita (/api/gambar, kontrak §3.6) atau tautan https. */
 export const urlAman = (u: string | null) => {
   if (!u) return null;

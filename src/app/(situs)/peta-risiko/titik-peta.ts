@@ -1,7 +1,7 @@
 import type { Gempa, GunungApiRingkas, Level, TanggapanGerakanTanah, Titik } from "@/kontrak";
 import { hurufJudul, ROMAWI } from "@/klien/format";
 import { jam, magnitudo, rapikanLokasi } from "../gempa/format-gempa";
-import { tingkatKerentanan } from "../gerakan-tanah/format-gerakan-tanah";
+import { kerentananSah, tingkatKerentanan } from "../gerakan-tanah/format-gerakan-tanah";
 
 export type Lapisan = "gunung" | "gempa" | "longsor";
 
@@ -59,17 +59,18 @@ export function dariGempa(g: Gempa): TitikPeta {
 
 export function dariGerakanTanah(g: TanggapanGerakanTanah): TitikPeta {
   const tingkat = tingkatKerentanan(g.kerentanan);
+  const kerentanan = kerentananSah(g.kerentanan);
   return {
     id: `longsor-${g.id}`,
     lapisan: "longsor",
     judul: `Gerakan tanah · ${hurufJudul(g.kabupaten)}`,
     sub: `${hurufJudul(g.provinsi)} · ${g.waktu.lokal.slice(0, 10)}`,
-    ringkas: g.kerentanan ?? "Belum dinilai",
-    tooltip: `Gerakan tanah · ${hurufJudul(g.kabupaten)} · ${g.kerentanan ?? "Belum dinilai"}`,
+    ringkas: kerentanan ?? "Belum dinilai",
+    tooltip: `Gerakan tanah · ${hurufJudul(g.kabupaten)} · ${kerentanan ?? "Belum dinilai"}`,
     titik: g.titik,
     bobot: (tingkat ?? 0) * 10,
     href: `/gerakan-tanah/${encodeURIComponent(g.id)}`,
-    kerentanan: g.kerentanan,
+    kerentanan,
   };
 }
 
