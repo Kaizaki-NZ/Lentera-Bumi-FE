@@ -304,7 +304,7 @@ function KartuTerpilih({ t, onTutup }: { t: TitikPeta; onTutup: () => void }) {
         {t.level ? (
           <LabelLevel level={t.level} />
         ) : (
-          <span className={css.alis}>{t.lapisan === "gempa" ? "Gempa bumi" : "Gerakan tanah"}</span>
+          <span className={css.alis}>{t.lapisan === "gempa" ? `Gempa bumi · ${t.ringkas}` : "Gerakan tanah"}</span>
         )}
         <button type="button" className={css.tutup} onClick={onTutup} aria-label="Tutup">
           <X size={18} aria-hidden="true" />

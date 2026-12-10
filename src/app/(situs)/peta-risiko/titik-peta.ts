@@ -44,8 +44,9 @@ export function dariGempa(g: Gempa): TitikPeta {
   return {
     id: `gempa-${g.id}`,
     lapisan: "gempa",
-    judul: `Gempa M ${magnitudo(g.magnitudo)}`,
-    sub: `${rapikanLokasi(g.lokasi)} · ${jam(g.waktuKejadian)}`,
+    // Magnitudo tampil di kolom kanan daftar dan di label kartu, jadi judul cukup lokasinya.
+    judul: rapikanLokasi(g.lokasi),
+    sub: jam(g.waktuKejadian),
     ringkas: `M ${magnitudo(g.magnitudo)}`,
     // Magnitudo sudah ada di judul; tooltip menambah lokasi supaya gempa yang berdekatan bisa dibedakan.
     tooltip: `Gempa M ${magnitudo(g.magnitudo)} · ${rapikanLokasi(g.lokasi)}`,
@@ -72,7 +73,14 @@ export function dariGerakanTanah(g: TanggapanGerakanTanah): TitikPeta {
   };
 }
 
+/** Nama jenis untuk pencarian, supaya "gempa" atau "longsor" tetap menemukan titiknya. */
+const NAMA_LAPISAN: Record<Lapisan, string> = {
+  gunung: "gunung api",
+  gempa: "gempa bumi",
+  longsor: "gerakan tanah longsor",
+};
+
 export function cocokCari(t: TitikPeta, cari: string) {
   const kata = cari.trim().toLowerCase();
-  return !kata || `${t.judul} ${t.sub}`.toLowerCase().includes(kata);
+  return !kata || `${NAMA_LAPISAN[t.lapisan]} ${t.judul} ${t.sub}`.toLowerCase().includes(kata);
 }
