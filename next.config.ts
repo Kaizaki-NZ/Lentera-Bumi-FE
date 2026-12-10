@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 /**
  * Backend ada di repo terpisah. Frontend tetap memanggil /api/* di domainnya sendiri,
@@ -8,6 +9,21 @@ import type { NextConfig } from "next";
  * BACKEND_URL dibaca saat `next build` dan `next dev`, jadi harus ada sebelum build.
  */
 const backendUrl = process.env.BACKEND_URL?.replace(/\/+$/, "");
+
+/**
+ * Build production tidak boleh memakai data tiruan: status tiruan yang tampil saat penjurian
+ * membuat karya tidak layak dinilai. Untuk mencoba build lokal, set NEXT_PUBLIC_API_TIRUAN=0.
+ */
+function tolakTiruanDiProduksi(phase: string) {
+  // `next typegen` (dipakai typecheck) memuat konfigurasi dengan fase yang sama; ia tidak menghasilkan build.
+  const sedangTypegen = process.argv.includes("typegen");
+  const buildProduksi = phase === PHASE_PRODUCTION_BUILD && !sedangTypegen;
+  if (buildProduksi && process.env.NEXT_PUBLIC_API_TIRUAN === "1") {
+    throw new Error(
+      "Build production ditolak: NEXT_PUBLIC_API_TIRUAN=1. Set ke 0 dan isi BACKEND_URL sebelum `npm run build`.",
+    );
+  }
+}
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -40,4 +56,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function konfigurasi(phase: string): NextConfig {
+  tolakTiruanDiProduksi(phase);
+  return nextConfig;
+}

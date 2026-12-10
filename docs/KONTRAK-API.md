@@ -120,7 +120,7 @@ type GunungApiRingkas = {
 };
 ```
 
-Query opsional: `?minLevel=2`, `?dekat=lat,lng` (mengurutkan berdasarkan jarak dan menambah `jarakKm`).
+Query opsional: `?minLevel=2`. Tidak ada `?dekat=`: koordinat warga tidak boleh lewat query string karena bisa tercatat di log proxy. Frontend mengurutkan berdasarkan jarak di klien memakai `titik`, dan `jarakKm` tidak dikirim di endpoint ini.
 Catatan: gunung yang namanya tidak cocok tetap dikirim dengan `kode: null`, dan frontend menampilkannya tanpa tautan detail.
 
 **`GET /api/gunung-api/{kode}`** → `Respons<GunungApiDetail>`
@@ -324,6 +324,7 @@ type PesanPush = {
 | --- | --- |
 | Level gunung api, gempa terbaru | 15 menit |
 | Detail gunung api, VEN, VONA | 1 jam |
+| Gambar helicorder (cache server) | 3 menit; dokumentasi MAGMA melarang cache lebih dari beberapa menit |
 | Gerakan tanah | 6 jam |
 | Wilayah | Tidak pernah basi |
 
@@ -342,3 +343,4 @@ Service worker juga menilai kesegaran di sisi klien saat offline, memakai `meta.
 | --- | --- | --- |
 | 0.1 | 10 Des 2026 | Draf pertama |
 | 0.2 | 10 Des 2026 | Backend dipindah ke repo terpisah dengan PostgreSQL lokal. Frontend meneruskan `/api/*` lewat Next.js rewrites. Ekspor JSON Schema untuk backend. |
+| 0.2.1 | 10 Des 2026 | Hasil diskusi dengan backend: `?dekat=` dihapus (jarak dihitung di klien), cache helicorder maks. 3 menit. JSON Schema tidak berubah. |

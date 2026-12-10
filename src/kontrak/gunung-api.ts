@@ -14,7 +14,7 @@ export const GunungApiRingkasSchema = z.object({
   /** "2026-12-07" dari status-date. */
   berlakuSejak: z.string().nullable(),
   adaVona: z.boolean(),
-  /** Hanya ada bila diminta dengan ?dekat=lat,lng. */
+  /** Tidak dikirim backend sejak v0.2.1; frontend boleh mengisinya sendiri setelah menghitung jarak di klien. */
   jarakKm: z.number().optional(),
 });
 export type GunungApiRingkas = z.infer<typeof GunungApiRingkasSchema>;

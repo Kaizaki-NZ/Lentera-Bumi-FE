@@ -84,11 +84,10 @@ const qs = (p: Record<string, string | number | undefined>) => {
 
 export const api = {
   gunungApi: {
-    daftar: (opsi: { minLevel?: number; dekat?: Titik } = {}) =>
-      ambil(
-        `/api/gunung-api${qs({ minLevel: opsi.minLevel, dekat: opsi.dekat && `${opsi.dekat.lat},${opsi.dekat.lng}` })}`,
-        respons(z.array(GunungApiRingkasSchema)),
-      ),
+    // Koordinat warga tidak pernah dikirim di query string (bisa tercatat di log proxy).
+    // Urutan jarak dihitung di klien dari `titik` tiap gunung.
+    daftar: (opsi: { minLevel?: number } = {}) =>
+      ambil(`/api/gunung-api${qs({ minLevel: opsi.minLevel })}`, respons(z.array(GunungApiRingkasSchema))),
     detail: (kode: string) =>
       ambil(`/api/gunung-api/${encodeURIComponent(kode)}`, respons(GunungApiDetailSchema)),
   },
