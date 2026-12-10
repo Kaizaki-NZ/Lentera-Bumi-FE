@@ -2,7 +2,7 @@
 
 > Kesepakatan antara **frontend** (halaman dan komponen) dan **backend** (proxy MAGMA, cache, push) di dua repo terpisah.
 > Versi 0.2, 10 Desember 2026. Perubahan kontrak harus disepakati kedua pihak, lalu dicatat di Riwayat di akhir dokumen.
-> Rujukan: `docs/PRD.md` (R1–R13), MAGMA Open API v2.
+> Rujukan: dokumen kebutuhan produk internal (R1–R13), MAGMA Open API v2.
 
 ## 1. Repo, alur, dan kepemilikan
 

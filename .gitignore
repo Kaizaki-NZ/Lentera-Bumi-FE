@@ -42,3 +42,8 @@ next-env.d.ts
 
 !.env.example
 /data/
+
+# dokumen internal, tidak ikut ke GitHub
+/AGENTS.md
+/docs/PRD.md
+/docs/HANDOFF-BACKEND.md

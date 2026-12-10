@@ -61,7 +61,7 @@ Semua endpoint MAGMA dipanggil oleh **backend**, yang menyimpan kredensial, mene
 | `GET /v2/area/provinces`, `/cities`, `/districts` | Pilihan provinsi, kabupaten/kota, dan kecamatan | 7 hari |
 | `GET /public/geohazard/my-location` | Zona rawan di titik warga (Cek Lokasi, Gerakan Tanah) | Tidak di-cache, karena berisi koordinat |
 
-Perkiraan pemakaian `/api/v2` paling banyak sekitar 3.600 permintaan per hari, di bawah kuota 5.000 per hari. Rinciannya ada di Lampiran A [`docs/PRD.md`](docs/PRD.md). Frontend tidak melakukan polling lebih cepat dari 3 detik; pembaruan data mengandalkan cache backend.
+Perkiraan pemakaian `/api/v2` paling banyak sekitar 3.600 permintaan per hari, di bawah kuota 5.000 per hari. Angka ini perkiraan batas atas, karena cache backend membuat banyak pengunjung berbagi satu permintaan ke MAGMA. Frontend tidak melakukan polling lebih cepat dari 3 detik; pembaruan data mengandalkan cache backend.
 
 Rute `/api/*` yang dipanggil frontend:
 
@@ -133,7 +133,7 @@ npm run start
 | `src/kontrak` | Skema Zod semua permintaan dan respons |
 | `public/sw.js` | Service worker (cache dan push) |
 | `mocks/` | Data tiruan berbentuk persis kontrak |
-| `docs/` | PRD, kontrak API, dan JSON Schema hasil ekspor |
+| `docs/` | Kontrak API, atribusi, dan JSON Schema hasil ekspor |
 
 ## Atribusi dan lisensi
 
