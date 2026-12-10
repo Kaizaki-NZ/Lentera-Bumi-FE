@@ -16,6 +16,15 @@ const rute: [string, RegExp, Penjawab][] = [
     if (!detail) throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Gunung api dengan kode itu tidak ada di data MAGMA.");
     return { data: detail, meta: d.meta("2026-12-10T06:00:00+07:00") };
   }],
+  ["GET", /^\/api\/gunung-api\/([^/]+)\/tren-gempa$/, (m) => {
+    const tren = d.trenGempa(decodeURIComponent(m[1]).toUpperCase());
+    if (!tren) throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Gunung api dengan kode itu tidak ada di data MAGMA.");
+    return { data: tren, meta: d.meta("2026-12-10T06:00:00+07:00") };
+  }],
+  ["GET", /^\/api\/gunung-api\/([^/]+)\/kamera$/, (m) => ({
+    data: d.kamera(decodeURIComponent(m[1]).toUpperCase()),
+    meta: d.meta("2026-12-10T08:15:00+07:00"),
+  })],
   ["GET", /^\/api\/gempa$/, (_, url) => {
     // Halaman 1 berisi 4 kajian, halaman 2 sisanya: cukup untuk menguji "Muat lebih banyak".
     const halaman = Math.max(1, Number(url.searchParams.get("halaman") ?? 1));

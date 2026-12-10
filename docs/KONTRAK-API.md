@@ -1,7 +1,7 @@
 # Kontrak API internal — Lentera Bumi
 
 > Kesepakatan antara **frontend** (halaman dan komponen) dan **backend** (proxy MAGMA, cache, push) di dua repo terpisah.
-> Versi 0.2.3, 10 Desember 2026. Perubahan kontrak harus disepakati kedua pihak, lalu dicatat di Riwayat di akhir dokumen.
+> Versi 0.3, 11 Desember 2026. Perubahan kontrak harus disepakati kedua pihak, lalu dicatat di Riwayat di akhir dokumen.
 > Rujukan: dokumen kebutuhan produk internal (R1–R13), MAGMA Open API v2.
 
 ## 1. Repo, alur, dan kepemilikan
@@ -159,6 +159,52 @@ type GunungApiDetail = GunungApiRingkas & {
 ```
 
 Penting untuk frontend: `kodeWarnaPenerbangan` (VONA) adalah kode penerbangan, terpisah dari `level`. Keduanya tidak boleh ditampilkan dengan gaya yang sama.
+
+**`GET /api/gunung-api/{kode}/tren-gempa?hari=30`** → `Respons<TrenGempa>` (v0.3)
+
+Sumber: laporan harian (VAR) gunung itu selama `hari` terakhir. `hari` 1–90, default 30; di luar itu `400 MASUKAN_TIDAK_SAH`.
+
+```ts
+type JumlahHarian = {
+  tanggal: string;              // "2026-12-07"
+  guguran: number;              // bilangan bulat ≥ 0
+  hembusan: number;
+  vulkanikDangkal: number;
+  vulkanikDalam: number;
+  tektonikLokal: number;
+};
+
+type TrenGempa = {
+  kode: string;
+  nama: string;
+  hari: number;
+  posPengamatan: { stasiun: string[]; pelapor: string[] };
+  riwayatStatus: {
+    berlakuSejak: string | null;
+    statusSaatIni: Level;
+    transisi: { tanggal: string; level: Level }[];   // urut dari yang terlama
+  };
+  jumlahGuguranPerHari: JumlahHarian[];               // urut dari yang terlama; boleh kosong
+  rekomendasiHtml: string | null;                     // sudah disanitasi
+  poligonCapVen: null | { type: "Polygon"; coordinates: number[][][] };  // GeoJSON CAP VEN
+};
+```
+
+Angka per hari adalah **jumlah kejadian tercatat**, bukan tingkat bahaya. Frontend menampilkannya apa adanya tanpa tren, rata-rata, atau prakiraan. Nama `pelapor` tidak ditampilkan.
+
+**`GET /api/gunung-api/{kode}/kamera`** → `Respons<Kamera[]>` (v0.3)
+
+```ts
+type Kamera = {
+  id: string;                   // mis. "SMR:GLD1:CCTV:0"
+  stasiun: string;              // mis. "GLD1"
+  sensor: string;               // "CCTV" | "IRCAM" | "THERMAL"
+  diambil: string;              // ISO 8601
+  gambar: string;               // lewat proxy gambar §3.6
+};
+```
+
+Gunung tanpa kamera membalas `data: []`. Frontend tidak menampilkan bagian kamera bila daftarnya kosong. Kode gunung tak dikenal → `404 TIDAK_DITEMUKAN`.
 
 ### 3.2 Gempa bumi
 
@@ -349,3 +395,4 @@ Service worker juga menilai kesegaran di sisi klien saat offline, memakai `meta.
 | 0.2.1 | 10 Des 2026 | Hasil diskusi dengan backend: `?dekat=` dihapus (jarak dihitung di klien), cache helicorder maks. 3 menit. JSON Schema tidak berubah. |
 | 0.2.2 | 10 Des 2026 | Basis data memakai PostgreSQL di Supabase, hanya sebagai PostgreSQL. Endpoint dan JSON Schema tidak berubah. |
 | 0.2.3 | 10 Des 2026 | Hasil uji dengan data asli: `kerentanan` gerakan tanah ditegaskan berisi tingkat singkat dari sumber atau `null`, bukan kutipan laporan. Bentuk field dan JSON Schema tidak berubah. |
+| 0.3 | 11 Des 2026 | Frontend mulai memakai dua endpoint tambahan backend: `GET /api/gunung-api/{kode}/tren-gempa` dan `GET /api/gunung-api/{kode}/kamera`. Dua JSON Schema baru. Endpoint v0.2 tidak berubah. |

@@ -11,6 +11,7 @@ import { Atribusi } from "@/komponen/Atribusi";
 import { HtmlAman } from "@/komponen/HtmlAman";
 import { LabelLevel } from "@/komponen/LabelLevel";
 import css from "./detail.module.css";
+import { PengamatanLanjut } from "./PengamatanLanjut";
 
 const KODE_SAH = /^[A-Z0-9]{2,6}$/;
 
@@ -195,6 +196,9 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
           </p>
         )}
       </section>
+
+      {/* ───── 30 hari terakhir dan kamera (kontrak v0.3) ───── */}
+      {g.kode && <PengamatanLanjut kode={g.kode} />}
 
       {/* ───── Letusan, VONA, laporan khusus ───── */}
       {(g.letusanTerakhir || g.vonaTerakhir || khusus.length > 0) && (

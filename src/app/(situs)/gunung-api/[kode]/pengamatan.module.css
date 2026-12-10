@@ -1,0 +1,465 @@
+/* Riwayat level, jumlah kejadian per hari, dan kamera di detail gunung api.
+   Mengikuti skala dan token detail.module.css. */
+
+.bagian {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.kepalaBagian {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+
+.judulBagian {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  text-wrap: balance;
+}
+
+.ket {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  max-width: 65ch;
+}
+
+.kosong {
+  color: var(--text-secondary);
+}
+
+.tataTren {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 900px) {
+  .tataTren {
+    grid-template-columns: minmax(16rem, 1fr) 2.2fr;
+    align-items: start;
+  }
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+}
+
+.judulPanel {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* ───── Perubahan level ───── */
+
+.lini {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.lini li {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3) 0 var(--space-3) var(--space-5);
+  position: relative;
+}
+
+/* Titik dan garis lini masa; garis berhenti di butir terakhir. */
+.lini li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: calc(var(--space-3) + 0.4em);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+}
+
+.lini li + li::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: calc(-1 * var(--space-3));
+  height: calc(var(--space-3) * 2 + 0.4em);
+  width: 1px;
+  background: var(--border-default);
+}
+
+.tanggalLini {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───── Jumlah kejadian per hari ───── */
+
+.baris {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.barisJenis {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.labelJenis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.namaJenis {
+  font-weight: 600;
+}
+
+.angkaJenis {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pita {
+  display: grid;
+  align-items: end;
+  gap: 2px;
+  height: 3rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.batang {
+  grid-row: 1;
+  position: relative;
+  display: block;
+  background: var(--brand-primary);
+  border-radius: 4px 4px 0 0;
+}
+
+/* Hari tanpa kejadian: tidak ada batang, hanya garis dasar. Area tetap bisa disentuh untuk keterangan. */
+.batang[data-nol] {
+  height: 100%;
+  background: transparent;
+}
+
+.batang::after {
+  content: attr(data-keterangan);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--surface-ink);
+  color: var(--text-on-dark);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--dur-cepat) var(--ease-out),
+    translate var(--dur-cepat) var(--ease-out);
+  z-index: 1;
+}
+
+.batang[data-nol]::after {
+  bottom: 6px;
+}
+
+@media (hover: hover) {
+  .batang:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .pita:hover .batang:not(:hover):not([data-nol]) {
+    opacity: 0.45;
+  }
+}
+
+.sumbuX {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(-1 * var(--space-2));
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.tabelLipat summary {
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.tabelLipat summary::-webkit-details-marker {
+  display: none;
+}
+
+.tabelLipat summary:hover {
+  text-decoration: underline;
+}
+
+.panahLipat {
+  transition: rotate var(--dur-sedang) var(--ease-out);
+}
+
+.tabelLipat[open] .panahLipat {
+  rotate: 180deg;
+}
+
+/* Tabel lebar bergulir di dalam panel, tidak melebarkan halaman di HP. */
+.panel > *,
+.tabelLipat {
+  min-width: 0;
+}
+
+.gulirTabel {
+  overflow-x: auto;
+}
+
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabel th,
+.tabel td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-default);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabel thead th {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tabel th:first-child {
+  text-align: left;
+}
+
+.tabel tbody th {
+  font-weight: 500;
+}
+
+/* ───── Kamera ───── */
+
+.kisiKamera {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+}
+
+.figur {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.tombolGambar,
+.gambarKosong {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--surface-sand);
+}
+
+.tombolGambar {
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.tombolGambar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--dur-sedang) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .tombolGambar:hover img {
+    scale: 1.03;
+  }
+}
+
+.tombolGambar:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+}
+
+.gambarKosong {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.figur figcaption,
+.figurBesar figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  font-size: 0.875rem;
+}
+
+.namaKamera {
+  font-weight: 600;
+}
+
+.waktuKamera {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.dialog {
+  width: min(64rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  box-shadow: 0 24px 64px rgb(46 28 20 / 0.35);
+}
+
+.dialog::backdrop {
+  background: rgb(46 28 20 / 0.7);
+}
+
+.dialog[open] {
+  animation: muncul var(--dur-lembar) var(--ease-out);
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.figurBesar {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.figurBesar img {
+  width: 100%;
+  max-height: calc(100dvh - 10rem);
+  object-fit: contain;
+  border-radius: var(--radius-m);
+  background: var(--surface-sand);
+}
+
+.figurBesar figcaption {
+  padding-right: 3.5rem;
+}
+
+.tutup {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.tutup:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+}
+
+/* ───── Memuat dan gagal ───── */
+
+.kerangka {
+  height: 14rem;
+  border-radius: var(--radius-m);
+  background: var(--border-default);
+  animation: denyut 1.4s ease-in-out infinite;
+}
+
+@keyframes denyut {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.gagal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+}
+
+.tombolKecil {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--brand-primary);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--brand-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombolKecil:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kerangka,
+  .dialog[open] {
+    animation: none;
+  }
+  .tombolGambar img,
+  .batang::after {
+    transition: none;
+  }
+}

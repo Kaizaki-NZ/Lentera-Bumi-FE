@@ -1,0 +1,78 @@
+{
+  "title": "GET.gunung-api.kode.kamera",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stasiun": {
+            "type": "string"
+          },
+          "sensor": {
+            "type": "string"
+          },
+          "diambil": {
+            "type": "string"
+          },
+          "gambar": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "stasiun",
+          "sensor",
+          "diambil",
+          "gambar"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "sumber": {
+          "type": "string",
+          "const": "MAGMA Indonesia, PVMBG"
+        },
+        "diperbaruiSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "diambil": {
+          "type": "string"
+        },
+        "basi": {
+          "type": "boolean"
+        },
+        "tautanSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sumber",
+        "diperbaruiSumber",
+        "diambil",
+        "basi",
+        "tautanSumber"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "additionalProperties": false
+}

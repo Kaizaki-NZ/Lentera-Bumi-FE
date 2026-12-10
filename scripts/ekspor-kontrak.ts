@@ -16,6 +16,8 @@ const skema: Record<string, z.ZodType> = {
   // Respons per endpoint (docs/KONTRAK-API.md §3)
   "GET.gunung-api": k.respons(daftar(k.GunungApiRingkasSchema)),
   "GET.gunung-api.kode": k.respons(k.GunungApiDetailSchema),
+  "GET.gunung-api.kode.tren-gempa": k.respons(k.TrenGempaSchema),
+  "GET.gunung-api.kode.kamera": k.respons(daftar(k.KameraSchema)),
   "GET.gempa": k.respons(k.berhalaman(k.GempaSchema)),
   "GET.gempa.terbaru": k.respons(k.GempaSchema),
   "GET.gempa.id": k.respons(k.GempaSchema),

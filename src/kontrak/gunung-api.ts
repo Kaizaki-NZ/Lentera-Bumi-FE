@@ -57,3 +57,51 @@ export const GunungApiDetailSchema = GunungApiRingkasSchema.extend({
   helicorder: z.string().nullable(),
 });
 export type GunungApiDetail = z.infer<typeof GunungApiDetailSchema>;
+
+/* ───── v0.3: tren dan kamera (docs/KONTRAK-API.md §3.1) ───── */
+
+export const JumlahHarianSchema = z.object({
+  /** "2026-12-07", tanggal laporan harian (VAR) tanpa jam. */
+  tanggal: z.string(),
+  guguran: z.number().int().nonnegative(),
+  hembusan: z.number().int().nonnegative(),
+  vulkanikDangkal: z.number().int().nonnegative(),
+  vulkanikDalam: z.number().int().nonnegative(),
+  tektonikLokal: z.number().int().nonnegative(),
+});
+export type JumlahHarian = z.infer<typeof JumlahHarianSchema>;
+
+export const TrenGempaSchema = z.object({
+  kode: z.string(),
+  nama: z.string(),
+  /** Panjang jendela yang diminta, 1–90 hari. */
+  hari: z.number().int(),
+  posPengamatan: z.object({ stasiun: z.array(z.string()), pelapor: z.array(z.string()) }),
+  riwayatStatus: z.object({
+    berlakuSejak: z.string().nullable(),
+    statusSaatIni: LevelSchema,
+    /** Perubahan level yang tercatat di jendela itu, urut dari yang terlama. */
+    transisi: z.array(z.object({ tanggal: z.string(), level: LevelSchema })),
+  }),
+  /** Murni hitungan per hari dari laporan harian, urut dari yang terlama. Bisa kosong. */
+  jumlahGuguranPerHari: z.array(JumlahHarianSchema),
+  rekomendasiHtml: z.string().nullable(),
+  /** GeoJSON Polygon resmi CAP VEN, bila ada. Belum dipakai frontend. */
+  poligonCapVen: z
+    .object({ type: z.literal("Polygon"), coordinates: z.array(z.array(z.array(z.number()))) })
+    .nullable(),
+});
+export type TrenGempa = z.infer<typeof TrenGempaSchema>;
+
+export const KameraSchema = z.object({
+  id: z.string(),
+  /** Kode stasiun, mis. "GLD1". */
+  stasiun: z.string(),
+  /** "CCTV" | "IRCAM" | "THERMAL". Dibiarkan string agar sensor baru tidak mematahkan tampilan. */
+  sensor: z.string(),
+  /** Waktu pengambilan gambar, ISO 8601. */
+  diambil: z.string(),
+  /** URL gambar lewat proxy §3.6. */
+  gambar: z.string(),
+});
+export type Kamera = z.infer<typeof KameraSchema>;

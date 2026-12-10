@@ -9,9 +9,11 @@ import type {
   GunungApiRingkas,
   HasilCekTitik,
   HasilCekWilayah,
+  Kamera,
   Langganan,
   Meta,
   TanggapanGerakanTanah,
+  TrenGempa,
   Wilayah,
 } from "@/kontrak";
 import { SUMBER } from "@/kontrak";
@@ -323,3 +325,50 @@ export const langgananTiruan = (wilayah: string, jenis: Langganan["jenis"], mene
   dibuat: new Date().toISOString(),
   kabarTerakhir: null,
 });
+
+/** Tren 30 hari tiruan: jumlah kejadian per hari dibangkitkan dari pola tetap, bukan data MAGMA. */
+export function trenGempa(kode: string): TrenGempa | null {
+  const g = daftarGunungApi.find((x) => x.kode === kode);
+  if (!g) return null;
+  const hari = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(Date.UTC(2026, 10, 27 + i));
+    const pola = (n: number) => (i * n + 3) % 7;
+    return {
+      tanggal: d.toISOString().slice(0, 10),
+      guguran: g.level.angka >= 3 ? 12 + pola(5) * 3 : 0,
+      hembusan: pola(3),
+      vulkanikDangkal: pola(2) % 3,
+      vulkanikDalam: i % 5 === 0 ? 1 : 0,
+      tektonikLokal: pola(4) % 4,
+    };
+  });
+  return {
+    kode: g.kode ?? kode,
+    nama: g.nama,
+    hari: 30,
+    posPengamatan: { stasiun: [], pelapor: [] },
+    riwayatStatus: {
+      berlakuSejak: g.berlakuSejak,
+      statusSaatIni: g.level,
+      transisi: [
+        { tanggal: "2026-11-20", level: { angka: 2, label: "Waspada", teks: "Level II (Waspada)" } },
+        { tanggal: g.berlakuSejak ?? "2026-12-07", level: g.level },
+      ],
+    },
+    jumlahGuguranPerHari: hari,
+    rekomendasiHtml: null,
+    poligonCapVen: null,
+  };
+}
+
+/** Kamera tiruan hanya untuk Semeru; gunung lain tanpa kamera, seperti di data asli. */
+export function kamera(kode: string): Kamera[] {
+  if (kode !== "SMR") return [];
+  return ["GLD1", "GLD2", "PSMR"].map((stasiun, i) => ({
+    id: `SMR:${stasiun}:CCTV:0`,
+    stasiun,
+    sensor: i === 2 ? "THERMAL" : "CCTV",
+    diambil: `2026-12-10T0${i + 1}:15:00Z`,
+    gambar: "/ikon/ikon-512.png",
+  }));
+}

@@ -36,9 +36,10 @@ function tautanEsdm(u: string | null) {
 /**
  * Atribusi wajib di setiap tampilan data (PRD R2): sumber, waktu, label "Data lama",
  * dan pernyataan bukan kanal resmi. Pakai di dalam komponen klien agar zona waktu
- * mengikuti perangkat warga.
+ * mengikuti perangkat warga. `ringkas` hanya menulis sumber dan waktu, untuk bagian di dalam
+ * halaman yang sudah punya atribusi lengkap di bawahnya.
  */
-export function Atribusi({ meta }: { meta: Meta }) {
+export function Atribusi({ meta, ringkas = false }: { meta: Meta; ringkas?: boolean }) {
   const waktu = tampilkan(meta.diperbaruiSumber) ?? tampilkan(meta.diambil);
   const tautan = tautanEsdm(meta.tautanSumber);
   return (
@@ -58,12 +59,14 @@ export function Atribusi({ meta }: { meta: Meta }) {
           </a>
         )}
       </p>
-      <p className={css.catatan}>
-        Bukan kanal peringatan resmi PVMBG. Selalu ikuti arahan BPBD setempat.{" "}
-        <Link href="/tentang-data" className={css.tautanTentang}>
-          Tentang data ini
-        </Link>
-      </p>
+      {!ringkas && (
+        <p className={css.catatan}>
+          Bukan kanal peringatan resmi PVMBG. Selalu ikuti arahan BPBD setempat.{" "}
+          <Link href="/tentang-data" className={css.tautanTentang}>
+            Tentang data ini
+          </Link>
+        </p>
+      )}
     </footer>
   );
 }

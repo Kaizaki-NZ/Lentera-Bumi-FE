@@ -10,12 +10,14 @@ import {
   GunungApiRingkasSchema,
   HasilCekTitikSchema,
   HasilCekWilayahSchema,
+  KameraSchema,
   KodeGalat,
   KunciPublikSchema,
   LanggananSchema,
   RespGagalSchema,
   TanggapanGerakanTanahSchema,
   Titik,
+  TrenGempaSchema,
   WilayahSchema,
   berhalaman,
   respons,
@@ -115,6 +117,12 @@ export const api = {
       ambil(`/api/gunung-api${qs({ minLevel: opsi.minLevel })}`, respons(z.array(GunungApiRingkasSchema))),
     detail: (kode: string) =>
       ambil(`/api/gunung-api/${encodeURIComponent(kode)}`, respons(GunungApiDetailSchema)),
+    /** Riwayat status dan jumlah kejadian per hari, `hari` 1–90 (kontrak v0.3). */
+    tren: (kode: string, hari = 30) =>
+      ambil(`/api/gunung-api/${encodeURIComponent(kode)}/tren-gempa${qs({ hari })}`, respons(TrenGempaSchema)),
+    /** Gambar kamera pengamatan terbaru; kosong bila gunung tidak punya kamera (kontrak v0.3). */
+    kamera: (kode: string) =>
+      ambil(`/api/gunung-api/${encodeURIComponent(kode)}/kamera`, respons(z.array(KameraSchema))),
   },
   gempa: {
     daftar: (halaman = 1) => ambil(`/api/gempa${qs({ halaman })}`, respons(berhalaman(GempaSchema))),
