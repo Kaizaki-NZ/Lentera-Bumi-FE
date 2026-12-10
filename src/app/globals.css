@@ -49,6 +49,13 @@
   --dur-lembar: 300ms;
 
   --lebar-isi: 72rem;
+  /* Bingkai desain 1440: isi 1280 + tepi 80. */
+  --lebar-bingkai: 90rem;
+  --tepi: clamp(16px, 5.5vw, 80px);
+  --border-on-dark: #6b4a38;
+  --surface-land: #e6dac6;
+  --brand-accent: #d9c6a7;
+  --brand-secondary: #8b6b4a;
   --fokus: 0 0 0 3px var(--surface-main), 0 0 0 5px var(--brand-primary);
 }
 

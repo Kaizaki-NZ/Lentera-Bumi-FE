@@ -1,19 +1,21 @@
 "use client";
 
+import { ArrowRight, Database } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import css from "./situs.module.css";
 
 const TAUTAN = [
-  { href: "/", label: "Gunung api", aktif: (p: string) => p === "/" || p.startsWith("/gunung-api") },
-  { href: "/peta-risiko", label: "Peta risiko", aktif: (p: string) => p.startsWith("/peta-risiko") },
-  { href: "/gempa", label: "Gempa bumi", aktif: (p: string) => p.startsWith("/gempa") },
-  { href: "/gerakan-tanah", label: "Gerakan tanah", aktif: (p: string) => p.startsWith("/gerakan-tanah") },
-  { href: "/panduan-siaga", label: "Panduan siaga", aktif: (p: string) => p.startsWith("/panduan-siaga") },
+  { href: "/", label: "Beranda", aktif: (p: string) => p === "/" },
+  { href: "/peta-risiko", label: "Peta Risiko", aktif: (p: string) => p.startsWith("/peta-risiko") },
+  { href: "/gunung-api", label: "Gunung Api", aktif: (p: string) => p.startsWith("/gunung-api") },
+  { href: "/gempa", label: "Gempa Bumi", aktif: (p: string) => p.startsWith("/gempa") },
+  { href: "/gerakan-tanah", label: "Gerakan Tanah", aktif: (p: string) => p.startsWith("/gerakan-tanah") },
+  { href: "/panduan-siaga", label: "Panduan Siaga", aktif: (p: string) => p.startsWith("/panduan-siaga") },
 ] as const;
 
-/** Navigasi utama. Tautan halaman disembunyikan di layar sempit; beranda menautkan ke setiap halaman. */
+/** Nav/Utama. Tautan halaman disembunyikan di layar sempit; beranda menautkan ke setiap halaman. */
 export function NavUtama() {
   return (
     <nav aria-label="Utama" className={css.nav}>
@@ -21,9 +23,16 @@ export function NavUtama() {
       <Suspense fallback={<DaftarTautan path={null} />}>
         <DaftarTautanAktif />
       </Suspense>
-      <Link href="/cek-lokasi" className={css.cta}>
-        Cek lokasi saya
-      </Link>
+      <div className={css.aksi}>
+        <Link href="/tentang-data" className={css.tentangData}>
+          <Database size={16} aria-hidden="true" />
+          Tentang data
+        </Link>
+        <Link href="/cek-lokasi" className={css.cta}>
+          Cek lokasi saya
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </div>
     </nav>
   );
 }

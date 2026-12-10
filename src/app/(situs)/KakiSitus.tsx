@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { Merek } from "./Merek";
+import css from "./situs.module.css";
+
+const KOLOM = [
+  {
+    judul: "Jelajahi",
+    tautan: [
+      ["Peta Risiko", "/peta-risiko"],
+      ["Gunung Api", "/gunung-api"],
+      ["Gempa Bumi", "/gempa"],
+      ["Gerakan Tanah", "/gerakan-tanah"],
+      ["Kabar & artikel", "/artikel"],
+    ],
+  },
+  {
+    judul: "Bantuan",
+    tautan: [
+      ["Cek lokasi saya", "/cek-lokasi"],
+      ["Panduan siaga", "/panduan-siaga"],
+      ["Tas siaga bencana", "/panduan-siaga#judul-tas"],
+      ["Nomor darurat 112", "/panduan-siaga#judul-darurat"],
+    ],
+  },
+  {
+    judul: "Tentang",
+    tautan: [
+      ["Tentang data", "/tentang-data"],
+      ["Kode sumber", "https://github.com/Kaizaki-NZ/Lentera-Bumi-FE"],
+    ],
+  },
+] as const;
+
+/** Footer di semua halaman. */
+export function KakiSitus() {
+  return (
+    <footer className={css.kaki}>
+      <div className={css.kakiKolom}>
+        <div className={css.kakiMerek}>
+          <Merek gelap />
+          <p>Menerjemahkan data resmi MAGMA Indonesia menjadi panduan yang bisa langsung dipahami warga.</p>
+        </div>
+        {KOLOM.map((k) => (
+          <nav key={k.judul} aria-label={k.judul} className={css.kakiDaftar}>
+            <h2 className={css.kakiJudul}>{k.judul}</h2>
+            <ul>
+              {k.tautan.map(([label, href]) => (
+                <li key={href}>
+                  {href.startsWith("http") ? (
+                    <a href={href} rel="noopener noreferrer">
+                      {label}
+                    </a>
+                  ) : (
+                    <Link href={href}>{label}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className={css.kakiBawah}>
+        <p>© 2026 Lentera Bumi · MAGMA API Hackathon 2026 · Data: MAGMA Indonesia, PVMBG</p>
+        <p className={css.kakiPeringatan}>Bukan kanal peringatan resmi. Ikuti arahan BPBD dan petugas setempat.</p>
+      </div>
+    </footer>
+  );
+}

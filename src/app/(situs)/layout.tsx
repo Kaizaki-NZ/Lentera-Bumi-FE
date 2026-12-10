@@ -1,7 +1,9 @@
-import Link from "next/link";
 import { BannerOffline } from "@/komponen/BannerOffline";
 import { PasangOffline } from "@/komponen/PasangOffline";
+import { KakiSitus } from "./KakiSitus";
+import { Merek } from "./Merek";
 import { NavUtama } from "./NavUtama";
+import { PitaPembaruan } from "./PitaPembaruan";
 import css from "./situs.module.css";
 
 export default function LayoutSitus({ children }: LayoutProps<"/">) {
@@ -10,16 +12,18 @@ export default function LayoutSitus({ children }: LayoutProps<"/">) {
       <a className={css.lewati} href="#isi">
         Lewati ke isi utama
       </a>
+      <PitaPembaruan />
       <header className={css.kepala}>
-        <Link href="/" className={css.merek}>
-          Lentera Bumi
-        </Link>
-        <NavUtama />
+        <div className={css.kepalaIsi}>
+          <Merek />
+          <NavUtama />
+        </div>
       </header>
       <BannerOffline />
       <main id="isi" className={css.isi}>
         {children}
       </main>
+      <KakiSitus />
       <PasangOffline />
     </>
   );
