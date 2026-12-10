@@ -136,6 +136,16 @@ npm run start
 | `mocks/` | Data tiruan berbentuk persis kontrak |
 | `docs/` | Kontrak API, atribusi, dan JSON Schema hasil ekspor |
 
+## Tim
+
+Tim **bismillah kali ini menang**
+
+| Nama | Peran |
+| --- | --- |
+| Khalil Amin Adillah | Frontend dan keamanan |
+| Mgs. M. Fahim Rahmatullah | Desain |
+| Raihan Daris Ramadhan | Backend |
+
 ## Atribusi dan lisensi
 
 ### Sumber data
