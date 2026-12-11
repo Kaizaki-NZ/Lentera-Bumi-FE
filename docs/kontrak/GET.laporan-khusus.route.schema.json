@@ -1,0 +1,219 @@
+{
+  "title": "GET.laporan-khusus.route",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "judul": {
+          "type": "string"
+        },
+        "nomorSurat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tanggal": {
+          "type": "string"
+        },
+        "penulis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gunung": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kode": {
+                  "type": "string"
+                },
+                "nama": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kode",
+                "nama"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "thumbnail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tautanSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contentHtml": {
+          "type": "string"
+        },
+        "kategori": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tag": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lampiran": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nama": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "keterangan": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "nama",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "peta": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nama": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "keterangan": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "nama",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "gambar": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nama": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "keterangan": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "nama",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "route",
+        "judul",
+        "nomorSurat",
+        "tanggal",
+        "penulis",
+        "gunung",
+        "thumbnail",
+        "tautanSumber",
+        "contentHtml",
+        "kategori",
+        "tag",
+        "lampiran",
+        "peta",
+        "gambar"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "sumber": {
+          "type": "string",
+          "const": "MAGMA Indonesia, PVMBG"
+        },
+        "diperbaruiSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "diambil": {
+          "type": "string"
+        },
+        "basi": {
+          "type": "boolean"
+        },
+        "tautanSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sumber",
+        "diperbaruiSumber",
+        "diambil",
+        "basi",
+        "tautanSumber"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "additionalProperties": false
+}

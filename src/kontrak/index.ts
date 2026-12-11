@@ -9,3 +9,4 @@ export * from "./gerakan-tanah";
 export * from "./wilayah";
 export * from "./cek-lokasi";
 export * from "./push";
+export * from "./kabar";

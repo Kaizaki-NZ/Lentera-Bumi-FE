@@ -61,6 +61,16 @@ const rute: [string, RegExp, Penjawab][] = [
     return { data: d.langgananTiruan(titik ? "Kab. Magelang, Jawa Tengah" : "Kec. Cangkringan, Kab. Sleman", b.jenis, titik), meta: d.meta(null) };
   }],
   ["DELETE", /^\/api\/push\/langganan\/[^/]+$/, () => undefined],
+  ["GET", /^\/api\/kabar-terbaru$/, () => ({ data: { letusanTerbaru: [d.letusanTiruan] }, meta: d.meta("2026-12-10T14:00:00+07:00") })],
+  ["GET", /^\/api\/laporan-khusus$/, () => ({
+    data: { item: [d.laporanKhususTiruan], halaman: 1, totalHalaman: 1 },
+    meta: d.meta("2026-12-06T10:00:00+07:00"),
+  })],
+  ["GET", /^\/api\/laporan-khusus\/([^/]+)$/, (m) => {
+    if (decodeURIComponent(m[1]) !== d.laporanKhususTiruan.route)
+      throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Kabar dengan alamat itu tidak ada.");
+    return { data: d.laporanKhususDetailTiruan, meta: d.meta("2026-12-06T10:00:00+07:00") };
+  }],
   ["POST", /^\/api\/cek-lokasi$/, () => ({ data: d.cekTitikMerapi, meta: d.meta("2026-12-10T14:00:00+07:00") })],
 ];
 

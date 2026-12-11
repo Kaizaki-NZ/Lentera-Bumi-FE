@@ -2,7 +2,27 @@
 
 import { useMemo } from "react";
 
-const TAG_BOLEH = new Set(["P", "BR", "OL", "UL", "LI", "STRONG", "EM", "B", "I"]);
+const TAG_BOLEH = new Set([
+  "P",
+  "BR",
+  "OL",
+  "UL",
+  "LI",
+  "STRONG",
+  "EM",
+  "B",
+  "I",
+  // Rilis resmi PVMBG memakai subjudul dan tabel sederhana; tetap tanpa atribut.
+  "H2",
+  "H3",
+  "H4",
+  "TABLE",
+  "THEAD",
+  "TBODY",
+  "TR",
+  "TH",
+  "TD",
+]);
 
 /**
  * Lapisan kedua setelah sanitasi di backend: hanya tag daftar putih yang dipertahankan,
@@ -19,7 +39,11 @@ function bersihkan(html: string) {
           const baru = document.createElement(anak.tagName.toLowerCase());
           salin(anak, baru);
           tujuan.appendChild(baru);
-        } else if (!["SCRIPT", "STYLE", "IFRAME", "OBJECT", "TEMPLATE"].includes(anak.tagName)) {
+        } else if (
+          !["SCRIPT", "STYLE", "IFRAME", "OBJECT", "TEMPLATE"].includes(
+            anak.tagName,
+          )
+        ) {
           salin(anak, tujuan);
         }
       }
@@ -31,7 +55,18 @@ function bersihkan(html: string) {
 }
 
 /** Hanya dirender di klien setelah data dimuat (DOMParser tidak ada di server). */
-export function HtmlAman({ html, className }: { html: string; className?: string }) {
-  const aman = useMemo(() => (typeof window === "undefined" ? "" : bersihkan(html)), [html]);
-  return <div className={className} dangerouslySetInnerHTML={{ __html: aman }} />;
+export function HtmlAman({
+  html,
+  className,
+}: {
+  html: string;
+  className?: string;
+}) {
+  const aman = useMemo(
+    () => (typeof window === "undefined" ? "" : bersihkan(html)),
+    [html],
+  );
+  return (
+    <div className={className} dangerouslySetInnerHTML={{ __html: aman }} />
+  );
 }

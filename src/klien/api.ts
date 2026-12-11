@@ -10,10 +10,13 @@ import {
   GunungApiRingkasSchema,
   HasilCekTitikSchema,
   HasilCekWilayahSchema,
+  KabarTerbaruSchema,
   KameraSchema,
   KodeGalat,
   KunciPublikSchema,
   LanggananSchema,
+  LaporanKhususRingkasSchema,
+  LaporanKhususSchema,
   RespGagalSchema,
   TanggapanGerakanTanahSchema,
   Titik,
@@ -110,6 +113,12 @@ const qs = (p: Record<string, string | number | undefined>) => {
 };
 
 export const api = {
+  kabar: {
+    terbaru: () => ambil("/api/kabar-terbaru", respons(KabarTerbaruSchema)),
+    laporanKhusus: (halaman = 1) =>
+      ambil(`/api/laporan-khusus${qs({ halaman })}`, respons(berhalaman(LaporanKhususRingkasSchema))),
+    detail: (route: string) => ambil(`/api/laporan-khusus/${encodeURIComponent(route)}`, respons(LaporanKhususSchema)),
+  },
   gunungApi: {
     // Koordinat warga tidak pernah dikirim di query string (bisa tercatat di log proxy).
     // Urutan jarak dihitung di klien dari `titik` tiap gunung.

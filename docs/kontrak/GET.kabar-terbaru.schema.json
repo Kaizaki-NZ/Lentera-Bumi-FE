@@ -1,0 +1,122 @@
+{
+  "title": "GET.kabar-terbaru",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "letusanTerbaru": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kodeGunung": {
+                "type": "string"
+              },
+              "namaGunung": {
+                "type": "string"
+              },
+              "waktu": {
+                "type": "object",
+                "properties": {
+                  "lokal": {
+                    "type": "string"
+                  },
+                  "zona": {
+                    "type": "string",
+                    "enum": [
+                      "WIB",
+                      "WITA",
+                      "WIT"
+                    ]
+                  },
+                  "iso": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "lokal",
+                  "zona",
+                  "iso"
+                ],
+                "additionalProperties": false
+              },
+              "tingkatAktivitas": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "visual": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kodeGunung",
+              "namaGunung",
+              "waktu",
+              "tingkatAktivitas",
+              "visual"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "letusanTerbaru"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "sumber": {
+          "type": "string",
+          "const": "MAGMA Indonesia, PVMBG"
+        },
+        "diperbaruiSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "diambil": {
+          "type": "string"
+        },
+        "basi": {
+          "type": "boolean"
+        },
+        "tautanSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sumber",
+        "diperbaruiSumber",
+        "diambil",
+        "basi",
+        "tautanSumber"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "additionalProperties": false
+}

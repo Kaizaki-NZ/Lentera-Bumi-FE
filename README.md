@@ -104,7 +104,7 @@ npm run dev
 Buka http://localhost:3000.
 
 - **Tanpa backend:** biarkan `NEXT_PUBLIC_API_TIRUAN=1`. Data diambil dari `mocks/`, yang bentuknya persis sama dengan kontrak.
-- **Dengan backend:** jalankan backend, isi `BACKEND_URL` (misalnya `http://localhost:4000`), lalu set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend lewat rewrites Next.js, jadi tidak perlu CORS.
+- **Dengan backend:** jalankan backend, isi `BACKEND_URL` (misalnya `http://localhost:4000`), lalu set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend oleh proxy di server Next.js (`src/app/api/[...path]/route.ts`), jadi tidak perlu CORS. Bila backend memakai rahasia proxy, isi juga `INTERNAL_PROXY_SECRET`.
 
 Build produksi untuk demo:
 
@@ -113,7 +113,7 @@ NEXT_PUBLIC_API_TIRUAN=0 BACKEND_URL=http://localhost:4000 npm run build
 npm run start
 ```
 
-`BACKEND_URL` dibaca saat build. Build produksi sengaja ditolak bila data tiruan masih aktif. Service worker hanya dipasang di build produksi, jadi fitur offline dan push diuji lewat `npm run start`, bukan `npm run dev`.
+`BACKEND_URL` wajib ada saat build dan dibaca proxy saat server berjalan. Build produksi sengaja ditolak bila data tiruan masih aktif. Service worker hanya dipasang di build produksi, jadi fitur offline dan push diuji lewat `npm run start`, bukan `npm run dev`.
 
 | Perintah | Fungsi |
 | --- | --- |
@@ -190,7 +190,7 @@ Backend (repo terpisah):
 | `pg` | 8.23.1 | MIT |
 | `web-push` | 3.6.7 | MPL-2.0 (tidak dimodifikasi) |
 | `sanitize-html` | 2.18.2 | MIT |
-| `sharp` | 0.35.6 | Apache-2.0; binari libvips LGPL-3.0-or-later |
+| `jimp` | 2.3.0 | MIT |
 | `fast-xml-parser` | 5.12.1 | MIT |
 
 Tidak ada komponen GPL atau AGPL dan tidak ada SDK proprietary. Daftar lengkap dengan sumber, peran, dan alat uji ada di [`docs/ATRIBUSI-DAN-LISENSI.md`](docs/ATRIBUSI-DAN-LISENSI.md).

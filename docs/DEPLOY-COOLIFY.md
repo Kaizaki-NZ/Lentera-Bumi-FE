@@ -40,17 +40,19 @@ HTTPS wajib: GPS, notifikasi push, service worker (offline), dan pemasangan PWA 
 
 ## 4. Environment variables
 
-Di tab **Environment Variables**, tambahkan dua variabel berikut. **Keduanya harus dicentang sebagai build variable** (tergantung versi Coolify: *Build Variable?* atau *Available at Buildtime*), karena dibaca saat `npm run build`, bukan saat server berjalan.
+Di tab **Environment Variables**, tambahkan tiga variabel berikut. Dua yang pertama **harus dicentang sebagai build variable** (tergantung versi Coolify: *Build Variable?* atau *Available at Buildtime*), karena dibaca saat `npm run build`.
 
 | Key | Value | Build variable |
 | --- | --- | --- |
 | `BACKEND_URL` | `https://api-lentera.cyron.me` | Ya |
 | `NEXT_PUBLIC_API_TIRUAN` | `0` | Ya |
+| `INTERNAL_PROXY_SECRET` | nilai dari tim backend | **Tidak** (hanya runtime, centang *Is Literal* / *Secret* bila ada) |
 
 Catatan:
 - `BACKEND_URL` ditulis tanpa garis miring di akhir.
 - Mengubah salah satu variabel ini butuh **Redeploy** (build ulang), bukan sekadar restart.
-- Jangan tambahkan kunci MAGMA atau rahasia backend di sini.
+- `INTERNAL_PROXY_SECRET` sengaja bukan build variable agar tidak ikut tertanam di image. Nilainya harus sama persis dengan yang dipasang di backend.
+- Jangan tambahkan kunci MAGMA atau rahasia backend lainnya di sini.
 
 ## 5. Deploy
 
@@ -94,6 +96,7 @@ Di HP (Chrome Android dan Safari iOS):
 
 - `next.config.ts` memakai `output: "standalone"`. Image akhir hanya berisi `server.js`, `.next/static`, dan `public` (sekitar 32 MB di luar image dasar Node).
 - Image memakai `node:22-alpine` dan berjalan sebagai pengguna `lentera` (bukan root) di port 3000.
-- `/api/*` diteruskan ke `BACKEND_URL` oleh server Next.js (rewrites). Browser tidak pernah memanggil backend langsung, jadi tidak perlu CORS.
+- `/api/*` diteruskan ke `BACKEND_URL` oleh proxy di server Next.js (`src/app/api/[...path]/route.ts`), lengkap dengan `X-Internal-Proxy-Secret` dan IP warga di `X-Client-IP`. Browser tidak pernah memanggil backend langsung, jadi tidak perlu CORS.
+- IP warga diambil dari `CF-Connecting-IP`, lalu `X-Real-IP`, lalu `X-Forwarded-For`. Urutan ini aman bila domain frontend lewat Cloudflare (header itu ditimpa Cloudflare). Bila tidak lewat Cloudflare, pastikan proxy di depan (Traefik) membuang `CF-Connecting-IP` dari klien.
 - Header keamanan (CSP, HSTS, `X-Frame-Options`, `Permissions-Policy`) dikirim oleh Next.js dan tidak perlu diatur di Coolify.
 - `.dockerignore` mencegah `.env*` (kecuali `.env.example`), `node_modules`, dan dokumen internal ikut ke image.

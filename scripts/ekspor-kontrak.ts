@@ -32,6 +32,9 @@ const skema: Record<string, z.ZodType> = {
   "PATCH.push.langganan.id.body": k.UbahLanggananSchema,
   "POST.push.langganan": k.respons(k.LanggananSchema),
   "pesan-push": k.PesanPushSchema,
+  "GET.kabar-terbaru": k.respons(k.KabarTerbaruSchema),
+  "GET.laporan-khusus": k.respons(k.berhalaman(k.LaporanKhususRingkasSchema)),
+  "GET.laporan-khusus.route": k.respons(k.LaporanKhususSchema),
 };
 
 const tujuan = join(import.meta.dirname, "..", "docs", "kontrak");

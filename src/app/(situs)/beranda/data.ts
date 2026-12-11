@@ -9,6 +9,9 @@ export const muatGempa = () => sekali("gempa:halaman-1", () => api.gempa.daftar(
 /** Halaman pertama tanggapan gerakan tanah. */
 export const muatGerakanTanah = () => sekali("gerakan-tanah:halaman-1", () => api.gerakanTanah.daftar());
 /** Detail satu gunung (untuk rekomendasi di kartu). */
+/** Rilis resmi PVMBG (laporan khusus) dan letusan terbaru, dari backend v0.3. */
+export const muatLaporanKhusus = () => sekali("kabar:laporan-khusus:1", () => api.kabar.laporanKhusus(1));
+export const muatKabarTerbaru = () => sekali("kabar:terbaru", () => api.kabar.terbaru());
 export const muatDetail = (kode: string) => sekali(`gunung:${kode}`, () => api.gunungApi.detail(kode));
 
 /** Gunung di atas Normal, level tertinggi dahulu. */

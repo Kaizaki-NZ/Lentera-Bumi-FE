@@ -7,7 +7,7 @@ import type { Titik } from "@/kontrak";
 import type { TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
 
-/** Batas gambar daratan (equirectangular), sama dengan peta di beranda dan Figma. */
+/** Batas daratan Indonesia untuk tampilan awal, sama dengan peta di beranda dan Figma. */
 const DARATAN: LatLngBoundsExpression = [
   [-9.31, 94.6],
   [6.38, 139.76],
@@ -78,11 +78,8 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, k
         maxBounds: [[-20, 85], [15, 150]],
       });
       p.fitBounds(DARATAN, { padding: [32, 32] });
-      // Tampilan nasional memakai daratan statis seperti desain. Ubin OSM baru muncul saat diperbesar,
-      // untuk membantu warga mengenali jalan dan desa di sekitar penanda.
-      L.imageOverlay("/gambar/daratan-terang.svg", DARATAN, { interactive: false }).addTo(p);
+      // Peta dasar OpenStreetMap di semua tingkat zoom (PRD R14).
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        minZoom: 7,
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(p);

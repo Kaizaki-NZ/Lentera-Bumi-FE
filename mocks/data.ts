@@ -372,3 +372,35 @@ export function kamera(kode: string): Kamera[] {
     gambar: "/ikon/ikon-512.png",
   }));
 }
+
+/** Kabar tiruan. Bentuk sama dengan /api/kabar-terbaru dan /api/laporan-khusus backend v0.3. */
+export const letusanTiruan = {
+  id: "tiruan-ven-1",
+  kodeGunung: "SMR",
+  namaGunung: "Semeru",
+  waktu: { lokal: "2026-12-10 06:12:00", zona: "WIB" as const, iso: "2026-12-09T23:12:00Z" },
+  tingkatAktivitas: "Level III (Siaga)",
+  visual: "Data tiruan: erupsi teramati dengan kolom abu kelabu condong ke utara.",
+};
+
+export const laporanKhususTiruan = {
+  id: "tiruan-lapsus-1",
+  route: "tiruan-peningkatan-aktivitas-merapi",
+  judul: "DATA TIRUAN: LAPORAN KHUSUS AKTIVITAS GUNUNGAPI MERAPI",
+  nomorSurat: null,
+  tanggal: "2026-12-06",
+  penulis: null,
+  gunung: { kode: "MER", nama: "Merapi" },
+  thumbnail: null,
+  tautanSumber: null,
+};
+
+export const laporanKhususDetailTiruan = {
+  ...laporanKhususTiruan,
+  contentHtml: "<p>Isi tiruan untuk pengembangan. Data asli datang dari backend.</p>",
+  kategori: ["Gunung Api"],
+  tag: [],
+  lampiran: [],
+  peta: [],
+  gambar: [],
+};

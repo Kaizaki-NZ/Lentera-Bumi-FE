@@ -1,0 +1,147 @@
+{
+  "title": "GET.laporan-khusus",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "route": {
+                "type": "string"
+              },
+              "judul": {
+                "type": "string"
+              },
+              "nomorSurat": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tanggal": {
+                "type": "string"
+              },
+              "penulis": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "gunung": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kode": {
+                        "type": "string"
+                      },
+                      "nama": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kode",
+                      "nama"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "thumbnail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tautanSumber": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "route",
+              "judul",
+              "nomorSurat",
+              "tanggal",
+              "penulis",
+              "gunung",
+              "thumbnail",
+              "tautanSumber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "halaman": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "totalHalaman": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "item",
+        "halaman",
+        "totalHalaman"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "sumber": {
+          "type": "string",
+          "const": "MAGMA Indonesia, PVMBG"
+        },
+        "diperbaruiSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "diambil": {
+          "type": "string"
+        },
+        "basi": {
+          "type": "boolean"
+        },
+        "tautanSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sumber",
+        "diperbaruiSumber",
+        "diambil",
+        "basi",
+        "tautanSumber"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "additionalProperties": false
+}

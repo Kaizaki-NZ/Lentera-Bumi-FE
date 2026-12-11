@@ -55,7 +55,7 @@ Disalin dari SBOM repo backend.
 
 | Komponen | Versi | Sumber | Lisensi | Peran |
 | --- | --- | --- | --- | --- |
-| Node.js (termasuk `node:sqlite`) | >= 22.13.0 (image `node:24-alpine`) | https://nodejs.org | MIT | Runtime dan cadangan SQLite bawaan |
+| Node.js (termasuk `node:sqlite`) | >= 22.13.0 (image `node:24-alpine`, uji lokal 26.13.1) | https://nodejs.org | MIT | Runtime dan cadangan SQLite bawaan |
 | PostgreSQL | 17.12 (Supabase Cloud, Singapura) / 16-alpine (self-host) | https://www.postgresql.org | PostgreSQL License | Cache, token terenkripsi, langganan push, status worker |
 | Caddy (templat reverse proxy) | 2.x | https://caddyserver.com | Apache-2.0 | Terminasi HTTPS dan penimpaan `X-Forwarded-For` |
 
@@ -69,7 +69,7 @@ Disalin dari SBOM repo backend.
 | `pg` | 8.23.1 | https://github.com/brianc/node-postgres | MIT | Driver PostgreSQL |
 | `web-push` | 3.6.7 | https://github.com/web-push-libs/web-push | MPL-2.0 (tidak dimodifikasi) | Pengiriman Web Push VAPID |
 | `sanitize-html` | 2.18.2 | https://github.com/apostrophecms/sanitize-html | MIT | Sanitasi HTML dengan daftar putih tag |
-| `sharp` | 0.35.6 | https://sharp.pixelplumbing.com | Apache-2.0; binari libvips bawaan LGPL-3.0-or-later | Kompresi dan resize gambar besar di proxy `/api/gambar` |
+| `jimp` | 2.3.0 | https://jimp-dev.github.io/jimp/ | MIT | Kompresi dan resize gambar besar (> 250 KB) ke JPEG maks. 1200 px di proxy `/api/gambar`, murni JavaScript tanpa binari native |
 | `fast-xml-parser` | 5.12.1 | https://github.com/NaturalIntelligence/fast-xml-parser | MIT | Parser XML CAP dan Atom, `processEntities: false` |
 
 ### Alat pengembangan dan pengujian

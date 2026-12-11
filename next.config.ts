@@ -1,14 +1,8 @@
 import type { NextConfig } from "next";
-import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
-
-/**
- * Backend ada di repo terpisah. Frontend tetap memanggil /api/* di domainnya sendiri,
- * lalu Next.js meneruskannya ke BACKEND_URL. Akibatnya:
- * - tidak perlu CORS, dan alamat backend tidak muncul di kode klien;
- * - service worker cukup meng-cache satu origin.
- * BACKEND_URL dibaca saat `next build` dan `next dev`, jadi harus ada sebelum build.
- */
-const backendUrl = process.env.BACKEND_URL?.replace(/\/+$/, "");
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from "next/constants";
 
 /**
  * Build production tidak boleh memakai data tiruan: status tiruan yang tampil saat penjurian
@@ -38,7 +32,11 @@ function cspHalaman(pengembangan: boolean) {
   const aturan = {
     "default-src": ["'self'"],
     // Mode pengembangan butuh eval dan websocket untuk muat ulang cepat.
-    "script-src": ["'self'", "'unsafe-inline'", ...(pengembangan ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...(pengembangan ? ["'unsafe-eval'"] : []),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org"],
     "font-src": ["'self'"],
@@ -62,17 +60,17 @@ const buatKonfigurasi = (pengembangan: boolean): NextConfig => ({
   partialPrefetching: true,
   poweredByHeader: false,
 
-  async rewrites() {
-    if (!backendUrl) return [];
-    return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
-  },
-
   async headers() {
     return [
       {
         // Service worker selalu diambil versi terbaru.
         source: "/sw.js",
-        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
       },
       {
         source: "/:path*",
@@ -81,10 +79,20 @@ const buatKonfigurasi = (pengembangan: boolean): NextConfig => ({
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           // GPS hanya untuk halaman kita sendiri; kamera dan mikrofon tidak dipakai.
-          { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=()" },
+          {
+            key: "Permissions-Policy",
+            value: "geolocation=(self), camera=(), microphone=()",
+          },
           { key: "Content-Security-Policy", value: cspHalaman(pengembangan) },
           // HSTS diabaikan browser di HTTP biasa, jadi aman juga untuk uji lokal.
-          ...(pengembangan ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
+          ...(pengembangan
+            ? []
+            : [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=31536000; includeSubDomains",
+                },
+              ]),
         ],
       },
     ];

@@ -1,14 +1,31 @@
 "use client";
 
-import { Activity, Mountain, Search } from "lucide-react";
+import { Activity, Mountain, Plus, Search } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
+import type { LaporanKhususRingkas } from "@/kontrak";
+import { api } from "@/klien/api";
+import { useData } from "@/klien/useData";
+import { Atribusi } from "@/komponen/Atribusi";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
+import { muatLaporanKhusus } from "../beranda/data";
+import {
+  bahayaLaporan,
+  judulLaporan,
+  nomorLaporan,
+  tanggalLaporan,
+} from "./kabar";
 import { ARTIKEL, type BahayaArtikel, type Kategori } from "./konten";
 import { Sampul } from "./Sampul";
 import css from "./artikel.module.css";
 
-const KATEGORI: ("Semua" | Kategori)[] = ["Semua", "Strategi warga", "Edukasi"];
+const KATEGORI: ("Semua" | "Kabar bencana" | Kategori)[] = [
+  "Semua",
+  "Kabar bencana",
+  "Strategi warga",
+  "Edukasi",
+];
 const BAHAYA: {
   kunci: Exclude<BahayaArtikel, "umum">;
   label: string;
@@ -19,7 +36,46 @@ const BAHAYA: {
   { kunci: "longsor", label: "Longsor", Ikon: IkonLongsor },
 ];
 
-/** Figma 32:2016: kepala + kolom cari sebaris, saringan di antara dua garis, lalu kisi dan kolom samping. */
+type Kartu = {
+  kunci: string;
+  kategori: "Kabar bencana" | Kategori;
+  bahaya: BahayaArtikel;
+  judul: string;
+  ringkas: string;
+  alis: string;
+  kaki: string;
+  href: string;
+};
+
+const KARTU_ARTIKEL: Kartu[] = ARTIKEL.map((a) => ({
+  kunci: a.slug,
+  kategori: a.kategori,
+  bahaya: a.bahaya,
+  judul: a.judul,
+  ringkas: a.ringkas,
+  alis: `${a.kategori} · ${a.menit} menit`,
+  kaki: `Ditinjau dari ${a.ditinjauDari}`,
+  href: `/artikel/${a.slug}`,
+}));
+
+const dariLaporan = (l: LaporanKhususRingkas): Kartu => ({
+  kunci: `l-${l.id}`,
+  kategori: "Kabar bencana",
+  bahaya: bahayaLaporan(l),
+  judul: judulLaporan(l),
+  ringkas:
+    [nomorLaporan(l.nomorSurat), l.gunung ? `Gunung ${l.gunung.nama}` : null]
+      .filter(Boolean)
+      .join(" · ") || "Laporan khusus PVMBG",
+  alis: `Kabar bencana · ${tanggalLaporan(l.tanggal)}`,
+  kaki: "Rilis resmi PVMBG",
+  href: `/kabar/${encodeURIComponent(l.route)}`,
+});
+
+/**
+ * Figma 32:2016: kepala + kolom cari sebaris, saringan di antara dua garis, lalu kisi dan kolom samping.
+ * "Kabar bencana" berisi rilis resmi PVMBG (laporan khusus) dari backend, terbaru lebih dulu.
+ */
 export function DaftarArtikel({
   kepala,
   samping,
@@ -27,19 +83,53 @@ export function DaftarArtikel({
   kepala: ReactNode;
   samping: ReactNode;
 }) {
-  const [kategori, setKategori] = useState<(typeof KATEGORI)[number]>("Semua");
+  // Tautan "Semua kabar" di beranda membuka halaman ini dengan ?kategori=kabar.
+  const awal =
+    useSearchParams().get("kategori") === "kabar" ? "Kabar bencana" : "Semua";
+  const [kategori, setKategori] = useState<(typeof KATEGORI)[number]>(awal);
   const [bahaya, setBahaya] = useState<BahayaArtikel | null>(null);
   const [cari, setCari] = useState("");
 
+  const laporan = useData(muatLaporanKhusus, "kabar:laporan-khusus:1");
+  const [tambahan, setTambahan] = useState<LaporanKhususRingkas[]>([]);
+  const [halaman, setHalaman] = useState(1);
+  const [memuatLagi, setMemuatLagi] = useState(false);
+  const [galatLagi, setGalatLagi] = useState<string | null>(null);
+
+  const totalHalaman =
+    laporan.status === "berhasil" ? laporan.hasil.data.totalHalaman : 1;
+
   const tampil = useMemo(() => {
     const kata = cari.trim().toLowerCase();
-    return ARTIKEL.map((a, i) => ({ a, i })).filter(
-      ({ a }) =>
-        (kategori === "Semua" || a.kategori === kategori) &&
-        (!bahaya || a.bahaya === bahaya) &&
-        (!kata || `${a.judul} ${a.ringkas}`.toLowerCase().includes(kata)),
+    const kabar =
+      laporan.status === "berhasil"
+        ? [...laporan.hasil.data.item, ...tambahan].map(dariLaporan)
+        : [];
+    return [...kabar, ...KARTU_ARTIKEL].filter(
+      (k) =>
+        (kategori === "Semua" || k.kategori === kategori) &&
+        (!bahaya || k.bahaya === bahaya) &&
+        (!kata || `${k.judul} ${k.ringkas}`.toLowerCase().includes(kata)),
     );
-  }, [kategori, bahaya, cari]);
+  }, [laporan, tambahan, kategori, bahaya, cari]);
+
+  async function muatBerikutnya() {
+    setMemuatLagi(true);
+    setGalatLagi(null);
+    try {
+      const r = await api.kabar.laporanKhusus(halaman + 1);
+      setTambahan((t) => [...t, ...r.data.item]);
+      setHalaman((h) => h + 1);
+    } catch (e) {
+      setGalatLagi(
+        e instanceof Error ? e.message : "Kabar berikutnya belum bisa dimuat.",
+      );
+    } finally {
+      setMemuatLagi(false);
+    }
+  }
+
+  const tampilkanKabar = kategori === "Semua" || kategori === "Kabar bencana";
 
   return (
     <>
@@ -47,7 +137,7 @@ export function DaftarArtikel({
         {kepala}
         <label className={css.cari}>
           <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Cari artikel</span>
+          <span className="sr-only">Cari kabar atau artikel</span>
           <input
             type="search"
             value={cari}
@@ -94,33 +184,73 @@ export function DaftarArtikel({
       <div className={css.tataDaftar}>
         <div className={css.daftarTata}>
           <p className={css.alis} aria-live="polite">
-            {kategori} · {tampil.length} artikel
+            {kategori} · {tampil.length}{" "}
+            {kategori === "Kabar bencana" ? "kabar" : "tulisan"}
           </p>
 
-          {tampil.length === 0 ? (
-            <p className={css.kosong}>
-              Belum ada artikel yang cocok. Coba kata lain atau hapus saringan.
+          {tampilkanKabar && laporan.status === "gagal" && (
+            <p className={css.kosong} role="alert">
+              Kabar resmi PVMBG belum bisa dimuat. {laporan.galat.message}{" "}
+              <button
+                type="button"
+                className={css.tombolTeks}
+                onClick={laporan.ulangi}
+              >
+                Coba lagi
+              </button>
             </p>
+          )}
+
+          {tampil.length === 0 ? (
+            tampilkanKabar && laporan.status === "memuat" ? (
+              <div
+                className={css.kerangkaKisi}
+                aria-busy="true"
+                aria-label="Memuat kabar"
+              />
+            ) : (
+              <p className={css.kosong}>
+                Belum ada tulisan yang cocok. Coba kata lain atau hapus
+                saringan.
+              </p>
+            )
           ) : (
             <ul className={css.kisi}>
-              {tampil.map(({ a, i }) => (
-                <li key={a.slug}>
-                  <Link href={`/artikel/${a.slug}`} className={css.kartu}>
-                    <Sampul bahaya={a.bahaya} nada={i} />
+              {tampil.map((k, i) => (
+                <li key={k.kunci}>
+                  <Link href={k.href} className={css.kartu}>
+                    <Sampul bahaya={k.bahaya} nada={i} />
                     <span className={css.kartuIsi}>
-                      <span className={css.alisAksen}>
-                        {a.kategori} · {a.menit} menit
-                      </span>
-                      <span className={css.kartuJudul}>{a.judul}</span>
-                      <span className={css.kartuRingkas}>{a.ringkas}</span>
-                      <span className={css.alis}>
-                        Ditinjau dari {a.ditinjauDari}
-                      </span>
+                      <span className={css.alisAksen}>{k.alis}</span>
+                      <span className={css.kartuJudul}>{k.judul}</span>
+                      <span className={css.kartuRingkas}>{k.ringkas}</span>
+                      <span className={css.alis}>{k.kaki}</span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
+          )}
+
+          {kategori === "Kabar bencana" &&
+            laporan.status === "berhasil" &&
+            halaman < totalHalaman && (
+              <div className={css.muatLagi}>
+                <button
+                  type="button"
+                  className={css.tombolGaris}
+                  onClick={muatBerikutnya}
+                  disabled={memuatLagi}
+                >
+                  {memuatLagi ? "Memuat…" : "Muat kabar lebih lama"}
+                  <Plus size={18} aria-hidden="true" />
+                </button>
+                {galatLagi && <p role="alert">{galatLagi}</p>}
+              </div>
+            )}
+
+          {tampilkanKabar && laporan.status === "berhasil" && (
+            <Atribusi meta={laporan.hasil.meta} />
           )}
         </div>
         {samping}

@@ -8,7 +8,20 @@ import { useData } from "@/klien/useData";
 import { ARTIKEL, tanggal, type BahayaArtikel } from "../artikel/konten";
 import { Sampul } from "../artikel/Sampul";
 import { magnitudo, rapikanLokasi } from "../gempa/format-gempa";
-import { diAtasNormal, muatGempa, muatGerakanTanah, muatGunung } from "./data";
+import {
+  bahayaLaporan,
+  judulLaporan,
+  nomorLaporan,
+  tanggalLaporan,
+} from "../artikel/kabar";
+import {
+  diAtasNormal,
+  muatGempa,
+  muatGerakanTanah,
+  muatGunung,
+  muatKabarTerbaru,
+  muatLaporanKhusus,
+} from "./data";
 import css from "./beranda.module.css";
 
 type Kategori = "Kabar bencana" | "Strategi warga" | "Edukasi";
@@ -24,7 +37,11 @@ type Butir = {
 };
 
 const CHIP = ["Semua", "Kabar bencana", "Strategi warga", "Edukasi"] as const;
-const formatTgl = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+const formatTgl = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
 const tgl = (iso: string | null | undefined) => {
   if (!iso) return null;
   const t = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
@@ -43,8 +60,9 @@ const ARTIKEL_BUTIR: Butir[] = ARTIKEL.map((a) => ({
 }));
 
 /**
- * Kabar & artikel. "Kabar bencana" disusun dari data MAGMA saat ini (status gunung, kajian gempa,
- * tanggapan gerakan tanah), tanpa kalimat tambahan yang tidak ada di sumber. Strategi warga dan
+ * Kabar & artikel. "Kabar bencana" berisi rilis resmi PVMBG (laporan khusus), letusan terbaru, dan
+ * data MAGMA saat ini (status gunung, kajian gempa, tanggapan gerakan tanah), tanpa kalimat tambahan
+ * yang tidak ada di sumber. Strategi warga dan
  * Edukasi adalah artikel Tim Lentera Bumi.
  */
 export function KabarArtikel() {
@@ -52,10 +70,44 @@ export function KabarArtikel() {
   const gunung = useData(muatGunung, "gunung:semua");
   const gempa = useData(muatGempa, "gempa:halaman-1");
   const tanah = useData(muatGerakanTanah, "gerakan-tanah:halaman-1");
+  const laporan = useData(muatLaporanKhusus, "kabar:laporan-khusus:1");
+  const terbaru = useData(muatKabarTerbaru, "kabar:terbaru");
 
   const kabar: Butir[] = [];
+  // Rilis resmi PVMBG paling atas: inilah "berita" dari sumber, dengan halaman baca sendiri.
+  if (laporan.status === "berhasil") {
+    for (const l of laporan.hasil.data.item.slice(0, 2)) {
+      kabar.push({
+        kunci: `l-${l.id}`,
+        kategori: "Kabar bencana",
+        bahaya: bahayaLaporan(l),
+        judul: judulLaporan(l),
+        ringkas:
+          [
+            nomorLaporan(l.nomorSurat),
+            l.gunung ? `Gunung ${l.gunung.nama}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "Laporan khusus PVMBG",
+        meta: `${tanggalLaporan(l.tanggal)} · PVMBG`,
+        href: `/kabar/${encodeURIComponent(l.route)}`,
+      });
+    }
+  }
+  if (terbaru.status === "berhasil" && terbaru.hasil.data.letusanTerbaru[0]) {
+    const v = terbaru.hasil.data.letusanTerbaru[0];
+    kabar.push({
+      kunci: `v-${v.id}`,
+      kategori: "Kabar bencana",
+      bahaya: "gunung",
+      judul: `Erupsi ${v.namaGunung}, ${v.waktu.lokal.slice(11, 16)} ${v.waktu.zona}`,
+      ringkas: v.visual ?? v.tingkatAktivitas ?? "",
+      meta: `${tgl(v.waktu.iso) ?? v.waktu.lokal.slice(0, 10)} · PVMBG`,
+      href: `/gunung-api/${encodeURIComponent(v.kodeGunung)}`,
+    });
+  }
   if (gunung.status === "berhasil") {
-    for (const g of diAtasNormal(gunung.hasil.data).slice(0, 2)) {
+    for (const g of diAtasNormal(gunung.hasil.data).slice(0, 1)) {
       kabar.push({
         kunci: `g-${g.kode ?? g.nama}`,
         kategori: "Kabar bencana",
@@ -63,13 +115,15 @@ export function KabarArtikel() {
         judul: `${g.nama} berstatus Level ${ROMAWI[g.level.angka]} (${g.level.label})`,
         ringkas: `${hurufJudul(g.kabupaten)}, ${hurufJudul(g.provinsi)}. Rekomendasi resmi dan radius bahaya ada di halaman gunung ini.`,
         meta: `${g.berlakuSejak ? `${tgl(g.berlakuSejak)} · ` : ""}PVMBG`,
-        href: g.kode ? `/gunung-api/${encodeURIComponent(g.kode)}` : "/gunung-api",
+        href: g.kode
+          ? `/gunung-api/${encodeURIComponent(g.kode)}`
+          : "/gunung-api",
       });
     }
   }
   if (gempa.status === "berhasil" && gempa.hasil.data.item[0]) {
     const e = gempa.hasil.data.item[0];
-    kabar.splice(1, 0, {
+    kabar.push({
       kunci: `e-${e.id}`,
       kategori: "Kabar bencana",
       bahaya: "gempa",
@@ -96,7 +150,10 @@ export function KabarArtikel() {
 
   const edukasi = ARTIKEL_BUTIR.filter((a) => a.kategori === "Edukasi");
   const semua = [...kabar, ...edukasi];
-  const tampil = chip === "Semua" ? semua : [...kabar, ...ARTIKEL_BUTIR].filter((b) => b.kategori === chip);
+  const tampil =
+    chip === "Semua"
+      ? semua
+      : [...kabar, ...ARTIKEL_BUTIR].filter((b) => b.kategori === chip);
   const [utama, ...lain] = tampil;
 
   return (
@@ -106,10 +163,19 @@ export function KabarArtikel() {
           Kabar terbaru, dan <em>cara menghadapinya</em>.
         </h2>
         <div className={css.kabarKanan}>
-          <p>Kabar dikurasi dari rilis resmi Badan Geologi, PVMBG, dan BNPB, selalu dengan tautan ke sumber aslinya.</p>
+          <p>
+            Kabar dikurasi dari rilis resmi Badan Geologi, PVMBG, dan BNPB,
+            selalu dengan tautan ke sumber aslinya.
+          </p>
           <div className={css.chipBaris} role="group" aria-label="Saring kabar">
             {CHIP.map((c) => (
-              <button key={c} type="button" className={css.chip} aria-pressed={chip === c} onClick={() => setChip(c)}>
+              <button
+                key={c}
+                type="button"
+                className={css.chip}
+                aria-pressed={chip === c}
+                onClick={() => setChip(c)}
+              >
                 {c}
               </button>
             ))}
@@ -155,7 +221,7 @@ export function KabarArtikel() {
               </li>
             ))}
           </ul>
-          <Link href="/artikel" className={css.tautanBatas}>
+          <Link href="/artikel?kategori=kabar" className={css.tautanBatas}>
             Semua kabar <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
@@ -165,7 +231,10 @@ export function KabarArtikel() {
         <div className={css.strategiKepala}>
           <div>
             <h3 className={css.judulM}>Strategi warga</h3>
-            <p>Langkah praktis yang bisa dilakukan keluarga dan RT, bukan hanya menunggu instruksi.</p>
+            <p>
+              Langkah praktis yang bisa dilakukan keluarga dan RT, bukan hanya
+              menunggu instruksi.
+            </p>
           </div>
           <Link href="/artikel" className={css.tombolGaris}>
             Semua strategi <ArrowRight size={18} aria-hidden="true" />
@@ -182,7 +251,9 @@ export function KabarArtikel() {
                   </span>
                   <span className={css.judulS}>{a.judul}</span>
                   <span className={css.kecil}>{a.ringkas}</span>
-                  <span className={css.mono}>Ditinjau dari {a.ditinjauDari}</span>
+                  <span className={css.mono}>
+                    Ditinjau dari {a.ditinjauDari}
+                  </span>
                 </span>
               </Link>
             </li>

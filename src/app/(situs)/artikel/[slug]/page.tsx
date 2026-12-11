@@ -12,6 +12,12 @@ import { ARTIKEL, cariArtikel, tanggal } from "../konten";
 import { Sampul } from "../Sampul";
 import css from "../artikel.module.css";
 
+/*
+ * Semua slug dikenal saat build (generateStaticParams), jadi halaman ini statis penuh.
+ * Membaca params di luar <Suspense> boleh menahan navigasi sebentar; tidak perlu placeholder.
+ */
+export const instant = false;
+
 export function generateStaticParams() {
   return ARTIKEL.map((a) => ({ slug: a.slug }));
 }

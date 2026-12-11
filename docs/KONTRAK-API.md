@@ -14,11 +14,11 @@
 Alur permintaan:
 
 ```
-Browser / PWA ──> https://<frontend>/api/...  ──(Next.js rewrites)──> BACKEND_URL/api/...  ──> MAGMA
+Browser / PWA ──> https://<frontend>/api/...  ──(proxy Next.js)──> BACKEND_URL/api/...  ──> MAGMA
 ```
 
 Aturan:
-- Frontend hanya memanggil `/api/*` di origin-nya sendiri, dan Next.js meneruskannya ke `BACKEND_URL` (`next.config.ts`). Tidak perlu CORS, dan alamat backend tidak muncul di kode klien. Backend cukup bisa dijangkau dari server frontend.
+- Frontend hanya memanggil `/api/*` di origin-nya sendiri, dan proxy di server Next.js meneruskannya ke `BACKEND_URL` (`src/app/api/[...path]/route.ts`) dengan header `X-Internal-Proxy-Secret` dan `X-Client-IP`. Tidak perlu CORS, dan alamat backend tidak muncul di kode klien. Backend cukup bisa dijangkau dari server frontend.
 - Path endpoint di backend sama persis dengan dokumen ini, termasuk awalan `/api`.
 - **Kontrak:** sumber kebenaran adalah dokumen ini dan skema Zod di `src/kontrak` repo frontend. Versi yang bisa dipakai bahasa apa pun ada di `docs/kontrak/*.schema.json` (JSON Schema 2020-12, dibuat dengan `npm run kontrak:ekspor`). Backend memvalidasi respons terhadap skema itu, misalnya di tes. Setiap perubahan: ubah dokumen dan skema, ekspor ulang, catat di Riwayat, kabari backend.
 - **IP warga:** karena lewat proxy, backend melihat IP server frontend. Untuk rate limit per IP, backend membaca `X-Forwarded-For` dan hanya memercayainya bila permintaan datang dari server frontend. Next.js meneruskan header ini apa adanya tetapi tidak mengisinya sendiri (sudah diuji 10 Des 2026). Karena itu, di depan frontend harus ada reverse proxy HTTPS (mis. Caddy atau nginx) yang **menimpa** `X-Forwarded-For` dengan IP asli warga. Tanpa itu, warga bisa memalsukan header ini untuk menghindari rate limit.
@@ -396,3 +396,4 @@ Service worker juga menilai kesegaran di sisi klien saat offline, memakai `meta.
 | 0.2.2 | 10 Des 2026 | Basis data memakai PostgreSQL di Supabase, hanya sebagai PostgreSQL. Endpoint dan JSON Schema tidak berubah. |
 | 0.2.3 | 10 Des 2026 | Hasil uji dengan data asli: `kerentanan` gerakan tanah ditegaskan berisi tingkat singkat dari sumber atau `null`, bukan kutipan laporan. Bentuk field dan JSON Schema tidak berubah. |
 | 0.3 | 11 Des 2026 | Frontend mulai memakai dua endpoint tambahan backend: `GET /api/gunung-api/{kode}/tren-gempa` dan `GET /api/gunung-api/{kode}/kamera`. Dua JSON Schema baru. Endpoint v0.2 tidak berubah. |
+| 0.3.1 | 11 Des 2026 | Frontend memakai `GET /api/kabar-terbaru` (hanya `letusanTerbaru`), `GET /api/laporan-khusus` dan `GET /api/laporan-khusus/{route}` untuk Kabar bencana. Tiga JSON Schema baru; endpoint lain tidak berubah. |

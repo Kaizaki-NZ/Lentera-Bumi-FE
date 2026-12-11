@@ -56,7 +56,7 @@
 /* ---------- Cek kecamatan (pita pasir) ---------- */
 
 .pita { padding: 56px 0; background: var(--surface-sand); }
-.pitaTata { display: grid; gap: 32px; align-items: center; }
+.pitaTata { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; }
 @media (min-width: 1000px) {
   .pitaTata { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 48px; }
 }
