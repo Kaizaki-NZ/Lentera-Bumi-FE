@@ -76,12 +76,46 @@ def tempel(tanda: Image.Image, sisi: int, porsi: float, latar, bulat: bool = Fal
     return kanvas
 
 
+def tempel_bulat(tanda: Image.Image, sisi: int, latar, jari_jari: float = 0.47):
+    """
+    Tanda di dalam lingkaran, dipusatkan menurut bagian pekatnya (huruf L dan gunung), bukan kotak
+    batas penuh: pancaran tipis di atas membuat kotak batas penuh tampak turun ke bawah. Skala dipilih
+    sebesar mungkin selama sudut bawah bagian pekat tetap di dalam lingkaran.
+    """
+    kanvas = Image.new("RGBA", (sisi, sisi), (0, 0, 0, 0))
+    ImageDraw.Draw(kanvas).ellipse((0, 0, sisi - 1, sisi - 1), fill=(*latar, 255))
+    alfa = tanda.split()[3]
+    kiri, atas, kanan, bawah = alfa.point(lambda v: 255 if v > 128 else 0).getbbox()
+    # Titik pusat sedikit di atas tengah bagian pekat, supaya kaki gunung tidak terlihat turun.
+    cx = (kiri + kanan) / 2
+    cy = atas + (bawah - atas) * 0.66
+    # Skala terbesar yang menjaga semua piksel pekat di dalam lingkaran berjari-jari `jari_jari`.
+    px = alfa.load()
+    terjauh = max(
+        ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+        for y in range(atas, bawah, 2)
+        for x in range(kiri, kanan, 2)
+        if px[x, y] > 128
+    )
+    skala = jari_jari * sisi / terjauh
+    kecil = tanda.resize((round(tanda.size[0] * skala), round(tanda.size[1] * skala)), Image.LANCZOS)
+    pusat_x, pusat_y = cx * skala, cy * skala
+    lapis = Image.new("RGBA", (sisi, sisi), (0, 0, 0, 0))
+    lapis.alpha_composite(kecil, (round(sisi / 2 - pusat_x), round(sisi / 2 - pusat_y)))
+    # Potong pancaran yang keluar lingkaran.
+    topeng = Image.new("L", (sisi, sisi), 0)
+    ImageDraw.Draw(topeng).ellipse((0, 0, sisi - 1, sisi - 1), fill=255)
+    lapis.putalpha(Image.composite(lapis.split()[3], topeng, topeng).point(lambda v: v))
+    kanvas.alpha_composite(lapis)
+    return kanvas
+
+
 def main():
     tanda = pisahkan_tanda()
     publik = AKAR / "public"
 
-    # Tanda bulat untuk navbar dan footer (ditampilkan 32px; disimpan 3x untuk layar padat).
-    tempel(tanda, 96, 0.72, TINTA, bulat=True, geser_y=0.01).save(publik / "gambar/merek-tanda.png", optimize=True)
+    # Tanda bulat untuk navbar dan footer (ditampilkan 36px; disimpan 3x untuk layar padat).
+    tempel_bulat(tanda, 108, TINTA).save(publik / "gambar/merek-tanda.png", optimize=True)
 
     # Ikon aplikasi.
     tempel(tanda, 192, 0.66, TINTA).save(publik / "ikon/ikon-192.png", optimize=True)
