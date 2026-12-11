@@ -221,11 +221,6 @@
   border-radius: 20px;
   background: var(--surface-card);
 }
-.peta { overflow: visible; }
-.penandaTautan { cursor: pointer; }
-.penandaTautan::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
-.penandaTautan:hover,
-.penandaTautan:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; z-index: 1; }
 
 .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 0.875rem; }
 .legenda > span:not(.mono) { display: inline-flex; align-items: center; gap: 8px; }
@@ -266,3 +261,24 @@
   .arti li { flex-direction: column; gap: 8px; }
 }
 .grup .tombolSekunder { height: auto; min-height: 40px; padding-block: 8px; text-align: left; }
+
+/* Peta OSM (Leaflet) gunung api, rasio sama dengan peta Indonesia di desain. */
+.peta { position: relative; width: 100%; aspect-ratio: 715.844 / 248.416; min-height: 260px; }
+.petaLeaflet {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--surface-sand);
+}
+/* Halo level III–IV berdenyut pelan (opacity saja). */
+.haloPeta { animation: denyutHalo 2.4s ease-out infinite; }
+@keyframes denyutHalo {
+  0% { opacity: 0.35; }
+  70%, 100% { opacity: 0.12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .haloPeta { animation: none; }
+}

@@ -268,62 +268,14 @@
   background: var(--surface-card);
 }
 
-.bingkai {
-  display: block;
-  width: 100%;
-  height: auto;
-  align-self: center;
-}
 
-.garisTepi {
-  fill: rgb(255 255 255 / 0.35);
-  stroke: #d8c9ae;
-  stroke-width: 1;
-}
 
-.garisGrid {
-  stroke: #ddd0b8;
-  stroke-width: 1;
-}
 
-.cincinPusat {
-  fill: none;
-  stroke: var(--status-siaga);
-  stroke-width: 1.5;
-  opacity: 0.45;
-}
 
-.labelPusat {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  letter-spacing: 0.08em;
-  fill: var(--text-primary);
-}
 
-.garisEkuator {
-  stroke: #d8c9ae;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 4;
-}
 
-.garisPusat {
-  stroke: var(--text-accent);
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
-  opacity: 0.7;
-}
 
-.titikPusat {
-  fill: var(--status-siaga);
-  stroke: var(--surface-sand);
-  stroke-width: 3;
-}
 
-.labelGrid {
-  font-family: var(--font-mono);
-  font-size: 17px;
-  fill: var(--text-accent);
-}
 
 .panelKet {
   font-family: var(--font-mono);
@@ -747,34 +699,42 @@
   overflow: hidden;
   background: var(--surface-main);
 }
-/* Titik jangkar = pusat gempa, di 50 % lebar dan 44 % tinggi panel (seperti desain). */
-.episenterPeta { position: absolute; left: 50%; top: 44%; width: 485%; }
-.episenterPeta img { display: block; width: 100%; height: auto; }
 
-.episenterCincin,
-.episenterTitik {
+/* Peta Leaflet pusat gempa: mengisi panel; keterangan menempel di bawah kiri, atribusi OSM di kanan. */
+.episenterLeaflet {
   position: absolute;
-  left: 50%;
-  top: 44%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  background: var(--surface-sand);
 }
-.episenterCincin { border: 1px solid var(--text-accent); }
-.episenterCincin[data-ukuran="besar"] { width: 240px; height: 240px; opacity: 0.25; }
-.episenterCincin[data-ukuran="sedang"] { width: 160px; height: 160px; opacity: 0.45; }
-.episenterCincin[data-ukuran="kecil"] { width: 88px; height: 88px; opacity: 0.8; }
-.episenterTitik { width: 16px; height: 16px; background: var(--status-siaga); box-shadow: 0 0 0 2px var(--surface-main); }
-
-.episenterLabel,
 .episenterKet {
   position: absolute;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 190px);
+  z-index: 500;
+  padding: 6px 10px;
+  border-radius: var(--radius-m);
+  background: rgb(247 245 239 / 0.92);
+  pointer-events: none;
+}
+.episenterLeaflet .episenterTooltip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-primary);
+  background: rgb(247 245 239 / 0.92);
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 2px 6px;
 }
-.episenterLabel { left: calc(50% + 16px); top: calc(44% - 9px); }
-.episenterKet { left: 24px; right: 24px; bottom: 20px; }
+.episenterLeaflet .episenterTooltip::before { display: none; }
