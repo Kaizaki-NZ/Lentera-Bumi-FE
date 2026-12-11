@@ -146,6 +146,14 @@
   color: var(--text-on-dark);
   padding-block: clamp(48px, 6.1vw, 88px);
 }
+/* Header pil menumpang di atas hero; ruang setinggi header ditambahkan agar isi tidak tertutup.
+   Saat offline header kembali biasa (situs.module.css), jadi ruang tambahan ikut dilepas. */
+.hero[data-pil-melayang] {
+  padding-top: calc(var(--tinggi-kepala) + clamp(32px, 4.5vw, 72px));
+}
+:global(body):has([data-banner-offline]) .hero[data-pil-melayang] {
+  padding-top: clamp(48px, 6.1vw, 88px);
+}
 .hero > .bingkai { display: flex; flex-direction: column; gap: clamp(32px, 3.3vw, 48px); }
 
 .heroIsi { display: grid; gap: 40px; }

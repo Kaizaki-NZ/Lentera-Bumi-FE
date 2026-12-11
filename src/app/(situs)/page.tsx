@@ -117,7 +117,8 @@ export default function Beranda() {
   return (
     <div data-penuh>
       {/* ---------- Hero ---------- */}
-      <section className={css.hero} aria-labelledby="judul-beranda">
+      {/* data-pil-melayang: header pil menumpang di atas hero gelap (lihat situs.module.css). */}
+      <section className={css.hero} aria-labelledby="judul-beranda" data-pil-melayang>
         <div className={css.bingkai}>
           <h1 id="judul-beranda" className={css.judulHero}>
             Tahu risiko di sekitar Anda, <em>sebelum</em> semuanya terlambat.

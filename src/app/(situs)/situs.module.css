@@ -100,9 +100,17 @@
     0 1px 2px rgb(46 28 20 / 0.06),
     0 8px 24px rgb(46 28 20 / 0.08);
   pointer-events: auto;
+  /* Jangkar laci menu. */
+  position: relative;
 }
 
-/* Layar HP: merek, jarak, dan tombol diringkas agar muat dalam satu pil. */
+/* Di halaman dengan hero gelap (Beranda) pil melayang di atas hero, tanpa pita krem di belakangnya.
+   Tidak berlaku saat banner offline tampil, supaya banner tidak tertutup pil. */
+:global(body):has([data-pil-melayang]):not(:has([data-banner-offline])) .kepala {
+  margin-bottom: calc(-1 * var(--tinggi-kepala));
+}
+
+/* Layar HP: merek, jarak, dan tombol diringkas agar muat bersama tombol menu dalam satu pil. */
 @media (max-width: 479px) {
   .kepalaIsi {
     gap: var(--space-2);
@@ -115,24 +123,36 @@
   }
 
   .kepalaIsi .cta {
+    padding: 0 14px;
+  }
+
+  .kepalaIsi .cta svg,
+  .kepalaIsi .ctaPanjang {
+    display: none;
+  }
+
+  .kepalaIsi .ctaPendek {
+    display: inline;
+  }
+
+  .aksi {
     gap: 6px;
-    padding: 0 12px 0 14px;
   }
 }
 
-/* Layar sangat sempit: panah tombol dilepas, teksnya tetap utuh. */
+/* Layar sangat sempit: nama merek disembunyikan secara visual, tanda bulat tetap menautkan ke beranda. */
 @media (max-width: 359px) {
   .kepalaIsi {
     padding-left: 10px;
   }
 
-  .kepalaIsi .merek {
-    gap: 6px;
-    font-size: 1rem;
-  }
-
-  .kepalaIsi .cta svg {
-    display: none;
+  .kepalaIsi .merekNama {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -281,6 +301,104 @@
 
 .cta:active {
   transform: scale(0.97);
+}
+
+.ctaPendek {
+  display: none;
+}
+
+/* ---------- Menu layar sempit ---------- */
+
+.tombolMenu {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.tombolMenu:hover,
+.tombolMenu[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+}
+
+@media (min-width: 1200px) {
+  .tombolMenu,
+  .laci {
+    display: none;
+  }
+}
+
+.laci {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  padding: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 24px;
+  background: var(--surface-main);
+  box-shadow:
+    0 1px 2px rgb(46 28 20 / 0.06),
+    0 16px 40px rgb(46 28 20 / 0.16);
+  transform-origin: top center;
+  animation: laciMuncul 180ms var(--ease-out);
+}
+
+.laci[hidden] {
+  display: none;
+}
+
+@keyframes laciMuncul {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laci {
+    animation: none;
+  }
+}
+
+.laciDaftar {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.laciTautan {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.laciTautan:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--brand-primary) 6%, transparent);
+}
+
+.laciTautan[aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
 }
 
 /* ---------- Isi ---------- */

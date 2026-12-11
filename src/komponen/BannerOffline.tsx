@@ -19,7 +19,7 @@ export function BannerOffline() {
   return (
     <div role="status">
       {!online && (
-        <p className={css.banner}>
+        <p className={css.banner} data-banner-offline>
           <WifiOff size={18} aria-hidden="true" />
           <span>
             Anda sedang offline. Yang tampil adalah data terakhir yang tersimpan di perangkat ini, berlabel
