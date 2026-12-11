@@ -167,7 +167,21 @@
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--dur-cepat) var(--ease-out);
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:not([aria-pressed="true"]):hover {
+    border-color: var(--text-accent);
+  }
+}
+
+.chip:active {
+  transform: scale(0.97);
 }
 
 .chip[aria-pressed="true"] {
@@ -203,7 +217,11 @@
   transition: transform var(--dur-sedang) var(--ease-out), box-shadow var(--dur-sedang) var(--ease-out);
 }
 
-@media (hover: hover) {
+.kartu:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
   .kartu:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 28px rgb(46 28 20 / 0.12);
@@ -632,7 +650,15 @@
   cursor: pointer;
 }
 
-.tombolGaris:hover { background: var(--surface-card); }
+.tombolGaris {
+  transition:
+    background-color var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tombolGaris:hover { background: var(--surface-card); }
+}
+.tombolGaris:active:not(:disabled) { transform: scale(0.97); }
 .tombolGaris:disabled { opacity: 0.6; cursor: progress; }
 
 .tombolTeks {
@@ -656,10 +682,17 @@
   font-size: 0.875rem;
 }
 
+/* Kilau pelan saat memuat, sama dengan kerangka di beranda. */
 .kerangkaKisi {
   height: 360px;
   border-radius: 16px;
-  background: linear-gradient(90deg, var(--surface-sand), var(--surface-card), var(--surface-sand));
+  background: linear-gradient(90deg, var(--surface-sand) 0%, var(--surface-main) 50%, var(--surface-sand) 100%);
+  background-size: 200% 100%;
+  animation: kilauKisi 1.6s linear infinite;
+}
+@keyframes kilauKisi { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .kerangkaKisi { animation: none; }
 }
 
 .tataBacaKabar {

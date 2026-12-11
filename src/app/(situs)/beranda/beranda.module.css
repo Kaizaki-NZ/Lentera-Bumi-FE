@@ -114,7 +114,6 @@
   font-weight: 600;
   text-decoration: none;
 }
-.tombolGaris:hover { background: var(--surface-main); }
 
 .tombolTeks {
   padding: 0;
@@ -139,7 +138,6 @@
   text-decoration: none;
 }
 .tautanKecil { gap: 6px; font-size: 0.8125rem; }
-.tautanKecil:hover { text-decoration: underline; }
 
 /* ---------- Hero ---------- */
 
@@ -240,7 +238,6 @@
 }
 .callout[data-balik] .calloutKartu { left: auto; right: 60px; }
 .callout[data-bawah] .calloutKartu { bottom: auto; top: 39px; }
-.calloutKartu:hover .labelKuat { text-decoration: underline; }
 
 /* Layar sempit: kartu pindah ke bawah peta (tanpa garis), peta tetap pada rasionya. */
 @media (max-width: 699px) {
@@ -319,7 +316,6 @@
   font-size: 1rem;
   text-decoration: none;
 }
-.bidangKolom:hover { border-color: var(--text-accent); }
 .bidangKolom > svg { flex: none; }
 .bidangTeks { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -529,8 +525,6 @@
   overflow: hidden;
 }
 .kartuFitur[data-tinggi="besar"] { min-height: 640px; }
-.kartuFitur:hover { border-color: var(--text-accent); }
-.kartuFitur:hover .tautanPanah { text-decoration: underline; }
 .kartuFitur .peta { max-width: 730px; }
 .pengisi { flex: 1; }
 
@@ -600,7 +594,6 @@
   color: var(--text-primary);
   text-decoration: none;
 }
-.kartuGunung:hover { border-color: var(--text-accent); }
 .kartuGunungAtas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .garis { display: block; height: 1px; background: var(--border-default); }
 .rekomendasi {
@@ -624,7 +617,6 @@
   color: var(--text-primary);
   text-decoration: none;
 }
-.barisGempa:hover { border-color: var(--text-accent); }
 
 .magnitudo {
   display: flex;
@@ -736,8 +728,6 @@
 }
 .kartuArtikelUtama > div:first-child { flex: 1; min-height: 280px; border-radius: 0; }
 .kartuArtikel > div:first-child { flex: 1; min-height: 200px; border-radius: 0; }
-.kartuArtikelUtama:hover .judulM,
-.kartuArtikel:hover .judulS { text-decoration: underline; }
 .kartuArtikelIsi { display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 24px; }
 
 .kabarDaftar { display: flex; flex-direction: column; min-width: 0; }
@@ -764,7 +754,6 @@
   color: var(--text-primary);
   text-decoration: none;
 }
-.barisArtikel:hover .labelKuat { text-decoration: underline; }
 .sampulKecil { flex: none; width: 112px; height: 84px; overflow: hidden; border-radius: 10px; }
 .sampulKecil > div { width: 100%; height: 100%; min-height: 0; border-radius: 0; }
 .barisArtikelIsi { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -821,7 +810,6 @@
 .siagaDaftar a > svg { flex: none; color: var(--brand-accent); }
 .siagaDaftar a > span { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
 .siagaDaftar a > span > span:last-child { font-size: 0.875rem; line-height: 1.55; color: var(--text-on-dark-muted); }
-.siagaDaftar a:hover .judulS { text-decoration: underline; }
 .siagaDaftar a:focus-visible { box-shadow: 0 0 0 2px var(--surface-main); }
 
 /* ---------- Cara kerja data ---------- */
@@ -918,3 +906,48 @@
   -webkit-line-clamp: 3;
 }
 .kartuArtikel .judulS { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+
+/* ---------- Interaksi: transisi, umpan balik tekan, hover hanya untuk mouse ---------- */
+
+.tombolGaris,
+.chip {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+.bidangKolom,
+.kartuFitur,
+.kartuGunung,
+.barisGempa,
+.kartuArtikel {
+  transition:
+    border-color var(--dur-cepat) ease,
+    transform var(--dur-sedang) var(--ease-out);
+}
+
+/* Tekan: tombol dan chip 0,97; kartu besar cukup 0,99 supaya tidak terasa "melompat". */
+.tombolGaris:active,
+.chip:active { transform: scale(0.97); }
+.barisGempa:active,
+.barisArtikel:active { transform: scale(0.985); }
+.kartuFitur:active,
+.kartuGunung:active,
+.kartuArtikel:active { transform: scale(0.99); }
+
+/* Di layar sentuh ketukan memicu :hover yang tersangkut, jadi hover hanya untuk mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .tombolGaris:hover { background: var(--surface-main); }
+  .chip:not([aria-pressed="true"]):hover { border-color: var(--text-accent); }
+  .tautanKecil:hover { text-decoration: underline; }
+  .calloutKartu:hover .labelKuat { text-decoration: underline; }
+  .bidangKolom:hover { border-color: var(--text-accent); }
+  .kartuFitur:hover { border-color: var(--text-accent); }
+  .kartuFitur:hover .tautanPanah { text-decoration: underline; }
+  .kartuGunung:hover { border-color: var(--text-accent); }
+  .barisGempa:hover { border-color: var(--text-accent); }
+  .kartuArtikelUtama:hover .judulM,
+  .kartuArtikel:hover .judulS { text-decoration: underline; }
+  .barisArtikel:hover .labelKuat { text-decoration: underline; }
+  .siagaDaftar a:hover .judulS { text-decoration: underline; }
+}

@@ -738,3 +738,5 @@
   padding: 2px 6px;
 }
 .episenterLeaflet .episenterTooltip::before { display: none; }
+
+.episenterLeaflet :global(.leaflet-tile-pane) { filter: saturate(0.6) sepia(0.12); }

@@ -282,3 +282,4 @@
 @media (prefers-reduced-motion: reduce) {
   .haloPeta { animation: none; }
 }
+.petaLeaflet :global(.leaflet-tile-pane) { filter: saturate(0.6) sepia(0.12); }

@@ -68,6 +68,15 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Kontrol bawaan (checkbox, radio, range) dan scrollbar ikut palet cokelat. */
+  accent-color: var(--brand-primary);
+  scrollbar-color: var(--brand-secondary) var(--surface-sand);
+  caret-color: var(--brand-primary);
+}
+
+::selection {
+  background: var(--brand-accent);
+  color: var(--surface-ink);
 }
 
 body {
@@ -110,6 +119,83 @@ a {
 button {
   font: inherit;
   touch-action: manipulation;
+}
+
+/* ───── Leaflet: semua peta memakai kontrol yang sama dengan sistem desain ───── */
+/* Pemilih diawali .leaflet-container agar menang atas leaflet.css yang dimuat belakangan. */
+.leaflet-container {
+  font-family: var(--font-body);
+}
+
+.leaflet-container .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+  box-shadow: 0 4px 12px rgb(46 28 20 / 0.1);
+}
+
+.leaflet-container .leaflet-bar a {
+  width: 36px;
+  height: 36px;
+  border-bottom-color: var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  line-height: 36px;
+  transition:
+    background-color var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+
+/* Jari butuh sasaran lebih besar. */
+@media (pointer: coarse) {
+  .leaflet-container .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .leaflet-container .leaflet-bar a:hover {
+    background: var(--surface-sand);
+  }
+}
+
+.leaflet-container .leaflet-bar a:active {
+  transform: scale(0.94);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+  background: var(--surface-card);
+  color: var(--border-default);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  border-top-left-radius: var(--radius-s);
+  background: rgb(247 245 239 / 0.88);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--text-accent);
+}
+
+.leaflet-container .leaflet-tooltip {
+  padding: 4px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-s);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgb(46 28 20 / 0.12);
+}
+
+.leaflet-container .leaflet-tooltip-top::before {
+  border-top-color: var(--surface-card);
 }
 
 .sr-only {
