@@ -444,6 +444,16 @@
   }
 }
 
+/* Di footer tanda logo lebih besar dari tinggi tulisan (aset 108px, tetap tajam di 48px). */
+.kakiMerek .merek {
+  gap: 12px;
+}
+
+.kakiMerek .merek img {
+  width: 48px;
+  height: 48px;
+}
+
 .kakiMerek p {
   max-width: 340px;
   margin: var(--space-4) 0 0;
