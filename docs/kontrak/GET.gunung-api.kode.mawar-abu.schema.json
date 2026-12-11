@@ -1,0 +1,127 @@
+{
+  "title": "GET.gunung-api.kode.mawar-abu",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {
+        "kode": {
+          "type": "string"
+        },
+        "nama": {
+          "type": "string"
+        },
+        "periodeMulai": {
+          "type": "string"
+        },
+        "periodeSelesai": {
+          "type": "string"
+        },
+        "totalVona": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "distribusiArah": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "arah": {
+                "type": "string"
+              },
+              "jumlah": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "arah",
+              "jumlah"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "distribusiWarna": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "warna": {
+                "type": "string",
+                "enum": [
+                  "GREEN",
+                  "YELLOW",
+                  "ORANGE",
+                  "RED"
+                ]
+              },
+              "jumlah": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "warna",
+              "jumlah"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "kode",
+        "nama",
+        "periodeMulai",
+        "periodeSelesai",
+        "totalVona",
+        "distribusiArah",
+        "distribusiWarna"
+      ],
+      "additionalProperties": false
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "sumber": {
+          "type": "string",
+          "const": "MAGMA Indonesia, PVMBG"
+        },
+        "diperbaruiSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "diambil": {
+          "type": "string"
+        },
+        "basi": {
+          "type": "boolean"
+        },
+        "tautanSumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "sumber",
+        "diperbaruiSumber",
+        "diambil",
+        "basi",
+        "tautanSumber"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "data",
+    "meta"
+  ],
+  "additionalProperties": false
+}

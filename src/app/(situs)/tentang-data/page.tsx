@@ -2,6 +2,7 @@ import { Activity, ArrowRight, Clock, Database, Mountain } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
+import { StatistikLaporan } from "./StatistikLaporan";
 import css from "./tentang-data.module.css";
 
 export const metadata: Metadata = {
@@ -182,6 +183,8 @@ export default function HalamanTentangData() {
           ))}
         </ol>
       </section>
+
+      <StatistikLaporan />
 
       <section aria-labelledby="judul-sumber" className={css.bagian}>
         <div className={css.bagianKepala}>

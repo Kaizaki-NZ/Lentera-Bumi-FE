@@ -9,6 +9,7 @@ import {
   Map as IkonPeta,
   MapPin,
   Mountain,
+  Navigation,
   ShieldCheck,
   TriangleAlert,
   Waves,
@@ -16,6 +17,7 @@ import {
 import type {
   HasilCekTitik,
   HasilCekWilayah,
+  HasilTitikAman,
   LokasiLangganan,
   Meta,
   Titik,
@@ -32,6 +34,9 @@ import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { KartuHubungi } from "@/komponen/KartuHubungi";
 import { LabelLevel } from "@/komponen/LabelLevel";
 import { LembarPantau } from "@/komponen/LembarPantau";
+import { PetaRute } from "@/komponen/PetaRute";
+import { TitikAman } from "@/komponen/TitikAman";
+import { KartuSiaga } from "./KartuSiaga";
 import css from "./cek-lokasi.module.css";
 
 type Pilihan =
@@ -167,6 +172,7 @@ function HasilTitik({
   const { krb } = hasil;
   const gunung = krb?.gunung ?? null;
   const terdekat = hasil.gunungTerdekat[0];
+  const [titikAman, setTitikAman] = useState<HasilTitikAman | null>(null);
 
   return (
     <>
@@ -223,6 +229,10 @@ function HasilTitik({
                   kabupaten={hurufJudul(hasil.kabupaten)}
                   gunung={gunung?.nama ?? terdekat?.nama ?? null}
                 />
+                <a href="#titik-aman" className={css.tombolTerang}>
+                  <Navigation size={18} aria-hidden="true" />
+                  Jalur ke titik aman
+                </a>
               </div>
             )}
             <p className={css.catatanGelap}>
@@ -297,6 +307,12 @@ function HasilTitik({
       </section>
 
       <div className={css.bawah}>
+        {titik && (
+          <div id="titik-aman" className={css.evakuasi} data-ada-rute={titikAman ? "" : undefined}>
+            <TitikAman titik={titik} onHasil={setTitikAman} />
+            {titikAman && <PetaRute asal={titik} hasil={titikAman} />}
+          </div>
+        )}
         <div className={css.kartuGrid}>
           {hasil.gunungTerdekat.length > 0 && (
             <section className={css.kartu} aria-labelledby="judul-terdekat">
@@ -333,6 +349,7 @@ function HasilTitik({
             </section>
           )}
           <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} />
+          <KartuSiaga hasil={hasil} meta={meta} titikAman={titikAman} dariPeta={dariPeta} />
         </div>
         <p className={css.privasi}>
           <ShieldCheck size={18} aria-hidden="true" />

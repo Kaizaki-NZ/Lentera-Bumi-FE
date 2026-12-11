@@ -171,7 +171,8 @@ export function PanelPosisi({ g }: { g: Gempa }) {
           src={peta}
           alt={`Peta kajian gempa magnitudo ${magnitudo(g.magnitudo)} dari PVMBG`}
           className={css.petaGambar}
-          loading="lazy"
+          // Gambar utama di atas layar halaman detail (elemen LCP), jadi tidak ditunda.
+          fetchPriority="high"
           onError={() => setPetaGagal(true)}
         />
         <figcaption className={css.panelKet}>Peta dari kajian PVMBG</figcaption>

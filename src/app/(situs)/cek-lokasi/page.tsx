@@ -13,7 +13,8 @@ export default function HalamanCekLokasi() {
   return (
     <Suspense
       fallback={
-        <div className={css.pemilih}>
+        // Setinggi layar: isi pemilih muncul setelah hidrasi, dan kaki halaman tidak boleh ikut melompat (CLS).
+        <div className={`${css.pemilih} ${css.pemilihMenunggu}`}>
           <KepalaPemilih />
         </div>
       }

@@ -5,7 +5,7 @@
  * Yang disimpan di perangkat hanya id langganan dan nama wilayahnya.
  */
 import type { JenisKabar, Langganan, LokasiLangganan } from "@/kontrak";
-import { api } from "./api";
+import { api, GalatApi } from "./api";
 
 const KUNCI_SIMPAN = "lentera:langganan";
 
@@ -86,8 +86,18 @@ export async function berlangganan(lokasi: LokasiLangganan, jenis: JenisKabar[])
 
 /** Hapus langganan di backend dan di perangkat. */
 export async function berhenti(id: string) {
-  await api.push.hapus(id);
-  const reg = await navigator.serviceWorker.getRegistration("/");
-  await (await reg?.pushManager.getSubscription())?.unsubscribe();
-  localStorage.removeItem(KUNCI_SIMPAN);
+  // Langganan yang sudah tidak ada di server (mis. dihapus karena kedaluwarsa) tetap dianggap berhasil
+  // dihapus, supaya warga tidak terjebak di status "berlangganan" yang tidak bisa dimatikan.
+  try {
+    await api.push.hapus(id);
+  } catch (e) {
+    if (!(e instanceof GalatApi && e.kode === "TIDAK_DITEMUKAN")) throw e;
+  }
+  // Langganan di browser dan catatan lokal selalu dibersihkan, apa pun hasil langkah lain.
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    await (await reg?.pushManager.getSubscription())?.unsubscribe();
+  } finally {
+    localStorage.removeItem(KUNCI_SIMPAN);
+  }
 }

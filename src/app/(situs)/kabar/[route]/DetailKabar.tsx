@@ -52,6 +52,8 @@ export function DetailKabar({ route }: { route: string }) {
         data-penuh
         aria-busy="true"
         aria-label="Memuat kabar"
+        // Setinggi layar agar kaki halaman tidak melompat saat kabar selesai dimuat (CLS).
+        style={{ minHeight: "100dvh" }}
       >
         <div className={css.kerangkaKisi} />
       </div>

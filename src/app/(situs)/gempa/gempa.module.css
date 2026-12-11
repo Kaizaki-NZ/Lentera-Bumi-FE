@@ -657,9 +657,12 @@
   padding: var(--space-5) 0;
 }
 
+/* Setinggi layar: kaki halaman tidak melompat saat kajian selesai dimuat (CLS). */
 .kerangkaWadah {
   display: grid;
+  align-content: start;
   gap: var(--space-3);
+  min-height: 100dvh;
 }
 
 .kerangka {

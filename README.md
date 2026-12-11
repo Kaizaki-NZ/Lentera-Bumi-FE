@@ -13,6 +13,7 @@ Saat status gunung api naik atau gempa terasa, warga biasanya tahu dari pesan be
 Lentera Bumi menjawab pertanyaan itu dari satu titik lokasi:
 
 - Mencocokkan lokasi warga dengan zona rawan PVMBG (KRB gunung api, kerentanan gerakan tanah, rawan gempa, tsunami).
+- Menunjukkan arah dan jalur ke titik aman terdekat yang berada di luar zona bahaya resmi, menjauhi puncak gunung dan arah sebaran abu terbaru. Jalur ini alat bantu navigasi, bukan jalur evakuasi resmi BPBD/BNPB.
 - Menampilkan status gunung api, kajian gempa, dan tanggapan gerakan tanah dengan bahasa sehari-hari, sambil tetap menyebut sumber dan waktu pembaruannya.
 - Mengirim notifikasi saat level gunung api di sekitar lokasi yang dipantau berubah atau ada kajian gempa baru.
 - Tetap bisa dibuka saat sinyal lemah atau hilang.
@@ -22,14 +23,14 @@ Lentera Bumi menjawab pertanyaan itu dari satu titik lokasi:
 | Halaman | Isi |
 | --- | --- |
 | **Beranda** | Ringkasan gunung api di atas Normal, gempa terbaru, tanggapan gerakan tanah, dan pintu masuk Cek Lokasi. |
-| **Cek Lokasi** | Tiga cara menentukan lokasi: GPS, pilih titik di peta, atau pilih kecamatan. Hasil per titik menampilkan zona KRB, gerakan tanah, gempa, dan tsunami, gunung terdekat, rekomendasi PVMBG, serta tombol "Pantau lokasi ini". |
-| **Gunung Api** | Daftar per level dan halaman detail: level dan masa berlaku, rekomendasi, laporan aktivitas (VAR), VEN, VONA, foto visual, helicorder, dan laporan khusus. |
+| **Cek Lokasi** | Tiga cara menentukan lokasi: GPS, pilih titik di peta, atau pilih kecamatan. Hasil per titik menampilkan zona KRB, gerakan tanah, gempa, dan tsunami, gunung terdekat, rekomendasi PVMBG, serta tombol "Pantau lokasi ini". Dari hasil itu warga bisa mencari **jalur ke titik aman** (kompas, rute jalan OpenStreetMap, titik tujuan yang dicek ulang ke MAGMA) dan menyalin atau membagikan **Kartu Siaga Keluarga** ke grup keluarga atau RT. |
+| **Gunung Api** | Daftar per level dan halaman detail: level dan masa berlaku, rekomendasi, laporan aktivitas (VAR), VEN, VONA, foto visual, helicorder, kamera pengamatan, riwayat level, jumlah kejadian per hari, arah sebaran abu tercatat di VONA setahun terakhir (catatan sejarah, bukan prakiraan), dan laporan khusus. |
 | **Gempa Bumi** | Daftar kajian gempa PVMBG dan detail tiap kejadian dengan rekomendasinya. |
 | **Gerakan Tanah** | Cek kerentanan di lokasi saat ini, daftar tanggapan kejadian, dan detail tiap tanggapan. |
-| **Peta Risiko** | Peta OpenStreetMap dengan penanda gunung api (warna per level), gempa (ukuran per magnitudo), dan tanggapan gerakan tanah. Ada sakelar lapisan, filter level, pencarian, dan daftar penanda di bagian peta yang tampil. |
+| **Peta Risiko** | Peta OpenStreetMap dengan penanda gunung api (warna per level), gempa (ukuran per magnitudo), dan tanggapan gerakan tanah. Tujuh lapisan **zona resmi PVMBG** dari GeoServer WMS (KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, prakiraan gerakan tanah bulan berjalan, KRB gempa bumi, KRB dan potensi tsunami) dengan legenda resmi. Ketuk satu titik untuk membaca zonanya dan mencari jalur ke titik aman. Ada juga sakelar lapisan, filter level, pencarian, dan daftar penanda di bagian peta yang tampil. |
 | **Panduan Siaga** | Langkah sebelum, saat, dan sesudah erupsi, gempa, tsunami, dan longsor. Juga daftar periksa tas siaga dan nomor darurat. Bisa dibaca tanpa sinyal. |
 | **Kabar & artikel** | Empat artikel strategi warga dan edukasi, masing-masing dengan sumber. |
-| **Tentang Data** | Jenis data, alur data, daftar sumber dan seberapa sering diperbarui, janji privasi, dan batasan data. |
+| **Tentang Data** | Jenis data, alur data, jumlah laporan resmi PVMBG (VAR, VEN, VONA) tujuh hari terakhir, daftar sumber dan seberapa sering diperbarui, janji privasi, dan batasan data. |
 
 Berlaku di semua halaman:
 
@@ -59,9 +60,14 @@ Semua endpoint MAGMA dipanggil oleh **backend**, yang menyimpan kredensial, mene
 | `GET /v2/earthquake-tsunami` | Daftar dan detail kajian gempa | 5 menit |
 | `GET /v2/ground-movement/latest` dan daftar | Daftar dan detail tanggapan gerakan tanah | 10 menit |
 | `GET /v2/area/provinces`, `/cities`, `/districts` | Pilihan provinsi, kabupaten/kota, dan kecamatan | 7 hari |
-| `GET /public/geohazard/my-location` | Zona rawan di titik warga (Cek Lokasi, Gerakan Tanah) | Tidak di-cache, karena berisi koordinat |
+| `GET /public/geohazard/my-location` | Zona rawan di titik warga (Cek Lokasi, Gerakan Tanah, klik Peta Risiko) dan pengecekan ulang titik tujuan jalur aman | Tidak di-cache, karena berisi koordinat |
+| `GET /v2/volcano/vona/filter` | Arah sebaran abu tercatat setahun terakhir, dan arah abu terbaru untuk jalur aman | 24 jam |
+| `GET /v2/geohazard-dashboard/statistics` | Jumlah laporan VAR, VEN, VONA di Tentang Data | 1 jam |
+| WMS publik `public/geohazard/map-layer/wms` (workspace `pmbgi`) | Ubin zona resmi di Peta Risiko dan peta rute; legenda lewat proxy backend | Ubin diambil langsung browser warga, tidak memakai kuota `/api/v2`; legenda 24 jam |
 
 Perkiraan pemakaian `/api/v2` paling banyak sekitar 3.600 permintaan per hari, di bawah kuota 5.000 per hari. Angka ini perkiraan batas atas, karena cache backend membuat banyak pengunjung berbagi satu permintaan ke MAGMA. Frontend tidak melakukan polling lebih cepat dari 3 detik; pembaruan data mengandalkan cache backend.
+
+Ubin WMS sengaja dipanggil langsung dari browser (disetujui panitia), supaya beban tidak menumpuk di satu IP server dan tidak memicu blokir CSIRT ESDM. Leaflet diatur hemat: ubin baru dimuat hanya setelah peta diam, cadangan ubin di luar layar dibatasi, dan tidak ada ubin zona di zoom nasional (di bawah 6). Inspeksi titik memakai `POST /api/cek-lokasi`, bukan `GetFeatureInfo`, karena koordinat tidak boleh masuk URL.
 
 Rute `/api/*` yang dipanggil frontend:
 
@@ -73,6 +79,11 @@ Rute `/api/*` yang dipanggil frontend:
 | `POST /api/cek-lokasi` | Zona di satu titik (koordinat di body, bukan di URL) |
 | `GET /api/cek-lokasi/kecamatan/{id}` | Ringkasan tingkat kabupaten dari pilihan kecamatan |
 | `GET /api/wilayah/provinsi`, `/kabupaten`, `/kecamatan` | Pilihan wilayah administratif |
+| `GET /api/gunung-api/{kode}/tren-gempa`, `/kamera`, `/mawar-abu` | Riwayat level dan kejadian per hari, kamera pengamatan, arah sebaran abu tercatat |
+| `GET /api/kabar-terbaru`, `GET /api/laporan-khusus`, `GET /api/laporan-khusus/{route}` | Kabar letusan dan laporan khusus PVMBG |
+| `GET /api/statistik` | Jumlah laporan resmi dalam periode tertentu |
+| `GET /api/peta/layer`, `GET /api/peta/wms` | Daftar tujuh lapisan zona resmi dan gambar legendanya |
+| `POST /api/evakuasi/titik-aman` | Jalur ke titik aman (koordinat di body, tidak disimpan atau dicatat) |
 | `GET /api/gambar` | Proxy foto visual dan helicorder (alamatnya diberikan backend di respons) |
 | `GET /api/push/kunci-publik`, `POST /api/push/langganan`, `DELETE /api/push/langganan/{id}` | Langganan Web Push |
 
@@ -82,7 +93,8 @@ Rute `/api/*` yang dipanggil frontend:
 | --- | --- |
 | Kerangka | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Validasi kontrak | Zod 4, diekspor ke JSON Schema untuk backend |
-| Peta | Leaflet dengan ubin OpenStreetMap |
+| Peta | Leaflet dengan ubin OpenStreetMap dan lapisan WMS resmi PVMBG |
+| Rute jalur aman (di backend) | OSRM dan Overpass API di atas data OpenStreetMap; OSRM bisa di-host sendiri |
 | Ikon | Lucide, ditambah satu ikon gerakan tanah buatan sendiri |
 | Tampilan | CSS Modules dengan token warna, jarak, dan gerak di `globals.css` |
 | Offline dan push | Service worker tulisan sendiri (`public/sw.js`), Web App Manifest, Web Push API |
@@ -159,7 +171,9 @@ Tim **bismillah kali ini menang**
 | Tanggapan kejadian gerakan tanah | MAGMA Indonesia, PVMBG |
 | Zona KRB, kerentanan gerakan tanah, rawan gempa, zona tsunami, pemodelan | MAGMA Indonesia, PVMBG (Geohazard Location Awareness) |
 | Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) |
+| Peta zona resmi (tujuh lapisan WMS `pmbgi`) | MAGMA Indonesia, PVMBG (GeoServer publik) |
 | Peta dasar | © kontributor OpenStreetMap (ODbL) |
+| Jalan dan fasilitas umum untuk jalur aman | © kontributor OpenStreetMap (ODbL), lewat Overpass API dan OSRM |
 
 Data ditampilkan sesuai sumber resmi, tanpa ditafsir ulang atau diprakirakan. Data pemodelan (`volcano_advisory`) selalu ditandai sementara dan tidak disajikan sebagai KRB. Penggunaan API tidak memberi hak milik atas API, data, maupun sistem MAGMA.
 
@@ -176,6 +190,8 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 | Zod | 4.6.7 | MIT |
 | Fraunces, Plus Jakarta Sans, IBM Plex Mono (lewat `next/font`) | — | SIL Open Font License 1.1 |
 | Ubin peta OpenStreetMap | — | Data ODbL; mengikuti kebijakan pemakaian ubin OSM |
+| OSRM (dipanggil backend) | — | BSD-2-Clause |
+| `caniuse-lite` (data browser, ikut lewat Next.js) | 1.0.30001832 | CC-BY-4.0 |
 
 Alat pengembangan: TypeScript (Apache-2.0), ESLint (MIT), tsx (MIT), `@types/leaflet` (MIT).
 
@@ -193,7 +209,7 @@ Backend (repo terpisah):
 | `jimp` | 2.3.0 | MIT |
 | `fast-xml-parser` | 5.12.1 | MIT |
 
-Tidak ada komponen GPL atau AGPL dan tidak ada SDK proprietary. Daftar lengkap dengan sumber, peran, dan alat uji ada di [`docs/ATRIBUSI-DAN-LISENSI.md`](docs/ATRIBUSI-DAN-LISENSI.md).
+Tidak ada komponen GPL atau AGPL dan tidak ada SDK proprietary. `npm audit --omit=dev` frontend dan backend: 0 kerentanan. Daftar lengkap dengan sumber, peran, dan alat uji ada di [`docs/ATRIBUSI-DAN-LISENSI.md`](docs/ATRIBUSI-DAN-LISENSI.md).
 
 ### Karya sendiri
 

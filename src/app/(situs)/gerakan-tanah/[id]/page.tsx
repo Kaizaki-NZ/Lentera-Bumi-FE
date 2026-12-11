@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { TungguHalaman } from "@/komponen/TungguHalaman";
 import { DetailGerakanTanah } from "./DetailGerakanTanah";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function HalamanDetailGerakanTanah({ params }: PageProps<"/gerakan-tanah/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<TungguHalaman />}>
       <Isi params={params} />
     </Suspense>
   );

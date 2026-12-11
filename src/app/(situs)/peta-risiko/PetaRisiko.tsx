@@ -1,11 +1,13 @@
 "use client";
 
-import { Activity, ArrowRight, Database, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
+import { Activity, ArrowRight, Database, Layers, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
 import type { Map as PetaLeaflet } from "leaflet";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
-import type { Meta, Titik } from "@/kontrak";
+import type { HasilTitikAman, IdLayerWms, InfoLayerWms, Meta, Titik } from "@/kontrak";
 import { api } from "@/klien/api";
+import { daftarLayerCadangan, prakiraanBulanLalu } from "@/klien/lapisan-wms";
+import { ZOOM_MIN_WMS } from "@/klien/peta-leaflet";
 import { ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
@@ -13,6 +15,7 @@ import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { LabelLevel } from "@/komponen/LabelLevel";
 import { waktuLengkap } from "../beranda/data";
 import { MeterKerentanan } from "../gerakan-tanah/BagianGerakanTanah";
+import { KartuZona } from "./KartuZona";
 import { type Batas, Peta } from "./Peta";
 import { cocokCari, dariGempa, dariGerakanTanah, dariGunung, type Lapisan, type TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
@@ -55,6 +58,21 @@ async function muat(): Promise<Muatan> {
   };
 }
 
+/**
+ * Daftar lapisan zona dari backend (kontrak v0.4). Bila endpoint belum tersedia, pakai daftar tujuh
+ * lapisan yang sama yang diumumkan panitia, supaya peta zona tetap bisa dipakai.
+ */
+async function muatZona(): Promise<{ layer: InfoLayerWms[]; meta: Meta | null }> {
+  try {
+    const { data, meta } = await api.peta.layer();
+    return { layer: data.layer, meta };
+  } catch {
+    return { layer: daftarLayerCadangan().layer, meta: null };
+  }
+}
+
+const LAYER_AWAL = daftarLayerCadangan().layer;
+
 const LAPISAN: { kunci: Lapisan; label: string; Ikon: typeof Mountain | typeof IkonLongsor }[] = [
   { kunci: "gunung", label: "Gunung api", Ikon: Mountain },
   { kunci: "gempa", label: "Gempa bumi", Ikon: Activity },
@@ -81,6 +99,52 @@ export function PetaRisiko() {
   const gps = useGps(useCallback((t: Titik) => setTitikSaya(t), []));
   const [posisi, setPosisi] = useState<{ x: number; y: number } | null>(null);
   const kendali = useRef<PetaLeaflet | null>(null);
+  const zona = useData(muatZona, "peta-risiko:zona");
+  const [zonaPilihan, setZonaPilihan] = useState<IdLayerWms[] | null>(null);
+  /** Lapisan yang diganti karena ubinnya gagal, mis. prakiraan bulan ini belum terbit → bulan lalu. */
+  const [gantiZona, setGantiZona] = useState<Record<string, InfoLayerWms>>({});
+  const [inspeksi, setInspeksi] = useState<Titik | null>(null);
+  const [rute, setRute] = useState<HasilTitikAman | null>(null);
+
+  // Selama memuat, daftar cadangan (isi sama) sudah tampil di HTML awal agar samping tidak melompat (CLS).
+  const daftarZona = useMemo(
+    () =>
+      (zona.status === "berhasil" ? zona.hasil.layer : LAYER_AWAL).map((l) => gantiZona[l.namaLayer] ?? l),
+    [zona, gantiZona],
+  );
+  const zonaAktifId = zonaPilihan ?? daftarZona.filter((l) => l.defaultAktif).map((l) => l.id);
+  const zonaAktif = daftarZona.filter((l) => zonaAktifId.includes(l.id));
+  const zonaPengganti = Object.values(gantiZona)[0] ?? null;
+  const zonaTerlaluJauh = zonaAktif.length > 0 && (batas?.zoom ?? 0) < ZOOM_MIN_WMS;
+
+  function ubahZona(id: IdLayerWms) {
+    setZonaPilihan(zonaAktifId.includes(id) ? zonaAktifId.filter((x) => x !== id) : [...zonaAktifId, id]);
+  }
+
+  const zonaGagal = useCallback(
+    (namaLayer: string) => {
+      const asli = daftarZona.find((l) => l.namaLayer === namaLayer);
+      const pengganti = asli ? prakiraanBulanLalu(asli) : null;
+      // Hanya mundur satu bulan, dan hanya untuk lapisan prakiraan.
+      if (!asli || !pengganti || zonaPengganti) return;
+      setGantiZona({ [namaLayer]: pengganti });
+    },
+    [daftarZona, zonaPengganti],
+  );
+
+  const klikPeta = useCallback(
+    (t: Titik | null) => {
+      setRute(null);
+      // Klik peta memeriksa zona hanya bila ada lapisan zona menyala; selain itu klik sekadar menutup kartu.
+      setInspeksi(t && zonaAktif.length > 0 ? t : null);
+    },
+    [zonaAktif.length],
+  );
+
+  function tutupInspeksi() {
+    setInspeksi(null);
+    setRute(null);
+  }
 
   const semua = data.status === "berhasil" ? data.hasil.titik : null;
 
@@ -195,6 +259,47 @@ export function PetaRisiko() {
           </ul>
         </section>
 
+        <section className={css.kelompok} aria-labelledby="judul-zona">
+          <h2 id="judul-zona" className={css.alis}>
+            Zona resmi PVMBG
+          </h2>
+          <p className={css.ketZona}>
+            Peta zona resmi dari GeoServer PVMBG. Ketuk satu titik di peta untuk membaca zonanya.
+          </p>
+          <ul className={css.lapisan}>
+            {daftarZona.map((l) => {
+              const nyala = zonaAktifId.includes(l.id);
+              return (
+                <li key={l.id} className={css.barisZona}>
+                  <Layers size={20} aria-hidden="true" />
+                  <span className={css.lapisanTeks}>
+                    <span id={`zona-${l.id}`} className={css.lapisanNama}>
+                      {l.judul}
+                    </span>
+                    <span className={css.lapisanKet}>{l.ringkasan}</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={nyala}
+                    aria-labelledby={`zona-${l.id}`}
+                    className={css.sakelar}
+                    onClick={() => ubahZona(l.id)}
+                  >
+                    <span aria-hidden="true" />
+                  </button>
+                  {nyala && <Legenda l={l} />}
+                </li>
+              );
+            })}
+          </ul>
+          {zonaPengganti && (
+            <p className={css.ketZona}>
+              Prakiraan bulan ini belum terbit di GeoServer PVMBG; yang tampil {zonaPengganti.judul}.
+            </p>
+          )}
+        </section>
+
         <section className={css.kelompok} aria-labelledby="judul-level">
           <h2 id="judul-level" className={css.alis}>
             Level gunung api
@@ -239,8 +344,8 @@ export function PetaRisiko() {
         </section>
 
         <p className={css.catatanZona}>
-          Zona rawan (KRB dan kerentanan gerakan tanah) belum ditampilkan sebagai lapisan peta. Untuk zona di titik Anda,
-          pakai <Link href="/cek-lokasi">Cek Lokasi</Link>.
+          Ingin tahu zona di rumah Anda? Pakai <Link href="/cek-lokasi">Cek Lokasi</Link>, atau nyalakan lapisan zona
+          lalu ketuk titiknya di peta.
         </p>
       </aside>
 
@@ -254,7 +359,19 @@ export function PetaRisiko() {
             onBatas={setBatas}
             onPosisi={setPosisi}
             kendali={kendali}
+            zona={zonaAktif}
+            onZonaGagal={zonaGagal}
+            onKlikPeta={klikPeta}
+            inspeksi={inspeksi}
+            rute={rute}
           />
+          {zonaTerlaluJauh && (
+            <p className={css.pesanZona} role="status">
+              Perbesar peta untuk melihat lapisan zona. Zona dimuat mulai tingkat kabupaten agar hemat permintaan ke
+              server PVMBG.
+            </p>
+          )}
+          {inspeksi && !dipilih && <KartuZona key={`${inspeksi.lat},${inspeksi.lng}`} titik={inspeksi} onRute={setRute} onTutup={tutupInspeksi} />}
           {dipilih && <KartuTerpilih t={dipilih} posisi={posisi} diperbarui={diperbarui} onTutup={() => setTerpilih(null)} />}
         </div>
 
@@ -329,6 +446,15 @@ export function PetaRisiko() {
               </li>
             </ul>
           </div>
+          {zonaAktif.length > 0 && (
+            <p className={css.atribusiZona}>
+              Lapisan zona: {zonaAktif.map((l) => l.judul).join(", ")}. Sumber: MAGMA Indonesia, PVMBG (GeoServer publik)
+              {zona.status === "berhasil" && zona.hasil.meta?.diperbaruiSumber
+                ? ` · diperbarui ${waktuLengkap(zona.hasil.meta.diperbaruiSumber)}`
+                : ""}
+              .
+            </p>
+          )}
           {meta && (
             <div className={css.atribusi}>
               <Database size={18} aria-hidden="true" />
@@ -386,5 +512,22 @@ function KartuTerpilih({ t, posisi, diperbarui, onTutup }: PropsKartu) {
         </Link>
       )}
     </section>
+  );
+}
+
+/** Gambar legenda resmi (GetLegendGraphic lewat proxy backend). Bila belum tersedia, disembunyikan. */
+function Legenda({ l }: { l: InfoLayerWms }) {
+  const [gagal, setGagal] = useState(false);
+  if (gagal) return null;
+  return (
+    // Legenda berupa PNG dari GeoServer dengan ukuran tak tentu; next/image tidak membantu di sini.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={css.gambarLegenda}
+      src={l.legendaUrl}
+      alt={`Legenda ${l.judul}`}
+      loading="lazy"
+      onError={() => setGagal(true)}
+    />
   );
 }

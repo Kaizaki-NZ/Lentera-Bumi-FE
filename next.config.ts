@@ -20,8 +20,11 @@ function tolakTiruanDiProduksi(phase: string) {
 }
 
 /**
- * Content-Security-Policy halaman. Gambar MAGMA selalu lewat proxy /api/gambar (KONTRAK §3.6),
- * jadi satu-satunya host luar adalah ubin OpenStreetMap.
+ * Content-Security-Policy halaman. Gambar MAGMA selalu lewat proxy /api/gambar (KONTRAK §3.6).
+ * Host luar hanya dua, dan hanya untuk gambar:
+ * - ubin OpenStreetMap;
+ * - ubin WMS publik PVMBG (vsi.esdm.go.id, kontrak v0.4). Panitia mengizinkan Leaflet memanggilnya langsung
+ *   agar beban ubin tersebar ke IP warga, bukan menumpuk di IP server kita. connect-src tetap 'self'.
  *
  * script-src masih memakai 'unsafe-inline' karena Next.js menyisipkan skrip inline (data RSC).
  * Pengganti yang lebih ketat adalah nonce per permintaan, tetapi itu memaksa semua halaman dirender
@@ -38,7 +41,7 @@ function cspHalaman(pengembangan: boolean) {
       ...(pengembangan ? ["'unsafe-eval'"] : []),
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org"],
+    "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org", "https://vsi.esdm.go.id"],
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...(pengembangan ? ["ws:"] : [])],
     "worker-src": ["'self'"],

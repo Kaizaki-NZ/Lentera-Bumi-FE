@@ -30,6 +30,8 @@ const HEADER_RESPONS = [
   "content-security-policy",
   "referrer-policy",
   "cross-origin-resource-policy",
+  // Waktu terbit lapisan peta PVMBG pada gambar legenda WMS (kontrak v0.4).
+  "x-diperbarui-sumber",
 ];
 
 /** Body terbesar yang dikirim FE (cek lokasi, langganan push) jauh di bawah ini. */

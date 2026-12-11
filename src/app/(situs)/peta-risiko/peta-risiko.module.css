@@ -245,12 +245,13 @@
 
 /* Daftar di tampilan ini */
 
+/* Samping kini memuat lapisan zona, jadi ia sendiri yang digulir. Daftar tidak boleh menyusut di bawah
+   isinya (dulu menimpa catatan di bawahnya); daftar panjang digulir di dalam batas tingginya sendiri. */
 .kelompokDaftar {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  min-height: 0;
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .daftar {
@@ -259,6 +260,7 @@
   list-style: none;
   overflow-y: auto;
   min-height: 0;
+  max-height: min(28rem, 60dvh);
 }
 
 .baris {
@@ -688,4 +690,96 @@
   .tata[data-tampilan="daftar"] .kanvas { min-height: 0; }
   .tata[data-tampilan="daftar"] .daftarKanvas { position: static; padding: 72px 16px 16px; }
   .tata[data-tampilan="daftar"] .bawah { position: static; padding: 0 16px 16px; }
+}
+
+/* ───── Zona resmi PVMBG (WMS, kontrak v0.4) ───── */
+
+.ketZona {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Baris zona memakai grid .lapisan li; legenda turun ke baris sendiri selebar penuh. */
+.lapisan li.barisZona { row-gap: var(--space-2); }
+
+.gambarLegenda {
+  grid-column: 2 / -1;
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-s);
+  background: var(--surface-card);
+}
+
+.pesanZona {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 1000;
+  translate: -50% 0;
+  width: min(26rem, calc(100% - 7rem));
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-ink);
+  color: var(--text-on-dark);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 899px) {
+  .pesanZona { top: 124px; width: calc(100% - 32px); }
+}
+
+/* Di atas legenda (z-index 1000) karena kartu ini bisa tinggi; isinya digulir sendiri. */
+.kartu.kartuZona {
+  z-index: 1001;
+  width: min(360px, calc(100% - 48px));
+  max-height: calc(100% - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 599px) {
+  .kartu.kartuZona {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-height: 70%;
+  }
+}
+
+.daftarZona {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+.daftarZona > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.daftarZona dt { color: var(--text-secondary); }
+.daftarZona dd { margin: 0; font-weight: 600; }
+
+.atribusiZona {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }

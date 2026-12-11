@@ -1,9 +1,10 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import type { CircleMarker, LatLngBoundsExpression, Layer, Map as PetaLeaflet, Marker } from "leaflet";
+import type { CircleMarker, LatLngBoundsExpression, Layer, Map as PetaLeaflet, Marker, TileLayer } from "leaflet";
 import { type RefObject, useEffect, useRef } from "react";
-import type { Titik } from "@/kontrak";
+import { type HasilTitikAman, type InfoLayerWms, type Titik, TitikSchema } from "@/kontrak";
+import { opsiWmsSopan, token } from "@/klien/peta-leaflet";
 import type { TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
 
@@ -13,7 +14,10 @@ const DARATAN: LatLngBoundsExpression = [
   [6.38, 139.76],
 ];
 
-export type Batas = { selatan: number; barat: number; utara: number; timur: number };
+export type Batas = { selatan: number; barat: number; utara: number; timur: number; zoom: number };
+
+/** Ubin gagal sebanyak ini berturut-turut dianggap lapisan belum terbit (mis. prakiraan bulan berjalan). */
+const AMBANG_GAGAL_UBIN = 4;
 
 type Props = {
   titik: TitikPeta[];
@@ -25,19 +29,37 @@ type Props = {
   onPosisi: (posisi: { x: number; y: number } | null) => void;
   /** Diisi objek peta Leaflet, agar tombol perbesar/perkecil di luar komponen bisa memakainya. */
   kendali: RefObject<PetaLeaflet | null>;
+  /** Lapisan zona WMS PVMBG yang sedang dinyalakan. */
+  zona: InfoLayerWms[];
+  /** Lapisan zona yang ubinnya terus gagal dimuat. */
+  onZonaGagal: (namaLayer: string) => void;
+  /** Klik di area kosong peta. Titik hanya dilaporkan bila di dalam wilayah Indonesia. */
+  onKlikPeta: (titik: Titik | null) => void;
+  /** Titik yang sedang diperiksa zonanya, hanya di memori. */
+  inspeksi: Titik | null;
+  /** Rute ke titik aman dari titik inspeksi. */
+  rute: HasilTitikAman | null;
 };
-
-/** Warna diambil dari token CSS agar sama dengan label level di seluruh situs. */
-function token(nama: string) {
-  return getComputedStyle(document.documentElement).getPropertyValue(nama).trim();
-}
 
 /**
  * Peta Leaflet dengan basemap OpenStreetMap (PRD R14).
  * Leaflet menyentuh `window` saat dimuat, jadi diimpor di dalam efek, hanya di browser.
  * Penanda tidak bisa difokus keyboard; daftar di samping adalah padanannya.
  */
-export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, kendali }: Props) {
+export function Peta({
+  titik,
+  terpilih,
+  titikSaya,
+  onPilih,
+  onBatas,
+  onPosisi,
+  kendali,
+  zona,
+  onZonaGagal,
+  onKlikPeta,
+  inspeksi,
+  rute,
+}: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const peta = useRef<PetaLeaflet | null>(null);
   const lapisan = useRef<Layer[]>([]);
@@ -47,12 +69,18 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, k
   const onPilihTerbaru = useRef(onPilih);
   const onBatasTerbaru = useRef(onBatas);
   const onPosisiTerbaru = useRef(onPosisi);
+  const onKlikTerbaru = useRef(onKlikPeta);
+  const onZonaGagalTerbaru = useRef(onZonaGagal);
   const terpilihTerbaru = useRef(terpilih);
+  const lapisanZona = useRef(new Map<string, TileLayer.WMS>());
+  const lapisanInspeksi = useRef<Layer[]>([]);
 
   useEffect(() => {
     onPilihTerbaru.current = onPilih;
     onBatasTerbaru.current = onBatas;
     onPosisiTerbaru.current = onPosisi;
+    onKlikTerbaru.current = onKlikPeta;
+    onZonaGagalTerbaru.current = onZonaGagal;
     terpilihTerbaru.current = terpilih;
   });
 
@@ -83,16 +111,29 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, k
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(p);
+      // Panel sendiri untuk zona PVMBG: di atas ubin dasar, di bawah penanda, dan tidak ikut filter warna
+      // ubin dasar, supaya warna legenda resmi tetap sama dengan gambar legendanya.
+      p.createPane("zona").style.zIndex = "250";
       p.attributionControl.setPrefix(false);
       p.on("move zoom", () => laporPosisi.current());
       kendali.current = p;
 
       const laporBatas = () => {
         const b = p.getBounds();
-        onBatasTerbaru.current({ selatan: b.getSouth(), barat: b.getWest(), utara: b.getNorth(), timur: b.getEast() });
+        onBatasTerbaru.current({
+          selatan: b.getSouth(),
+          barat: b.getWest(),
+          utara: b.getNorth(),
+          timur: b.getEast(),
+          zoom: p.getZoom(),
+        });
       };
       p.on("moveend", laporBatas);
-      p.on("click", () => onPilihTerbaru.current(null));
+      p.on("click", (e) => {
+        onPilihTerbaru.current(null);
+        const t = TitikSchema.safeParse({ lat: e.latlng.lat, lng: e.latlng.lng });
+        onKlikTerbaru.current(t.success ? t.data : null);
+      });
       peta.current = p;
       laporBatas();
       // Pemicu efek penanda setelah peta siap.
@@ -209,6 +250,104 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, k
     laporPosisi.current();
   }, [terpilih]);
 
+  // Lapisan zona WMS PVMBG: ubin diambil langsung dari GeoServer publik ESDM dengan opsi hemat permintaan.
+  const kunciZona = zona.map((z) => z.namaLayer).join("|");
+  useEffect(() => {
+    const el = wadah.current;
+    if (!el) return;
+    let batal = false;
+    const pasang = () =>
+      void import("leaflet").then((L) => {
+        const p = peta.current;
+        if (batal || !p) return;
+        const ingin = new Map(zona.map((z) => [z.namaLayer, z]));
+        for (const [nama, l] of lapisanZona.current) {
+          if (!ingin.has(nama)) {
+            l.remove();
+            lapisanZona.current.delete(nama);
+          }
+        }
+        for (const [nama, z] of ingin) {
+          if (lapisanZona.current.has(nama)) continue;
+          let gagalBeruntun = 0;
+          const l = L.tileLayer.wms(z.wmsUrlPublik, { ...opsiWmsSopan, layers: nama, pane: "zona" });
+          l.on("tileload", () => {
+            gagalBeruntun = 0;
+          });
+          l.on("tileerror", () => {
+            gagalBeruntun += 1;
+            if (gagalBeruntun === AMBANG_GAGAL_UBIN) onZonaGagalTerbaru.current(nama);
+          });
+          l.addTo(p);
+          lapisanZona.current.set(nama, l);
+        }
+      });
+    pasang();
+    el.addEventListener("peta-siap", pasang);
+    return () => {
+      batal = true;
+      el.removeEventListener("peta-siap", pasang);
+    };
+    // kunciZona mewakili isi `zona`; objeknya sendiri berganti tiap render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kunciZona]);
+
+  // Titik inspeksi dan rute ke titik aman.
+  useEffect(() => {
+    const el = wadah.current;
+    if (!el) return;
+    let batal = false;
+    const gambar = () =>
+      void import("leaflet").then((L) => {
+        const p = peta.current;
+        if (batal || !p) return;
+        lapisanInspeksi.current.forEach((l) => l.remove());
+        lapisanInspeksi.current = [];
+        if (!inspeksi) return;
+        const brand = token("--brand-primary");
+        const tinta = token("--surface-ink");
+        const kartu = token("--surface-card");
+        const baru: Layer[] = [
+          L.circleMarker([inspeksi.lat, inspeksi.lng], {
+            radius: 8,
+            color: kartu,
+            weight: 3,
+            fillColor: tinta,
+            fillOpacity: 1,
+            interactive: false,
+          }),
+        ];
+        if (rute) {
+          const garis = rute.ruteUtama.geometri.map(([lng, lat]) => L.latLng(lat, lng));
+          const tujuan = rute.tujuanUtama.titik;
+          const lurus = rute.ruteUtama.sumberRouting === "garis-kompas";
+          const polyline = L.polyline(
+            garis.length > 1 ? garis : [L.latLng(inspeksi.lat, inspeksi.lng), L.latLng(tujuan.lat, tujuan.lng)],
+            { color: brand, weight: 5, opacity: 0.9, dashArray: lurus ? "8 8" : undefined, interactive: false },
+          );
+          const label = document.createElement("span");
+          label.textContent = rute.tujuanUtama.nama;
+          const titikTujuan = L.circleMarker([tujuan.lat, tujuan.lng], {
+            radius: 10,
+            color: kartu,
+            weight: 3,
+            fillColor: brand,
+            fillOpacity: 1,
+          }).bindTooltip(label, { permanent: true, direction: "top", offset: [0, -10] });
+          baru.push(polyline, titikTujuan);
+          p.flyToBounds(polyline.getBounds().pad(0.4), { duration: 0.6, maxZoom: 14 });
+        }
+        baru.forEach((l) => l.addTo(p));
+        lapisanInspeksi.current = baru;
+      });
+    gambar();
+    el.addEventListener("peta-siap", gambar);
+    return () => {
+      batal = true;
+      el.removeEventListener("peta-siap", gambar);
+    };
+  }, [inspeksi, rute]);
+
   // Titik GPS warga: hanya di memori, hanya untuk memusatkan peta.
   useEffect(() => {
     let batal = false;
@@ -239,7 +378,7 @@ export function Peta({ titik, terpilih, titikSaya, onPilih, onBatas, onPosisi, k
       ref={wadah}
       className={css.peta}
       role="region"
-      aria-label="Peta Indonesia dengan penanda gunung api, gempa, dan gerakan tanah. Daftar yang sama ada di samping."
+      aria-label="Peta Indonesia dengan penanda gunung api, gempa, gerakan tanah, dan lapisan zona resmi PVMBG. Daftar yang sama ada di samping."
     />
   );
 }

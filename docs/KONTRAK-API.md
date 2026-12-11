@@ -360,6 +360,103 @@ type PesanPush = {
 };
 ```
 
+### 3.8 Statistik dan mawar abu (v0.3)
+
+**`GET /api/statistik?periode=7`** → `Respons<Statistik>` (periode 1–365 hari, cache 1 jam)
+
+**`GET /api/gunung-api/{kode}/mawar-abu`** → `Respons<MawarAbu>` (VONA satu tahun terakhir, cache 24 jam)
+
+```ts
+type Statistik = { periodeHari: number; var: number; ven: number; vona: number };
+
+type MawarAbu = {
+  kode: string; nama: string;
+  periodeMulai: string; periodeSelesai: string;   // "2025-12-11", UTC
+  totalVona: number;
+  distribusiArah: { arah: string; jumlah: number }[];   // 8 mata angin atau "Tidak Tercatat"
+  distribusiWarna: { warna: "GREEN" | "YELLOW" | "ORANGE" | "RED"; jumlah: number }[];
+};
+```
+
+Mawar abu adalah catatan sejarah. Frontend menyebutnya "arah sebaran abu tercatat", tidak pernah sebagai prakiraan arah abu berikutnya.
+
+### 3.9 Peta zona resmi PVMBG (v0.4)
+
+**`GET /api/peta/layer`** → `Respons<DaftarLayerWms>`
+
+Tujuh lapisan WMS resmi di workspace `pmbgi` (dikonfirmasi panitia, 11 Des 2026): `KRB_GA_2023_KSP`, `ga_rek`, `zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `peta_potensi_tsunami_indonesia`, dan `prakiraan_{tahun}_{bulan}` (bulan tanpa nol di depan).
+
+```ts
+type InfoLayerWms = {
+  id: "krb-gunung-api" | "rekomendasi-gunung-api" | "zkgt" | "krb-gempa" | "krb-tsunami" | "potensi-tsunami" | "prakiraan-gerakan-tanah";
+  namaLayer: string;          // "pmbgi:..." persis nama GeoServer
+  judul: string;
+  kategori: "gunung-api" | "gerakan-tanah" | "gempa" | "tsunami";
+  ringkasan: string;          // satu kalimat bahasa warga
+  wmsUrlPublik: "https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms";
+  wmsUrlProxy: "/api/peta/wms";
+  legendaUrl: string;         // "/api/peta/wms?request=GetLegendGraphic&layer=pmbgi:..."
+  defaultAktif: boolean;
+};
+
+type DaftarLayerWms = {
+  versiWms: "1.1.1"; srs: "EPSG:3857";
+  modeDisarankan: "direct-leaflet-getmap";
+  layer: InfoLayerWms[];
+};
+```
+
+**`GET /api/peta/wms?request=GetLegendGraphic&layer=pmbgi:...`** → `image/png`, cache 24 jam di backend. Backend menolak `GetCapabilities`, layer tanpa workspace, dan layer di luar tujuh lapisan di atas.
+
+Cara frontend memakainya:
+
+- **Ubin `GetMap` diambil langsung oleh Leaflet dari `wmsUrlPublik`** (disetujui panitia), supaya beban ubin tersebar ke IP warga dan IP server tidak berisiko diblokir CSIRT ESDM. Host itu hanya ditambahkan ke `img-src` CSP; `connect-src` tetap `'self'`.
+- Opsi hemat permintaan: `updateWhenIdle: true`, `updateWhenZooming: false`, `keepBuffer: 1`, `tiled: true`, `minZoom: 6`.
+- Bila `GET /api/peta/layer` gagal, frontend memakai daftar yang sama di `src/klien/lapisan-wms.ts`. Bila ubin prakiraan bulan berjalan terus gagal, frontend mundur satu bulan dan menyebutnya.
+- **Inspeksi titik memakai `POST /api/cek-lokasi`, bukan `GetFeatureInfo`.** `GetFeatureInfo` membawa koordinat di query string, sedangkan koordinat titik peta tidak boleh masuk URL (PRD R4).
+
+### 3.10 Jalur ke titik aman (v0.4)
+
+**`POST /api/evakuasi/titik-aman`** → `Respons<HasilTitikAman>`
+
+Koordinat hanya di body. Backend menjawab dengan `Cache-Control: no-store` dan tidak menyimpan, mencatat, atau meng-cache koordinat, sama seperti `POST /api/cek-lokasi`. Fitur ini disetujui panitia sebagai data baru yang tidak mengubah makna zona bahaya; isinya bukan prakiraan.
+
+```ts
+type PermintaanTitikAman = { lat: number; lng: number; mode?: "kendaraan" | "jalan-kaki" };  // default "kendaraan"
+
+type TitikAmanKandidat = {
+  nama: string;
+  jenis: "lapangan" | "balai-desa" | "sekolah" | "fasilitas-kesehatan" | "tempat-ibadah" | "titik-luar-zona";
+  titik: { lat: number; lng: number };
+  jarakGarisLurusKm: number;
+  arahKompas: string;              // "Tenggara"
+  derajatKompas: number;           // 0..359 dari utara
+  terverifikasiAmanMagma: boolean; // tujuan sudah dicek ulang ke my-location MAGMA
+  ringkasanZonaTujuan: string;
+};
+
+type RuteEvakuasi = {
+  sumberRouting: "OSRM (OpenStreetMap)" | "garis-kompas";
+  mode: "kendaraan" | "jalan-kaki";
+  jarakKm: number;
+  estimasiMenit: number | null;
+  geometri: [number, number][];    // [lng, lat]
+};
+
+type HasilTitikAman = {
+  asalDalamZonaBahaya: boolean;
+  bahayaAsal: string[];            // salinan status resmi di titik asal
+  arahAbuAktif: null | { gunung: string; arah: string; kodeWarnaPenerbangan: "GREEN" | "YELLOW" | "ORANGE" | "RED"; terbit: string };
+  sektorAman: { arahUtama: string; derajat: number; alasan: string };
+  tujuanUtama: TitikAmanKandidat;
+  ruteUtama: RuteEvakuasi;
+  alternatif: TitikAmanKandidat[]; // maks. 2
+  peringatan: string;              // wajib ditampilkan: bukan jalur evakuasi resmi BPBD/BNPB
+};
+```
+
+Frontend menampilkan `peringatan` apa adanya, sumber rute (OSRM dan data jalan OpenStreetMap, ODbL), dan atribusi MAGMA. Kartu Siaga Keluarga yang dibuat dari hasil ini tidak memuat koordinat.
+
 ## 4. Hal yang diurus frontend (tidak dikirim backend)
 
 - Teks penjelasan warga ("Apa artinya", langkah siaga). Teks ini statis dan bukan data MAGMA.
@@ -397,3 +494,4 @@ Service worker juga menilai kesegaran di sisi klien saat offline, memakai `meta.
 | 0.2.3 | 10 Des 2026 | Hasil uji dengan data asli: `kerentanan` gerakan tanah ditegaskan berisi tingkat singkat dari sumber atau `null`, bukan kutipan laporan. Bentuk field dan JSON Schema tidak berubah. |
 | 0.3 | 11 Des 2026 | Frontend mulai memakai dua endpoint tambahan backend: `GET /api/gunung-api/{kode}/tren-gempa` dan `GET /api/gunung-api/{kode}/kamera`. Dua JSON Schema baru. Endpoint v0.2 tidak berubah. |
 | 0.3.1 | 11 Des 2026 | Frontend memakai `GET /api/kabar-terbaru` (hanya `letusanTerbaru`), `GET /api/laporan-khusus` dan `GET /api/laporan-khusus/{route}` untuk Kabar bencana. Tiga JSON Schema baru; endpoint lain tidak berubah. |
+| 0.4 | 11 Des 2026 | Frontend memakai `GET /api/statistik` dan `GET /api/gunung-api/{kode}/mawar-abu` (v0.3, §3.8). Tiga endpoint baru: `GET /api/peta/layer`, `GET /api/peta/wms` (legenda), dan `POST /api/evakuasi/titik-aman` (§3.9–3.10). Lima JSON Schema baru. Endpoint lain tidak berubah. |

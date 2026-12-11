@@ -35,6 +35,11 @@ const skema: Record<string, z.ZodType> = {
   "GET.kabar-terbaru": k.respons(k.KabarTerbaruSchema),
   "GET.laporan-khusus": k.respons(k.berhalaman(k.LaporanKhususRingkasSchema)),
   "GET.laporan-khusus.route": k.respons(k.LaporanKhususSchema),
+  "GET.gunung-api.kode.mawar-abu": k.respons(k.MawarAbuSchema),
+  "GET.statistik": k.respons(k.StatistikSchema),
+  "GET.peta.layer": k.respons(k.DaftarLayerWmsSchema),
+  "POST.evakuasi.titik-aman.body": k.PermintaanTitikAmanSchema,
+  "POST.evakuasi.titik-aman": k.respons(k.HasilTitikAmanSchema),
 };
 
 const tujuan = join(import.meta.dirname, "..", "docs", "kontrak");

@@ -579,3 +579,48 @@
   margin-top: var(--space-2);
   padding: 0;
 }
+
+/* ───── Jalur ke titik aman + Kartu Siaga (kontrak v0.4) ───── */
+
+.evakuasi {
+  display: grid;
+  gap: var(--space-4);
+  scroll-margin-top: 96px;
+}
+
+@media (min-width: 960px) {
+  .evakuasi[data-ada-rute] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+.teksSiaga {
+  margin: 0;
+  max-height: 18rem;
+  overflow: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--surface-sand);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.aksiSiaga {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.aksiSiaga .tombolUtama,
+.aksiSiaga .tombolKedua {
+  justify-self: auto;
+  text-decoration: none;
+}
+
+.aksi a.tombolTerang { text-decoration: none; }
+
+.pemilihMenunggu { min-height: 100dvh; }

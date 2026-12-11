@@ -13,6 +13,7 @@ import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { HtmlAman } from "@/komponen/HtmlAman";
 import { waktuLengkap } from "../../beranda/data";
 import css from "./detail.module.css";
+import { MawarAbu } from "./MawarAbu";
 import { KameraPengamatan } from "./PengamatanLanjut";
 
 const KODE_SAH = /^[A-Z0-9]{2,6}$/;
@@ -261,6 +262,7 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
           </div>
 
           {g.kode && <KameraPengamatan kode={g.kode} />}
+          {g.kode && <MawarAbu kode={g.kode} />}
 
           {(g.letusanTerakhir || g.vonaTerakhir || khusus.length > 0) && (
             <div className={css.kartuDua}>
@@ -584,7 +586,7 @@ function TombolBagikan({ nama }: { nama: string }) {
 
 function Kerangka() {
   return (
-    <div className={css.halamanSempit} aria-busy="true" aria-label="Memuat data gunung api">
+    <div className={`${css.halamanSempit} ${css.kerangkaHalaman}`} aria-busy="true" aria-label="Memuat data gunung api">
       <div className={`${css.kerangka} ${css.kerangkaLabel}`} />
       <div className={`${css.kerangka} ${css.kerangkaJudul}`} />
       <div className={`${css.kerangka} ${css.kerangkaBaris}`} />

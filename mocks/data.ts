@@ -9,10 +9,15 @@ import type {
   GunungApiRingkas,
   HasilCekTitik,
   HasilCekWilayah,
+  HasilTitikAman,
   Kamera,
   Langganan,
+  MawarAbu,
   Meta,
+  ModeRute,
+  Statistik,
   TanggapanGerakanTanah,
+  Titik,
   TrenGempa,
   Wilayah,
 } from "@/kontrak";
@@ -403,4 +408,100 @@ export const laporanKhususDetailTiruan = {
   lampiran: [],
   peta: [],
   gambar: [],
+};
+
+/* ───────────── Kontrak v0.3 (statistik, mawar abu) dan v0.4 (peta, titik aman) ───────────── */
+
+export const statistikTiruan = (periodeHari: number): Statistik => ({ periodeHari, var: 412, ven: 9, vona: 37 });
+
+export const mawarAbu = (kode: string): MawarAbu | null => {
+  const g = daftarGunungApi.find((x) => x.kode === kode);
+  if (!g) return null;
+  return {
+    kode,
+    nama: g.nama,
+    periodeMulai: "2025-12-11",
+    periodeSelesai: "2026-12-11",
+    totalVona: 37,
+    distribusiArah: [
+      { arah: "Barat Daya", jumlah: 14 },
+      { arah: "Barat", jumlah: 9 },
+      { arah: "Selatan", jumlah: 6 },
+      { arah: "Barat Laut", jumlah: 3 },
+      { arah: "Timur", jumlah: 1 },
+      { arah: "Tidak Tercatat", jumlah: 4 },
+    ],
+    distribusiWarna: [
+      { warna: "GREEN", jumlah: 2 },
+      { warna: "YELLOW", jumlah: 4 },
+      { warna: "ORANGE", jumlah: 29 },
+      { warna: "RED", jumlah: 2 },
+    ],
+  };
+};
+
+/** Titik aman tiruan: tujuan dihitung dari titik asal supaya garis rute selalu tampil di dekatnya. */
+export const titikAmanTiruan = (asal: Titik, mode: ModeRute = "kendaraan"): HasilTitikAman => {
+  const tujuan = { lat: asal.lat - 0.072, lng: asal.lng + 0.031 };
+  const alt1 = { lat: asal.lat - 0.081, lng: asal.lng - 0.012 };
+  const alt2 = { lat: asal.lat - 0.055, lng: asal.lng + 0.064 };
+  const jalanKaki = mode === "jalan-kaki";
+  return {
+    asalDalamZonaBahaya: true,
+    bahayaAsal: ["KRB II Merapi", "Kerentanan Gerakan Tanah Tinggi"],
+    arahAbuAktif: { gunung: "Merapi", arah: "Barat Daya", kodeWarnaPenerbangan: "ORANGE", terbit: "2026-12-10T05:12:00+07:00" },
+    sektorAman: {
+      arahUtama: "Selatan hingga Tenggara",
+      derajat: 160,
+      alasan: "Menjauhi puncak Merapi (di utara titik ini) dan tidak searah sebaran abu VONA terbaru ke barat daya. (data tiruan)",
+    },
+    tujuanUtama: {
+      nama: "Lapangan Desa Sumberharjo (tiruan)",
+      jenis: "lapangan",
+      titik: tujuan,
+      jarakGarisLurusKm: 8.6,
+      arahKompas: "Tenggara",
+      derajatKompas: 157,
+      terverifikasiAmanMagma: true,
+      ringkasanZonaTujuan: "Di luar KRB Gunung Api · Kerentanan Gerakan Tanah Rendah",
+    },
+    ruteUtama: {
+      sumberRouting: "OSRM (OpenStreetMap)",
+      mode,
+      jarakKm: jalanKaki ? 10.1 : 11.4,
+      estimasiMenit: jalanKaki ? 128 : 24,
+      geometri: [
+        [asal.lng, asal.lat],
+        [asal.lng + 0.004, asal.lat - 0.018],
+        [asal.lng + 0.017, asal.lat - 0.031],
+        [asal.lng + 0.021, asal.lat - 0.052],
+        [asal.lng + 0.028, asal.lat - 0.063],
+        [tujuan.lng, tujuan.lat],
+      ],
+    },
+    alternatif: [
+      {
+        nama: "Balai Desa Wukirsari (tiruan)",
+        jenis: "balai-desa",
+        titik: alt1,
+        jarakGarisLurusKm: 9.0,
+        arahKompas: "Selatan",
+        derajatKompas: 188,
+        terverifikasiAmanMagma: true,
+        ringkasanZonaTujuan: "Di luar KRB Gunung Api",
+      },
+      {
+        nama: "Area luar zona bahaya, sektor tenggara",
+        jenis: "titik-luar-zona",
+        titik: alt2,
+        jarakGarisLurusKm: 9.4,
+        arahKompas: "Tenggara",
+        derajatKompas: 131,
+        terverifikasiAmanMagma: false,
+        ringkasanZonaTujuan: "Belum dicek ulang ke MAGMA",
+      },
+    ],
+    peringatan:
+      "Panduan navigasi pembantu untuk menjauhi zona bahaya tercatat PVMBG. Bukan jalur evakuasi resmi BPBD/BNPB; selalu ikuti rambu dan arahan petugas di lapangan.",
+  };
 };

@@ -11,7 +11,9 @@ Daftar sumber data, komponen pihak ketiga (SBOM), karya sendiri, dan penggunaan 
 | Tanggapan kejadian gerakan tanah | MAGMA Indonesia, PVMBG | Sama seperti di atas |
 | Zona KRB, kerentanan gerakan tanah, rawan gempa, zona tsunami, pemodelan | MAGMA Indonesia, PVMBG (Geohazard Location Awareness) | Data pemodelan (`volcano_advisory`) selalu ditandai sementara dan tidak disajikan sebagai KRB. |
 | Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) | Sama seperti di atas |
+| Peta zona resmi (KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, prakiraan gerakan tanah bulanan, KRB gempa bumi, KRB dan potensi tsunami) | MAGMA Indonesia, PVMBG (GeoServer WMS publik `vsi.esdm.go.id`, workspace `pmbgi`) | Ditampilkan apa adanya dengan legenda resmi. Ubin diambil langsung oleh browser warga dengan opsi hemat permintaan (lihat KONTRAK-API §3.9). |
 | Peta dasar | © kontributor OpenStreetMap | Data ODbL; ubin mengikuti kebijakan pemakaian ubin OSM |
+| Jalan dan fasilitas umum untuk jalur ke titik aman | © kontributor OpenStreetMap, lewat Overpass API dan OSRM (dipanggil backend) | Data ODbL. OSRM berlisensi BSD-2-Clause dan bisa di-host sendiri oleh PVMBG (`OSRM_BASE_URL` di backend). Jalur ini alat bantu, bukan jalur evakuasi resmi BPBD/BNPB. |
 
 Setiap tampilan data mencantumkan "MAGMA Indonesia, PVMBG", waktu terbit atau pembaruan, dan pernyataan bahwa Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Hanya backend yang memanggil MAGMA; frontend tidak pernah memanggilnya langsung.
 
@@ -22,6 +24,7 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 - Semua komponen runtime, frontend dan backend, berlisensi open source dengan lisensi yang jelas.
 - Tidak ada SDK proprietary. Backend memakai Supabase hanya sebagai PostgreSQL lewat driver `pg` standar, dan bisa dipindah ke PostgreSQL self-host (`postgres:16-alpine`) tanpa mengubah kode.
 - Tidak ada komponen GPL atau AGPL, tidak ada layanan AI/LLM saat aplikasi berjalan, dan tidak ada SDK Firebase/FCM. Push memakai Web Push VAPID standar.
+- `npm audit --omit=dev` frontend: 0 kerentanan (11 Des 2026).
 - `npm audit --omit=dev` backend: 0 kerentanan (laporan tim backend).
 
 ## 3. Frontend
@@ -31,12 +34,13 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 | Komponen | Versi | Sumber | Lisensi | Peran |
 | --- | --- | --- | --- | --- |
 | Node.js | 22 (image `node:22-alpine`) | https://nodejs.org | MIT | Runtime server Next.js |
-| Next.js | 16.5.1 | https://nextjs.org | MIT | Kerangka aplikasi, rewrites `/api/*` ke backend, header keamanan |
+| Next.js | 16.5.1 | https://nextjs.org | MIT | Kerangka aplikasi, proxy `/api/*` ke backend, header keamanan |
 | React, React DOM | 19.3.1 | https://react.dev | MIT | Antarmuka |
-| Leaflet | 1.9.4 | https://leafletjs.com | BSD-2-Clause | Peta Risiko dan pilih titik di peta |
+| Leaflet | 1.9.4 | https://leafletjs.com | BSD-2-Clause | Peta Risiko, lapisan WMS zona resmi, peta rute titik aman, dan pilih titik di peta |
 | Lucide (`lucide-react`) | 1.89.0 | https://lucide.dev | ISC | Ikon |
 | Zod | 4.6.7 | https://zod.dev | MIT | Skema kontrak API dan validasi respons |
 | Fraunces, Plus Jakarta Sans, IBM Plex Mono | lewat `next/font` | https://fonts.google.com | SIL Open Font License 1.1 | Huruf judul, isi, dan data; di-host sendiri saat build |
+| `caniuse-lite` | 1.0.30001832 | https://github.com/browserslist/caniuse-lite | CC-BY-4.0 | Data dukungan browser, dependensi tidak langsung Next.js (lewat browserslist); dipakai saat build |
 
 ### Alat pengembangan
 

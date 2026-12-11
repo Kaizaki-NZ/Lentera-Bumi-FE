@@ -5,11 +5,13 @@
 import { z } from "zod";
 import {
   BuatLanggananSchema,
+  DaftarLayerWmsSchema,
   GempaSchema,
   GunungApiDetailSchema,
   GunungApiRingkasSchema,
   HasilCekTitikSchema,
   HasilCekWilayahSchema,
+  HasilTitikAmanSchema,
   KabarTerbaruSchema,
   KameraSchema,
   KodeGalat,
@@ -17,7 +19,11 @@ import {
   LanggananSchema,
   LaporanKhususRingkasSchema,
   LaporanKhususSchema,
+  MawarAbuSchema,
+  type PermintaanTitikAman,
+  PermintaanTitikAmanSchema,
   RespGagalSchema,
+  StatistikSchema,
   TanggapanGerakanTanahSchema,
   Titik,
   TrenGempaSchema,
@@ -132,6 +138,23 @@ export const api = {
     /** Gambar kamera pengamatan terbaru; kosong bila gunung tidak punya kamera (kontrak v0.3). */
     kamera: (kode: string) =>
       ambil(`/api/gunung-api/${encodeURIComponent(kode)}/kamera`, respons(z.array(KameraSchema))),
+    /** Arah sebaran abu tercatat di VONA setahun terakhir (kontrak v0.3). Sejarah, bukan prakiraan. */
+    mawarAbu: (kode: string) =>
+      ambil(`/api/gunung-api/${encodeURIComponent(kode)}/mawar-abu`, respons(MawarAbuSchema)),
+  },
+  /** Jumlah laporan resmi (VAR, VEN, VONA) dalam `periode` hari terakhir (kontrak v0.3). */
+  statistik: (periode = 7) => ambil(`/api/statistik${qs({ periode })}`, respons(StatistikSchema)),
+  peta: {
+    /** Tujuh lapisan WMS resmi PVMBG (kontrak v0.4). */
+    layer: () => ambil("/api/peta/layer", respons(DaftarLayerWmsSchema)),
+  },
+  evakuasi: {
+    /** Koordinat hanya di body POST, sama seperti cek lokasi (kontrak v0.4). */
+    titikAman: (permintaan: PermintaanTitikAman) =>
+      ambil("/api/evakuasi/titik-aman", respons(HasilTitikAmanSchema), {
+        method: "POST",
+        body: JSON.stringify(PermintaanTitikAmanSchema.parse(permintaan)),
+      }),
   },
   gempa: {
     daftar: (halaman = 1) => ambil(`/api/gempa${qs({ halaman })}`, respons(berhalaman(GempaSchema))),

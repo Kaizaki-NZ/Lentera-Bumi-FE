@@ -333,3 +333,6 @@
 .kerangkaGrafik { height: 250px; }
 .nama:focus,
 .nama:focus-visible { outline: none; box-shadow: none; }
+
+/* Kerangka setinggi layar: kaki halaman tidak melompat saat data selesai dimuat (CLS). */
+.kerangkaHalaman { min-height: 100dvh; }

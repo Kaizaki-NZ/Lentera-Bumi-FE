@@ -3,6 +3,7 @@
  * Kembalikan objek berbentuk persis respons /api (docs/KONTRAK-API.md).
  */
 import * as d from "./data";
+import { daftarLayerCadangan } from "@/klien/lapisan-wms";
 
 type Penjawab = (cocok: RegExpMatchArray, url: URL, body: unknown) => unknown;
 
@@ -70,6 +71,20 @@ const rute: [string, RegExp, Penjawab][] = [
     if (decodeURIComponent(m[1]) !== d.laporanKhususTiruan.route)
       throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Kabar dengan alamat itu tidak ada.");
     return { data: d.laporanKhususDetailTiruan, meta: d.meta("2026-12-06T10:00:00+07:00") };
+  }],
+  ["GET", /^\/api\/gunung-api\/([^/]+)\/mawar-abu$/, (m) => {
+    const mawar = d.mawarAbu(decodeURIComponent(m[1]).toUpperCase());
+    if (!mawar) throw new GalatTiruan(404, "TIDAK_DITEMUKAN", "Gunung api dengan kode itu tidak ada di data MAGMA.");
+    return { data: mawar, meta: d.meta("2026-12-10T05:12:00+07:00") };
+  }],
+  ["GET", /^\/api\/statistik$/, (_, url) => ({
+    data: d.statistikTiruan(Number(url.searchParams.get("periode") ?? 7)),
+    meta: d.meta("2026-12-10T14:00:00+07:00"),
+  })],
+  ["GET", /^\/api\/peta\/layer$/, () => ({ data: daftarLayerCadangan(), meta: d.meta("2026-12-01T00:00:00+07:00") })],
+  ["POST", /^\/api\/evakuasi\/titik-aman$/, (_, __, body) => {
+    const b = body as { lat: number; lng: number; mode?: "kendaraan" | "jalan-kaki" };
+    return { data: d.titikAmanTiruan({ lat: b.lat, lng: b.lng }, b.mode), meta: d.meta("2026-12-10T14:00:00+07:00") };
   }],
   ["POST", /^\/api\/cek-lokasi$/, () => ({ data: d.cekTitikMerapi, meta: d.meta("2026-12-10T14:00:00+07:00") })],
 ];

@@ -10,3 +10,6 @@ export * from "./wilayah";
 export * from "./cek-lokasi";
 export * from "./push";
 export * from "./kabar";
+export * from "./statistik";
+export * from "./peta";
+export * from "./evakuasi";

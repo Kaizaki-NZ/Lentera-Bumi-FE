@@ -721,7 +721,10 @@
 
 .kerangkaWadah {
   display: grid;
+  align-content: start;
   gap: var(--space-3);
+  /* Setinggi layar agar kaki halaman tidak melompat saat data selesai dimuat (CLS). */
+  min-height: 100dvh;
 }
 
 .kerangka {
