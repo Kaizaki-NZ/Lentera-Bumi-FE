@@ -38,7 +38,11 @@ function bersihkan(html: string) {
         if (TAG_BOLEH.has(anak.tagName)) {
           const baru = document.createElement(anak.tagName.toLowerCase());
           salin(anak, baru);
-          tujuan.appendChild(baru);
+          // Paragraf berisi spasi, nbsp, atau karakter rusak (U+FFFD) dari sumber hanya menyisakan celah.
+          const kosong =
+            anak.tagName === "P" &&
+            !(baru.textContent ?? "").replace(/[\s\u00a0\ufffd]/g, "");
+          if (!kosong) tujuan.appendChild(baru);
         } else if (
           !["SCRIPT", "STYLE", "IFRAME", "OBJECT", "TEMPLATE"].includes(
             anak.tagName,

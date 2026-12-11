@@ -188,7 +188,8 @@
 .tabelKepala,
 .baris {
   display: grid;
-  grid-template-columns: 204px 284px 140px minmax(0, 1fr);
+  /* Lebar mengikuti kolom, bukan piksel tetap, supaya kolom Tanggapan tidak terdorong ke bawah kartu samping. */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.85fr);
   column-gap: 16px;
   align-items: center;
 }

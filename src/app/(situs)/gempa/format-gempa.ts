@@ -9,10 +9,20 @@ const SINGKATAN = new Set([
 
 /**
  * "38 km BaratDaya GARUT-JABAR" → "38 km Barat Daya Garut, JABAR".
- * Hanya merapikan huruf dan pemisah; kata dan angka dari sumber tidak diubah.
+ * Hanya merapikan huruf dan pemisah. Arah yang ditempel ke nama wilayah dipisah
+ * ("MALUKUBRTDAYA" → "Maluku Barat Daya"); kata dan angka lain dari sumber tidak diubah.
  */
 export function rapikanLokasi(teks: string) {
   return teks
+    .replace(/\b([A-Z]{4,}?)(BRTDAYA|BARATDAYA|BAGIANTIMUR|UTARA|SELATAN|TIMUR|BARAT|TENGAH|BRT)\b/g, (_, nama, arah) => {
+      const lengkap: Record<string, string> = {
+        BRTDAYA: "BARAT DAYA",
+        BARATDAYA: "BARAT DAYA",
+        BAGIANTIMUR: "BAGIAN TIMUR",
+        BRT: "BARAT",
+      };
+      return `${nama} ${lengkap[arah] ?? arah}`;
+    })
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/\s*-\s*/g, ", ")
     .split(/(\s+|,\s|\.)/)

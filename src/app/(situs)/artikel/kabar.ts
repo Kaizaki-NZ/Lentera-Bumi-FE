@@ -17,7 +17,14 @@ export const judulLaporan = (l: { judul: string }) =>
   hurufJudul(l.judul.replace(/\s+/g, " ").trim())
     // Angka Romawi level dan zona waktu tetap kapital, seperti di sumber.
     .replace(/\b(Ii|Iii|Iv)\b/g, (m) => m.toUpperCase())
-    .replace(/\b(Wib|Wita|Wit)\b/g, (m) => m.toUpperCase());
+    .replace(/\b(Wib|Wita|Wit)\b/g, (m) => m.toUpperCase())
+    // "DI" hanya singkatan di "DI Yogyakarta" dan "DI Aceh"; selain itu kata depan "di".
+    .replace(/\bDI (?!(Yogyakarta|Aceh)\b)/g, "di ")
+    .replace(/\((\p{Ll})/gu, (_, h: string) => `(${h.toUpperCase()}`)
+    // Kata tugas di tengah judul tetap huruf kecil, sesuai kaidah judul bahasa Indonesia.
+    .replace(/(?<=\S )(Dari|Ke|Pada|Yang|Untuk|Dengan|Oleh)\b/g, (k) =>
+      k.toLowerCase(),
+    );
 
 /** "Nomor : 1999.Lap/..." menjadi "No. 1999.Lap/...". */
 export const nomorLaporan = (n: string | null) =>

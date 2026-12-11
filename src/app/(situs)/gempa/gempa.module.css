@@ -700,7 +700,7 @@
   background: var(--surface-main);
 }
 
-/* Peta Leaflet pusat gempa: mengisi panel; keterangan menempel di bawah kiri, atribusi OSM di kanan. */
+/* Peta Leaflet pusat gempa: mengisi panel; keterangan di kiri atas, tombol zoom kanan atas, atribusi OSM kanan bawah. */
 .episenterLeaflet {
   position: absolute;
   inset: 0;
@@ -716,8 +716,8 @@
   text-transform: uppercase;
   color: var(--text-primary);
   left: 12px;
-  bottom: 12px;
-  max-width: calc(100% - 190px);
+  top: 12px;
+  max-width: calc(100% - 72px);
   z-index: 500;
   padding: 6px 10px;
   border-radius: var(--radius-m);
