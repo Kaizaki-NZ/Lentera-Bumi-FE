@@ -585,7 +585,6 @@
 .evakuasi {
   display: grid;
   gap: var(--space-4);
-  scroll-margin-top: 96px;
 }
 
 @media (min-width: 960px) {

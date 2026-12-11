@@ -52,6 +52,10 @@
   /* Bingkai desain 1440: isi 1280 + tepi 80. */
   --lebar-bingkai: 90rem;
   --tepi: clamp(16px, 5.5vw, 80px);
+  /* Header pil mengambang: tinggi total (pil 56px + jarak) dan jarak pil dari tepi layar. */
+  --tinggi-kepala: 76px;
+  --tinggi-pita: 40px;
+  --tepi-pil: clamp(12px, 3vw, 24px);
   --border-on-dark: #6b4a38;
   --surface-land: #e6dac6;
   --brand-accent: #d9c6a7;
@@ -72,6 +76,8 @@ html {
   accent-color: var(--brand-primary);
   scrollbar-color: var(--brand-secondary) var(--surface-sand);
   caret-color: var(--brand-primary);
+  /* Tautan jangkar tidak tertutup header pil yang menempel. */
+  scroll-padding-top: calc(var(--tinggi-kepala) + var(--space-3));
 }
 
 ::selection {

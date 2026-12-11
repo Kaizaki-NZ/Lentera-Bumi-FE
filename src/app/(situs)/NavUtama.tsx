@@ -15,7 +15,7 @@ const TAUTAN = [
   { href: "/panduan-siaga", label: "Panduan Siaga", aktif: (p: string) => p.startsWith("/panduan-siaga") },
 ] as const;
 
-/** Nav/Utama. Tautan halaman disembunyikan di layar sempit; beranda menautkan ke setiap halaman. */
+/** Nav/Utama di dalam header pil mengambang. Tautan halaman disembunyikan di layar sempit; beranda menautkan ke setiap halaman. */
 export function NavUtama() {
   return (
     <nav aria-label="Utama" className={css.nav}>

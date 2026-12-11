@@ -70,11 +70,18 @@
   }
 }
 
-/* ---------- Nav/Utama ---------- */
+/* ---------- Nav/Utama: pil mengambang ---------- */
 
+/* Pembungkus menempel di atas saat digulir; pil di dalamnya mengambang dengan jarak dari tepi.
+   Tinggi total tetap --tinggi-kepala supaya tata letak setinggi layar (Peta Risiko) tidak berubah. */
 .kepala {
-  background: var(--surface-main);
-  border-bottom: 1px solid var(--border-default);
+  position: sticky;
+  top: 0;
+  /* Di atas kontrol dan kartu Leaflet (z-index 1000–1001). Dialog memakai top layer, tetap di atas. */
+  z-index: 1100;
+  height: var(--tinggi-kepala);
+  padding: 10px var(--tepi-pil) 10px;
+  pointer-events: none;
 }
 
 .kepalaIsi {
@@ -82,10 +89,65 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 76px;
-  max-width: var(--lebar-bingkai);
+  height: 56px;
+  max-width: calc(var(--lebar-bingkai) - 2 * var(--tepi));
   margin: 0 auto;
-  padding: 0 var(--tepi);
+  padding: 0 8px 0 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-main);
+  box-shadow:
+    0 1px 2px rgb(46 28 20 / 0.06),
+    0 8px 24px rgb(46 28 20 / 0.08);
+  pointer-events: auto;
+}
+
+/* Layar HP: merek, jarak, dan tombol diringkas agar muat dalam satu pil. */
+@media (max-width: 479px) {
+  .kepalaIsi {
+    gap: var(--space-2);
+    padding: 0 7px 0 14px;
+  }
+
+  .kepalaIsi .merek {
+    gap: 8px;
+    font-size: 1.125rem;
+  }
+
+  .kepalaIsi .cta {
+    gap: 6px;
+    padding: 0 12px 0 14px;
+  }
+}
+
+/* Layar sangat sempit: panah tombol dilepas, teksnya tetap utuh. */
+@media (max-width: 359px) {
+  .kepalaIsi {
+    padding-left: 10px;
+  }
+
+  .kepalaIsi .merek {
+    gap: 6px;
+    font-size: 1rem;
+  }
+
+  .kepalaIsi .cta svg {
+    display: none;
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .kepalaIsi {
+    background: color-mix(in srgb, var(--surface-main) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .kepalaIsi {
+    background: var(--surface-main);
+    backdrop-filter: none;
+  }
 }
 
 .merek {
@@ -122,7 +184,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 28px;
+  gap: 2px;
 }
 
 @media (min-width: 1200px) {
@@ -132,47 +194,37 @@
 }
 
 .navTautan {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding-top: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
   text-decoration: none;
-}
-
-.navTautan::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: transparent;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
 }
 
 .navTautan:hover {
   color: var(--text-primary);
+  background: color-mix(in srgb, var(--brand-primary) 6%, transparent);
 }
 
 .navTautan[aria-current="page"] {
   color: var(--text-primary);
   font-weight: 600;
-}
-
-.navTautan[aria-current="page"]::after {
-  background: var(--status-siaga);
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
 }
 
 .aksi {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
 
 .tentangData {
@@ -194,6 +246,14 @@
 @media (min-width: 720px) {
   .tentangData {
     display: inline-flex;
+  }
+}
+
+/* Saat enam tautan halaman tampil, pil belum cukup lebar untuk "Tentang data" sampai 1400px.
+   Tautannya tetap ada di kaki halaman. */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .tentangData {
+    display: none;
   }
 }
 

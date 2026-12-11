@@ -8,7 +8,7 @@
 @media (min-width: 900px) {
   .tata {
     grid-template-columns: 380px minmax(0, 1fr);
-    height: max(640px, calc(100dvh - 116px));
+    height: max(640px, calc(100dvh - var(--tinggi-pita) - var(--tinggi-kepala)));
   }
 }
 
