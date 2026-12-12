@@ -4,7 +4,8 @@ import css from "./situs.module.css";
 /** Brand/Lentera Bumi: tanda bulat (huruf L, gunung, dan pancaran) + nama. `gelap` untuk latar gelap (footer). */
 export function Merek({ gelap = false }: { gelap?: boolean }) {
   return (
-    <Link href="/" className={css.merek} data-gelap={gelap || undefined}>
+    // Logo juga berfungsi sebagai tautan Beranda (tidak ada tombol "Beranda" terpisah di pil desktop).
+    <Link href="/" className={css.merek} data-gelap={gelap || undefined} aria-label="Lentera Bumi, ke Beranda">
       {/* Aset dari scripts/buat-ikon-merek.py: tanda bulat untuk latar terang, tanda lepas untuk footer gelap. */}
       {gelap ? (
         // eslint-disable-next-line @next/next/no-img-element -- gambar kecil statis

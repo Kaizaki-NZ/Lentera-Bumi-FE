@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import css from "./situs.module.css";
 
+/** Tidak ada tautan "Beranda": logo Lentera Bumi di kiri pil sudah menuju Beranda, di desktop maupun HP. */
 const TAUTAN = [
-  { href: "/", label: "Beranda", aktif: (p: string) => p === "/" },
   { href: "/peta-risiko", label: "Peta Risiko", aktif: (p: string) => p.startsWith("/peta-risiko") },
   { href: "/gunung-api", label: "Gunung Api", aktif: (p: string) => p.startsWith("/gunung-api") },
   { href: "/gempa", label: "Gempa Bumi", aktif: (p: string) => p.startsWith("/gempa") },
