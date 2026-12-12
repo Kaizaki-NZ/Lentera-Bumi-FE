@@ -5,7 +5,7 @@ Panduan memasang frontend Lentera Bumi di Coolify, server yang sama dengan backe
 ## Yang dibutuhkan
 
 - Akses ke dasbor Coolify yang dipakai backend.
-- Satu subdomain untuk frontend, misalnya `lentera.cyron.me`, yang bisa diatur di DNS (Cloudflare).
+- Satu subdomain untuk frontend, yaitu `lenterabumi.web.id`, yang bisa diatur di DNS (Cloudflare).
 - Alamat backend: `https://api-lentera.cyron.me`.
 
 Frontend tidak memegang rahasia apa pun. Kunci MAGMA, VAPID privat, dan kredensial Supabase tetap hanya di backend.
@@ -34,7 +34,7 @@ Bila proxy Cloudflare (awan oranye) menyala, pastikan mode SSL/TLS di Cloudflare
 
 ## 3. Domain
 
-Di tab **General**, isi **Domains** dengan `https://lentera.cyron.me` (pakai `https://`). Coolify memasang sertifikat Let's Encrypt otomatis.
+Di tab **General**, isi **Domains** dengan `https://lenterabumi.web.id` (pakai `https://`). Coolify memasang sertifikat Let's Encrypt otomatis.
 
 HTTPS wajib: GPS, notifikasi push, service worker (offline), dan pemasangan PWA tidak jalan di HTTP.
 
@@ -71,8 +71,8 @@ Coolify menandai aplikasi sehat bila `HEALTHCHECK` di Dockerfile (`GET /offline`
 ## 6. Cek setelah deploy
 
 Di laptop:
-- [ ] `https://lentera.cyron.me` tampil dengan data asli, tanpa label "Data tiruan".
-- [ ] `https://lentera.cyron.me/api/kesehatan` membalas `{"status":"ok","mode":"live",...}`. Ini tanda frontend tersambung ke backend.
+- [ ] `https://lenterabumi.web.id` tampil dengan data asli, tanpa label "Data tiruan".
+- [ ] `https://lenterabumi.web.id/api/kesehatan` membalas `{"status":"ok","mode":"live",...}`. Ini tanda frontend tersambung ke backend.
 - [ ] Detail gunung api, Gempa, Gerakan Tanah, dan Peta Risiko terbuka tanpa galat.
 
 Di HP (Chrome Android dan Safari iOS):
