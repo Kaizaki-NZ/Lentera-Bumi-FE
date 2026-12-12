@@ -444,14 +444,14 @@
   }
 }
 
-/* Di footer tanda logo lebih besar dari tinggi tulisan (aset 108px, tetap tajam di 48px). */
+/* Di footer tanda tanpa lingkaran, lebih tinggi dari tulisan (aset 168px, ditampilkan 56px). */
 .kakiMerek .merek {
-  gap: 12px;
+  gap: 14px;
 }
 
-.kakiMerek .merek img {
-  width: 48px;
-  height: 48px;
+.tandaLepas {
+  width: auto;
+  height: 56px;
 }
 
 .kakiMerek p {

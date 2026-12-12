@@ -114,8 +114,16 @@ def main():
     tanda = pisahkan_tanda()
     publik = AKAR / "public"
 
-    # Tanda bulat untuk navbar dan footer (ditampilkan 36px; disimpan 3x untuk layar padat).
+    # Tanda bulat untuk navbar (ditampilkan 36px; disimpan 3x untuk layar padat).
     tempel_bulat(tanda, 108, TINTA).save(publik / "gambar/merek-tanda.png", optimize=True)
+
+    # Tanda tanpa lingkaran untuk latar gelap (footer): dipotong rapat supaya mengisi tingginya.
+    # Pancaran paling tipis di ujung atas dibuang (alfa < 60) agar potongan tidak terlalu tinggi.
+    rapat = tanda.crop(tanda.split()[3].point(lambda v: 255 if v > 60 else 0).getbbox())
+    tinggi = 168  # ditampilkan 56px, 3x
+    rapat.resize((round(rapat.size[0] * tinggi / rapat.size[1]), tinggi), Image.LANCZOS).save(
+        publik / "gambar/merek-tanda-lepas.png", optimize=True
+    )
 
     # Ikon aplikasi.
     tempel(tanda, 192, 0.66, TINTA).save(publik / "ikon/ikon-192.png", optimize=True)
