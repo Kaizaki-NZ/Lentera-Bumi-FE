@@ -14,7 +14,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: { default: "Lentera Bumi", template: "%s · Lentera Bumi" },
-  // Umpan Atom kabar status gunung api (usulan kontrak v0.5, disajikan backend).
+  // Umpan Atom kabar status gunung api (kontrak v0.5.0, disajikan backend).
   alternates: { types: { "application/atom+xml": [{ url: "/api/feed/kabar.xml", title: "Kabar Lentera Bumi" }] } },
   description:
     "Status gunung api, gempa, dan gerakan tanah dari data resmi MAGMA Indonesia (PVMBG), dalam bahasa yang mudah dipahami.",

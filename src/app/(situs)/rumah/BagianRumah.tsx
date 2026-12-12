@@ -16,7 +16,7 @@ import {
   Square,
   Timer,
 } from "lucide-react";
-import type { KontakLembaga, MetaBmkg } from "@/kontrak";
+import type { KontakLembaga, MetaBmkg, PeringatanCuaca } from "@/kontrak";
 import { api, MODE_TIRUAN } from "@/klien/api";
 import { bacaLangganan } from "@/klien/push";
 import type { Rumah } from "@/klien/rumah";
@@ -289,6 +289,25 @@ const TINGKAT_CAP: Record<string, string> = {
   Unknown: "Tidak disebut",
 };
 
+/** Nama inti kabupaten tanpa "Kabupaten"/"Kab."/"Kota", huruf kecil. */
+function intiWilayah(nama: string) {
+  return nama
+    .toLowerCase()
+    .replace(/\b(kabupaten|kab\.?|kota)\s+/g, "")
+    .trim();
+}
+
+/**
+ * Backend juga mengirim peringatan yang `<areaDesc>`-nya hanya nama provinsi (BE v0.5.0).
+ * Bila nama kabupaten rumah tidak muncul di wilayah maupun deskripsi, kartu memberi tahu bahwa
+ * peringatan itu berlaku tingkat provinsi, supaya tidak terbaca khusus untuk rumah.
+ */
+function menyebutKabupaten(p: PeringatanCuaca, kabupaten: string) {
+  const inti = intiWilayah(kabupaten);
+  if (!inti) return false;
+  return p.wilayah.some((w) => intiWilayah(w).includes(inti)) || p.deskripsi.toLowerCase().includes(inti);
+}
+
 function KabarCuacaBmkg({ rumah }: { rumah: Rumah }) {
   const data = useData(
     async () => await api.bmkg.peringatanCuaca({ kabupaten: rumah.kabupaten, provinsi: rumah.provinsi }),
@@ -303,7 +322,10 @@ function KabarCuacaBmkg({ rumah }: { rumah: Rumah }) {
         <CloudRain size={16} aria-hidden="true" /> Peringatan dini cuaca · BMKG
       </p>
       {isi.peringatan.length === 0 ? (
-        <p className={css.kartuTeks}>Tidak ada peringatan dini cuaca BMKG yang menyebut {rumah.kabupaten} saat ini.</p>
+        <p className={css.kartuTeks}>
+          Tidak ada peringatan dini cuaca BMKG yang aktif untuk {rumah.kabupaten}
+          {rumah.provinsi ? ` atau ${rumah.provinsi}` : ""} saat ini.
+        </p>
       ) : (
         isi.peringatan.map((p) => (
           <div key={p.id} className={css.kabarIsi}>
@@ -312,6 +334,12 @@ function KabarCuacaBmkg({ rumah }: { rumah: Rumah }) {
               {p.kejadian} · tingkat BMKG: {TINGKAT_CAP[p.tingkat]}
               {p.berlakuSampai && waktuBaca(p.berlakuSampai) && <> · berlaku sampai {waktuBaca(p.berlakuSampai)}</>}
             </p>
+            <p className={css.ket}>Wilayah menurut BMKG: {p.wilayah.join(", ") || "tidak disebut"}</p>
+            {!menyebutKabupaten(p, rumah.kabupaten) && (
+              <p className={css.ket}>
+                Peringatan ini untuk tingkat provinsi. Baca rinciannya untuk melihat apakah kecamatan Anda disebut.
+              </p>
+            )}
             <p className={css.kartuTeks}>{p.deskripsi}</p>
             {p.tautan && <TautanBmkg href={p.tautan} teks="Baca di BMKG" />}
           </div>
@@ -368,7 +396,8 @@ function SumberBmkg({ meta }: { meta: MetaBmkg }) {
     <p className={css.kabarSumber}>
       {MODE_TIRUAN && <span className={css.chipKecil}>Data tiruan</span>}
       {meta.basi && <span className={css.chipKecil}>Data lama</span>}
-      Sumber: {meta.sumber}
+      {/* Ketentuan data terbuka BMKG: sumber disebut jelas dan terpisah dari PVMBG. */}
+      Sumber: {meta.sumber} (Badan Meteorologi, Klimatologi, dan Geofisika)
       {w && <> · diperbarui {w}</>}. Bukan kanal peringatan resmi.
     </p>
   );
@@ -379,7 +408,9 @@ function CadanganBmkg({ teks }: { teks: string }) {
   return (
     <div className={css.kartuKabar} data-bmkg>
       <p className={css.kabarAlis}>{teks} · BMKG</p>
-      <p className={css.kartuTeks}>Belum bisa dimuat di sini. Buka langsung di situs BMKG.</p>
+      <p className={css.kartuTeks}>
+        Belum bisa dimuat di sini. Buka langsung di situs BMKG (Badan Meteorologi, Klimatologi, dan Geofisika).
+      </p>
       <TautanBmkg href="https://www.bmkg.go.id/" teks="Buka bmkg.go.id" />
     </div>
   );

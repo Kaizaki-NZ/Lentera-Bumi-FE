@@ -545,7 +545,7 @@ export const kontakDaruratTiruan = (kabupaten: string | null, provinsi: string |
   };
 };
 
-/* ───────────── BMKG (usulan kontrak v0.5) ───────────── */
+/* ───────────── BMKG (kontrak v0.5.0) ───────────── */
 
 export const metaBmkg = (diperbaruiSumber: string | null): MetaBmkg => ({
   sumber: "BMKG",

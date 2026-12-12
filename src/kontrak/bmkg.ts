@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Kabar BMKG (usulan kontrak v0.5, belum ada di backend). Sumbernya BMKG, bukan PVMBG, jadi
+ * Kabar BMKG (kontrak v0.5.0, backend dda6a02). Sumbernya BMKG, bukan PVMBG, jadi
  * meta-nya terpisah dari MetaSchema: atribusi "BMKG" tidak boleh tercampur dengan
  * "MAGMA Indonesia, PVMBG". Kabar BMKG tidak pernah mengubah mode Siaga Rumah.
  */

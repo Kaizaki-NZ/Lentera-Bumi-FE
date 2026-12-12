@@ -166,10 +166,10 @@ export const api = {
       ambil(`/api/darurat/kontak${qs(wilayah)}`, respons(KontakDaruratSchema)),
   },
   bmkg: {
-    /** Peringatan dini cuaca BMKG untuk satu kabupaten (usulan kontrak v0.5). */
+    /** Peringatan dini cuaca BMKG untuk satu kabupaten (kontrak v0.5.0). */
     peringatanCuaca: (wilayah: { kabupaten?: string; provinsi?: string }) =>
       ambil(`/api/bmkg/peringatan-cuaca${qs(wilayah)}`, responsBmkg(DaftarPeringatanCuacaSchema)),
-    /** Gempa terkini menurut BMKG (usulan kontrak v0.5). */
+    /** Gempa terkini menurut BMKG (kontrak v0.5.0). */
     gempaTerkini: () => ambil("/api/bmkg/gempa-terkini", responsBmkg(GempaBmkgSchema)),
   },
   gempa: {
