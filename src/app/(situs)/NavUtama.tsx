@@ -48,6 +48,63 @@ export function NavUtama() {
     };
   }, [buka]);
 
+  // Pil meringkas menjadi logo dan nama saat halaman digulir ke bawah, lalu terbuka lagi saat digulir ke
+  // atas (atau kembali ke puncak halaman). Arah dihitung dari titik balik terakhir dengan jarak 24px,
+  // supaya getaran kecil trackpad tidak membuat pil berkedip. Atribut dipasang di <header> lewat efek,
+  // yaitu setelah hidrasi, sehingga HTML server dan klien tetap sama.
+  const bukaRef = useRef(buka);
+  useEffect(() => {
+    bukaRef.current = buka;
+  }, [buka]);
+  useEffect(() => {
+    const kepala = akar.current?.closest("header");
+    const pil = kepala?.firstElementChild as HTMLElement | null | undefined;
+    const merek = pil?.querySelector("a");
+    if (!kepala || !pil || !merek) return;
+
+    // Lebar pil saat ringkas: logo + nama + padding kiri dan kanan + garis tepi.
+    const ukurMerek = () => {
+      const kiri = parseFloat(getComputedStyle(pil).paddingLeft) || 0;
+      kepala.style.setProperty("--lebar-merek", `${Math.ceil(merek.offsetWidth + kiri + 20 + 2)}px`);
+    };
+
+    let susut = false;
+    let titikBalik = window.scrollY;
+    let antre = 0;
+    const atur = (nilai: boolean) => {
+      susut = nilai;
+      titikBalik = window.scrollY;
+      kepala.toggleAttribute("data-susut", nilai);
+      if (nilai) setBuka(false);
+    };
+    const periksa = () => {
+      antre = 0;
+      const y = window.scrollY;
+      if (susut) {
+        if (y < 16 || y < titikBalik - 24) atur(false);
+        else titikBalik = Math.max(titikBalik, y);
+      } else if (!bukaRef.current) {
+        if (y > 64 && y > titikBalik + 24) atur(true);
+        else titikBalik = Math.min(titikBalik, y);
+      }
+    };
+    const gulir = () => {
+      if (!antre) antre = requestAnimationFrame(periksa);
+    };
+
+    ukurMerek();
+    periksa();
+    window.addEventListener("scroll", gulir, { passive: true });
+    window.addEventListener("resize", ukurMerek);
+    return () => {
+      window.removeEventListener("scroll", gulir);
+      window.removeEventListener("resize", ukurMerek);
+      if (antre) cancelAnimationFrame(antre);
+      kepala.removeAttribute("data-susut");
+      kepala.style.removeProperty("--lebar-merek");
+    };
+  }, []);
+
   const tutup = () => setBuka(false);
 
   return (

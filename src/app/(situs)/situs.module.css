@@ -90,8 +90,12 @@
   justify-content: space-between;
   gap: var(--space-4);
   height: 56px;
-  max-width: calc(var(--lebar-bingkai) - 2 * var(--tepi));
-  margin: 0 auto;
+  max-width: min(calc(var(--lebar-bingkai) - 2 * var(--tepi)), 100%);
+  /* min(..., 100%): nilai max-width sama dengan lebar pil sebenarnya, jadi animasi membuka di layar
+     sempit (HP) berjalan sepanjang durasinya, tidak langsung penuh di awal.
+     Setara dengan margin: 0 auto, tetapi tepi kiri dihitung tetap: saat pil menyusut atau membuka,
+     tepi kiri diam dan hanya sisi kanan yang bergerak (kiri ke kanan, bukan dari tengah). */
+  margin: 0 auto 0 max(0px, calc((100% - (var(--lebar-bingkai) - 2 * var(--tepi))) / 2));
   padding: 0 8px 0 20px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
@@ -102,6 +106,103 @@
   pointer-events: auto;
   /* Jangkar laci menu. */
   position: relative;
+}
+
+/* ---------- Pil meringkas saat digulir ----------
+   NavUtama memasang data-susut di <header> saat halaman digulir ke bawah. Pil lalu menyempit sampai
+   hanya logo dan nama Lentera Bumi yang tersisa, tetap di kiri (logo tidak berpindah tempat). Navigasi muncul lagi saat pengguna
+   menggulir ke atas, menyorot pil dengan mouse, atau memindahkan fokus keyboard ke dalamnya.
+   Tinggi .kepala tetap --tinggi-kepala, jadi isi halaman tidak bergeser.
+   --lebar-merek (lebar logo + nama + padding) diukur NavUtama supaya pil pas dengan isinya. */
+/* Membuka kembali dibuat lebih pelan daripada menyusut: pil memanjang 800ms dengan kurva
+   ease-in-out (tidak melesat di awal) dan tautan baru memudar masuk setelah pil hampir penuh.
+   Transisi di keadaan dasar berlaku saat pil membuka; transisi di [data-susut] saat menyusut. */
+.kepalaIsi {
+  --ease-buka-pil: cubic-bezier(0.65, 0, 0.35, 1);
+  transition:
+    height 500ms var(--ease-out),
+    max-width 800ms var(--ease-buka-pil),
+    padding 500ms var(--ease-out),
+    box-shadow 500ms var(--ease-out);
+}
+.kepalaIsi .nav {
+  transition:
+    opacity 300ms var(--ease-out) 480ms,
+    visibility 0s linear 0s;
+}
+
+.kepala[data-susut] .kepalaIsi {
+  height: 48px;
+  max-width: var(--lebar-merek, 220px);
+  padding-right: 20px;
+  overflow: clip;
+  box-shadow:
+    0 1px 2px rgb(46 28 20 / 0.08),
+    0 10px 28px rgb(46 28 20 / 0.14);
+  transition:
+    height var(--dur-lembar) var(--ease-out),
+    max-width 420ms var(--ease-out),
+    padding var(--dur-lembar) var(--ease-out),
+    box-shadow var(--dur-lembar) var(--ease-out);
+}
+.kepala[data-susut] .nav {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms var(--ease-out),
+    visibility 0s linear 120ms;
+}
+
+/* Menyorot pil dengan mouse atau menekan Tab ke dalamnya membuka navigasi lagi. */
+@media (hover: hover) and (pointer: fine) {
+  .kepala[data-susut] .kepalaIsi:hover {
+    height: 56px;
+    max-width: min(calc(var(--lebar-bingkai) - 2 * var(--tepi)), 100%);
+    padding-right: 8px;
+    overflow: visible;
+    transition:
+      height 500ms var(--ease-out),
+      max-width 800ms var(--ease-buka-pil),
+      padding 500ms var(--ease-out);
+  }
+  .kepala[data-susut] .kepalaIsi:hover .nav {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 300ms var(--ease-out) 480ms,
+      visibility 0s linear 0s;
+  }
+}
+.kepala[data-susut] .kepalaIsi:focus-within {
+  height: 56px;
+  max-width: min(calc(var(--lebar-bingkai) - 2 * var(--tepi)), 100%);
+  padding-right: 8px;
+  overflow: visible;
+  transition:
+    height 500ms var(--ease-out),
+    max-width 800ms var(--ease-buka-pil),
+    padding 500ms var(--ease-out);
+}
+.kepala[data-susut] .kepalaIsi:focus-within .nav {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 300ms var(--ease-out) 480ms,
+    visibility 0s linear 0s;
+}
+
+/* Gerak dikurangi: pil tetap meringkas, tetapi langsung berganti tanpa animasi. */
+@media (prefers-reduced-motion: reduce) {
+  .kepalaIsi,
+  .kepalaIsi .nav,
+  .kepala[data-susut] .kepalaIsi,
+  .kepala[data-susut] .kepalaIsi:hover,
+  .kepala[data-susut] .kepalaIsi:focus-within,
+  .kepala[data-susut] .nav,
+  .kepala[data-susut] .kepalaIsi:hover .nav,
+  .kepala[data-susut] .kepalaIsi:focus-within .nav {
+    transition: none;
+  }
 }
 
 /* Di halaman dengan hero gelap (Beranda) pil melayang di atas hero, tanpa pita krem di belakangnya.
