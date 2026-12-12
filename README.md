@@ -2,6 +2,8 @@
 
 Aplikasi web dan PWA yang mengubah data resmi MAGMA Indonesia (PVMBG) menjadi panduan berbahasa sehari-hari sesuai lokasi warga. Dibuat untuk MAGMA API Hackathon 2026.
 
+**Coba langsung:** [lenterabumi.web.id](https://lenterabumi.web.id) · API backend: [api.lenterabumi.web.id](https://api.lenterabumi.web.id/api/kesehatan)
+
 Repo ini berisi **frontend**. Backend (proxy MAGMA, cache, PostgreSQL di Supabase, pengiriman push) ada di repo terpisah. Frontend tidak pernah memanggil MAGMA langsung dan tidak menyimpan kredensial apa pun.
 
 > Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Status dan data ditampilkan sesuai sumber, tanpa ditafsir ulang atau diprakirakan. Saat bencana, ikuti arahan BPBD dan petugas setempat.
@@ -136,7 +138,7 @@ npm run start
 | `npm run start` | Menjalankan hasil build |
 | `npm run kontrak:ekspor` | Ekspor skema kontrak ke `docs/kontrak/*.schema.json` untuk backend |
 
-**Deploy.** Repo berisi `Dockerfile` (Next.js standalone, Node 22, pengguna non-root). Langkah memasangnya di Coolify, termasuk domain HTTPS dan build variable, ada di [`docs/DEPLOY-COOLIFY.md`](docs/DEPLOY-COOLIFY.md).
+**Deploy.** Versi live berjalan di Coolify: frontend di `https://lenterabumi.web.id`, backend di `https://api.lenterabumi.web.id`, dan setiap push ke `main` dibangun ulang otomatis. Repo berisi `Dockerfile` (Next.js standalone, Node 22, pengguna non-root). Langkah memasangnya di Coolify, termasuk domain HTTPS dan build variable, ada di [`docs/DEPLOY-COOLIFY.md`](docs/DEPLOY-COOLIFY.md).
 
 ### Struktur
 
