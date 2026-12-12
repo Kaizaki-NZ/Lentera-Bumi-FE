@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { LocateFixed, Loader2, Map as IkonPeta, ShieldCheck } from "lucide-react";
 import type { Titik, Wilayah } from "@/kontrak";
 import { api } from "@/klien/api";
@@ -22,9 +22,11 @@ type Props = {
   onTitik: (t: Titik) => void;
   onTitikPeta: (t: Titik) => void;
   onKecamatan: (id: string) => void; awalPeta?: boolean;
+  /** Pengganti judul Cek Lokasi, mis. untuk aktivasi Siaga Rumah. */
+  kepala?: ReactNode;
 };
 
-export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = false }: Props) {
+export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = false, kepala }: Props) {
   const gps = useGps(onTitik);
   const [bukaPeta, setBukaPeta] = useState(awalPeta);
   const [provinsi, setProvinsi] = useState("");
@@ -34,7 +36,7 @@ export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = fa
 
   return (
     <div className={css.pemilih}>
-      <KepalaPemilih />
+      {kepala ?? <KepalaPemilih />}
 
       <section className={css.panel} aria-labelledby="judul-gps">
         <JudulPerKata id="judul-gps" className={css.panelJudul}>

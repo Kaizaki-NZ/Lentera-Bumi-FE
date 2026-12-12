@@ -162,6 +162,29 @@
 }
 
 .heroKiri { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; min-width: 0; }
+.heroAksi { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Pintu masuk Siaga Rumah di hero gelap: tombol garis terang, kalah tonjol dari CTA utama. */
+.tombolGarisTerang {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 52px;
+  padding: 0 22px 0 20px;
+  border: 1px solid var(--text-on-dark-muted);
+  border-radius: var(--radius-pill);
+  color: var(--text-on-dark);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.tombolGarisTerang:active { transform: scale(0.97); }
+.tombolGarisTerang:focus-visible { box-shadow: 0 0 0 2px var(--brand-primary), 0 0 0 4px var(--surface-main); }
+@media (hover: hover) and (pointer: fine) {
+  .tombolGarisTerang:hover { background: color-mix(in oklab, var(--text-on-dark) 10%, transparent); }
+}
 .hero .lead { color: var(--text-on-dark-muted); }
 
 .fakta {

@@ -6,6 +6,7 @@ import {
   Check,
   Clock,
   Database,
+  House,
   Locate,
   Map as IkonPeta,
   MapPin,
@@ -135,9 +136,14 @@ export default function Beranda() {
                 bantuan="Pilih dari daftar kecamatan resmi, atau pakai GPS. Lokasi hanya dipakai untuk mencocokkan zona bahaya PVMBG, tidak disimpan."
                 gelap
               />
-              <Link href="/cek-lokasi" className={css.tombolTerang}>
-                Cek risiko di lokasi saya <ArrowRight size={18} aria-hidden="true" />
-              </Link>
+              <div className={css.heroAksi}>
+                <Link href="/cek-lokasi" className={css.tombolTerang}>
+                  Cek risiko di lokasi saya <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+                <Link href="/rumah" className={css.tombolGarisTerang}>
+                  <House size={18} aria-hidden="true" /> Aktifkan Siaga Rumah
+                </Link>
+              </div>
               <dl className={css.fakta}>
                 <div>
                   <dt>level status gunung api</dt>

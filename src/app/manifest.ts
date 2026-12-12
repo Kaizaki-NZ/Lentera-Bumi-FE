@@ -20,6 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/ikon/ikon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Siaga Rumah", url: "/rumah" },
       { name: "Panduan siaga", url: "/panduan-siaga" },
       { name: "Cek lokasi saya", url: "/cek-lokasi" },
     ],

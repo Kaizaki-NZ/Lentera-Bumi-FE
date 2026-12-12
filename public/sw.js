@@ -19,7 +19,7 @@ const CACHE_API = `lentera-api-${VERSI}`;
 const SEMUA_CACHE = [CACHE_ASET, CACHE_HALAMAN, CACHE_API];
 
 const HALAMAN_OFFLINE = "/offline";
-const HALAMAN_AWAL = ["/", "/panduan-siaga", HALAMAN_OFFLINE];
+const HALAMAN_AWAL = ["/", "/rumah", "/panduan-siaga", HALAMAN_OFFLINE];
 const HALAMAN_CACHE_DULU = ["/panduan-siaga"];
 
 /* API yang tidak boleh disimpan: langganan push bersifat pribadi dan selalu harus segar. */

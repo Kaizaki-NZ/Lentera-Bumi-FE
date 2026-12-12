@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   Bell,
+  House,
   LocateFixed,
   Map as IkonPeta,
   MapPin,
@@ -27,6 +29,7 @@ import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
 import { useData } from "@/klien/useData";
 import { bacaLangganan } from "@/klien/push";
+import { titipLokasi, type TitipanLokasi } from "@/klien/rumah";
 import { useGps } from "@/klien/useGps";
 import { Atribusi } from "@/komponen/Atribusi";
 import { HtmlAman } from "@/komponen/HtmlAman";
@@ -236,6 +239,7 @@ function HasilTitik({
                   <Navigation size={18} aria-hidden="true" />
                   Jalur ke titik aman
                 </a>
+                <TombolJadikanRumah titipan={{ jenis: "titik", titik, dariPeta }} />
               </div>
             )}
             <p className={css.catatanGelap}>
@@ -491,6 +495,7 @@ function HasilWilayah({
                 gelap
               />
             )}
+            {idKecamatan && <TombolJadikanRumah titipan={{ jenis: "wilayah", id: idKecamatan }} />}
           </div>
           <p className={css.catatanGelap} role="status">
             {gps.status.tahap === "gagal" ? gps.status.pesan : ""}
@@ -606,5 +611,25 @@ function TombolPantau({
         onBerubah={setTersimpan}
       />
     </>
+  );
+}
+
+/* ───────────── "Jadikan rumah saya" (Siaga Rumah) ───────────── */
+
+/** Membuka aktivasi Siaga Rumah dengan lokasi ini. Titik dititipkan di memori, tidak lewat URL. */
+function TombolJadikanRumah({ titipan }: { titipan: TitipanLokasi }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      className={css.tombolTerang}
+      onClick={() => {
+        titipLokasi(titipan);
+        router.push("/rumah");
+      }}
+    >
+      <House size={18} aria-hidden="true" />
+      Jadikan rumah saya
+    </button>
   );
 }

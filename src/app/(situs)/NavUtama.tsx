@@ -4,6 +4,7 @@ import { ArrowRight, Database, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { useRumah } from "@/klien/rumah";
 import css from "./situs.module.css";
 
 /** Tidak ada tautan "Beranda": logo Lentera Bumi di kiri pil sudah menuju Beranda, di desktop maupun HP. */
@@ -25,6 +26,7 @@ const TAUTAN_BARIS = TAUTAN.filter((t) => t.href !== "/tentang-data");
  */
 export function NavUtama() {
   const [buka, setBuka] = useState(false);
+  const adaRumah = Boolean(useRumah());
   const idLaci = useId();
   const akar = useRef<HTMLElement>(null);
   const tombol = useRef<HTMLButtonElement>(null);
@@ -118,13 +120,22 @@ export function NavUtama() {
           <Database size={16} aria-hidden="true" />
           Tentang data
         </Link>
-        <Link href="/cek-lokasi" className={css.cta} onClick={tutup} aria-label="Cek lokasi saya">
-          <span className={css.ctaPanjang}>Cek lokasi saya</span>
-          <span className={css.ctaPendek} aria-hidden="true">
-            Cek lokasi
-          </span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+        {/* Siaga Rumah tidak punya menu sendiri agar nav tidak penuh: tombol ini berganti ke
+            "Rumah saya" begitu rumah tersimpan di HP. Server dan hidrasi selalu "Cek lokasi saya". */}
+        {adaRumah ? (
+          <Link href="/rumah" className={css.cta} onClick={tutup}>
+            Rumah saya
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link href="/cek-lokasi" className={css.cta} onClick={tutup} aria-label="Cek lokasi saya">
+            <span className={css.ctaPanjang}>Cek lokasi saya</span>
+            <span className={css.ctaPendek} aria-hidden="true">
+              Cek lokasi
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
         <button
           ref={tombol}
           type="button"
