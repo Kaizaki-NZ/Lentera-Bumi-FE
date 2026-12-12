@@ -32,6 +32,10 @@ export const RumahSchema = z.object({
   /** Untuk judul, mis. "Kab. Sleman, DI Yogyakarta" atau "Kec. Cangkringan, Kab. Sleman". */
   wilayah: z.string(),
   kabupaten: z.string(),
+  /** Nama provinsi, untuk mencari nomor BPBD. Opsional: rumah yang disimpan sebelum 13 Des belum punya. */
+  provinsi: z.string().optional(),
+  /** Id kecamatan (kode wilayah MAGMA), hanya untuk rumah yang dipilih per kecamatan. Bukan koordinat. */
+  idKecamatan: z.string().optional(),
   /** Gunung yang statusnya diikuti. Titik: gunung pemilik KRB atau gunung terdekat. Wilayah: semua gunung di kabupaten. */
   gunung: z.array(GunungRumahSchema),
   /** true bila rumah masuk KRB gunung pertama di `gunung`. */
@@ -186,6 +190,7 @@ export function rumahDariTitik(hasil: HasilCekTitik, titik: Titik, titikKumpul: 
     jenis: "titik",
     wilayah: `${hurufJudul(hasil.kabupaten)}, ${hurufJudul(hasil.provinsi)}`,
     kabupaten: hurufJudul(hasil.kabupaten),
+    provinsi: hurufJudul(hasil.provinsi),
     gunung: g?.kode ? [{ kode: g.kode, nama: g.nama }] : [],
     dalamKrb: Boolean(hasil.krb && gunungKrb),
     krb: hasil.krb?.tingkat ?? null,
@@ -200,12 +205,14 @@ export function rumahDariTitik(hasil: HasilCekTitik, titik: Titik, titikKumpul: 
 }
 
 /** Data rumah dari pilihan kecamatan: tingkat kabupaten, tanpa zona dan tanpa titik kumpul. */
-export function rumahDariWilayah(hasil: HasilCekWilayah): Rumah {
+export function rumahDariWilayah(hasil: HasilCekWilayah, idKecamatan: string): Rumah {
   return {
     versi: 1,
     jenis: "wilayah",
     wilayah: `Kec. ${hurufJudul(hasil.kecamatan)}, ${hurufJudul(hasil.kabupaten)}`,
     kabupaten: hurufJudul(hasil.kabupaten),
+    provinsi: hurufJudul(hasil.provinsi),
+    idKecamatan,
     gunung: hasil.gunungApi.flatMap((g) => (g.kode ? [{ kode: g.kode, nama: g.nama }] : [])),
     dalamKrb: false,
     krb: null,

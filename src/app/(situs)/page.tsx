@@ -4,12 +4,14 @@ import {
   Backpack,
   BookOpen,
   Check,
+  ClipboardList,
   Clock,
   Database,
   House,
   Locate,
   Map as IkonPeta,
   MapPin,
+  MessageSquareText,
   Mountain,
   Navigation,
   Phone,
@@ -19,6 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
@@ -84,7 +87,42 @@ const FITUR = [
     isi: "Langkah sebelum, saat, dan sesudah bencana. Daftar isi tas siaga, jalur evakuasi, dan nomor darurat.",
     aksi: "Buka panduan siaga",
   },
+  {
+    href: "/cek-kabar",
+    Ikon: MessageSquareText,
+    tag: "Tanpa AI · di HP Anda",
+    judul: "Cek Kabar",
+    tanya: "Benarkah pesan berantai ini?",
+    isi: "Tempel pesan WhatsApp. Angka level dan magnitudo di dalamnya dicocokkan dengan data resmi PVMBG, apa adanya.",
+    aksi: "Buka cek kabar",
+  },
+  {
+    href: "/situasi",
+    Ikon: ClipboardList,
+    tag: "Untuk RT, desa, relawan",
+    judul: "Ringkasan Situasi",
+    tanya: "Bagaimana keadaan kabupaten kami hari ini?",
+    isi: "Satu halaman status gunung api dan tanggapan gerakan tanah per kabupaten. Cetak atau salin ke grup WhatsApp.",
+    aksi: "Buka ringkasan situasi",
+  },
+  {
+    href: "/rumah",
+    Ikon: House,
+    tag: "Mengikuti level resmi",
+    judul: "Siaga Rumah",
+    tanya: "Apa yang perlu keluarga saya lakukan sekarang?",
+    isi: "Pilih lokasi rumah sekali. Tab Rumah berubah sendiri mengikuti level PVMBG dan menunjukkan satu langkah berikutnya.",
+    aksi: "Aktifkan siaga rumah",
+  },
 ] as const;
+
+/** Empat mode Siaga Rumah, 1:1 dengan level resmi PVMBG (Figma "Satu aplikasi, empat mode"). */
+const EMPAT_MODE = [
+  { level: "Level I · Normal", nama: "Bersiap", isi: "Zona rumah, kesiapan keluarga, dan latihan evakuasi.", warna: "var(--status-normal)" },
+  { level: "Level II · Waspada", nama: "Periksa", isi: "Daftar periksa minggu ini, rekomendasi PVMBG, dan kabar di sekitar rumah.", warna: "var(--status-waspada)" },
+  { level: "Level III · Siaga", nama: "Siap mengungsi", isi: "Titik kumpul dan arahnya, isi tas, dan pesan untuk keluarga.", warna: "var(--status-siaga)" },
+  { level: "Level IV · Awas", nama: "Darurat", isi: "Layar gelap, tombol besar: ke titik kumpul, telepon, kabari keluarga.", warna: "var(--status-awas)" },
+];
 
 const SIAGA = [
   { Ikon: Backpack, judul: "Isi tas siaga", isi: "12 barang yang wajib ada, termasuk masker N95 untuk abu vulkanik", href: "/panduan-siaga#judul-tas" },
@@ -190,6 +228,33 @@ export default function Beranda() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* ---------- Satu aplikasi, empat mode (Siaga Rumah) ---------- */}
+      <section className={css.bagian} aria-labelledby="judul-empat" data-jarak="112">
+        <div className={css.bingkai}>
+          <div className={css.kepalaBagian}>
+            <JudulPerKata id="judul-empat" className={css.judulXL}>
+              {"Satu aplikasi, empat mode."}
+            </JudulPerKata>
+            <p className={css.lead} data-lebar="440">
+              Tab Rumah berubah sendiri saat PVMBG mengubah level gunung api di sekitar rumah Anda. Tidak ada skor atau
+              ramalan buatan kami; mode selalu sama dengan level resmi.
+            </p>
+          </div>
+          <ol className={css.empat} data-kartu-grup>
+            {EMPAT_MODE.map((m) => (
+              <li key={m.nama} style={{ "--warna": m.warna } as CSSProperties}>
+                <span className={css.empatLevel}>{m.level}</span>
+                <h3 className={css.judulS}>{m.nama}</h3>
+                <p>{m.isi}</p>
+              </li>
+            ))}
+          </ol>
+          <Link href="/rumah" className={css.tombolPrimer}>
+            <House size={18} aria-hidden="true" /> Aktifkan Siaga Rumah
+          </Link>
         </div>
       </section>
 

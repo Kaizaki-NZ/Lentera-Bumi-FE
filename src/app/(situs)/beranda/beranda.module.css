@@ -396,6 +396,37 @@
 }
 .tiga p { margin: 0; color: var(--text-secondary); line-height: 1.6; }
 
+/* Satu aplikasi, empat mode: garis atas berwarna level resmi tiap mode. */
+.empat {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .empat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .empat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.empat > li {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--border-default);
+  border-top: 6px solid var(--warna);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+.empat p { margin: 0; color: var(--text-secondary); line-height: 1.6; }
+.empatLevel {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
 .nomorMiring {
   font-family: var(--font-display);
   font-size: 2.75rem;

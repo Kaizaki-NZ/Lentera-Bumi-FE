@@ -1,0 +1,206 @@
+.halaman {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 52rem;
+}
+
+.kepala {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.alis {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-accent);
+}
+
+.judul {
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+}
+
+.lead {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.ket {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.pemilih {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+
+.tombolUtama,
+.tombolKedua {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tombolUtama {
+  border: 0;
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}
+
+.tombolUtama:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tombolKedua {
+  border: 1px solid var(--brand-primary);
+  background: var(--surface-card);
+  color: var(--brand-primary);
+}
+
+.tombolUtama:focus-visible,
+.tombolKedua:focus-visible,
+.tautan:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+}
+
+.gagal {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.lembar {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+
+.lembarKepala {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 2px solid var(--text-primary);
+}
+
+.lembarJudul {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+}
+
+.bagian {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bagianJudul {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.125rem;
+}
+
+.daftar {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.butir {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+  line-height: 1.5;
+}
+
+.butirKepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.butirJudul {
+  font-weight: 700;
+}
+
+.subjudul {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.rekomendasi {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-5);
+}
+
+.tautan {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--text-accent);
+  text-underline-offset: 3px;
+}
+
+.kontak {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  line-height: 1.5;
+}
+
+.aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media print {
+  [data-tanpa-cetak].kepala,
+  [data-tanpa-cetak].pemilih,
+  [data-tanpa-cetak].aksi,
+  [data-tanpa-cetak].tautan {
+    display: none !important;
+  }
+
+  .halaman {
+    max-width: none;
+  }
+
+  .lembar {
+    padding: 0;
+    border: 0;
+  }
+
+  .butir {
+    break-inside: avoid;
+  }
+}

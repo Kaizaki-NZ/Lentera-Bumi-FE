@@ -624,3 +624,13 @@
   font-weight: 600;
   color: var(--text-on-dark);
 }
+
+/* Cetak (Ringkasan Situasi, window.print): hanya isi halaman, tanpa kepala, pita, dan kaki situs. */
+@media print {
+  .lewati,
+  .pita,
+  .kepala,
+  .kaki {
+    display: none !important;
+  }
+}

@@ -16,7 +16,10 @@ const KOLOM = [
   {
     judul: "Bantuan",
     tautan: [
+      ["Siaga Rumah", "/rumah"],
       ["Cek lokasi saya", "/cek-lokasi"],
+      ["Cek kabar berantai", "/cek-kabar"],
+      ["Ringkasan situasi wilayah", "/situasi"],
       ["Panduan siaga", "/panduan-siaga"],
       ["Tas siaga bencana", "/panduan-siaga#judul-tas"],
       ["Nomor darurat 112", "/panduan-siaga#judul-darurat"],
@@ -27,6 +30,7 @@ const KOLOM = [
     tautan: [
       ["Tentang data", "/tentang-data"],
       ["Cara kerja", "/#cara-kerja"],
+      ["Umpan kabar (Atom)", "/api/feed/kabar.xml"],
       ["Kode sumber", "https://github.com/Kaizaki-NZ/Lentera-Bumi-FE"],
     ],
   },
@@ -47,7 +51,7 @@ export function KakiSitus() {
             <ul>
               {k.tautan.map(([label, href]) => (
                 <li key={href}>
-                  {href.startsWith("http") ? (
+                  {href.startsWith("http") || href.startsWith("/api/") ? (
                     <a href={href} rel="noopener noreferrer">
                       {label}
                     </a>

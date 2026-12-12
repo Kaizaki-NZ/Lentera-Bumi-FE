@@ -86,6 +86,15 @@ const rute: [string, RegExp, Penjawab][] = [
     const b = body as { lat: number; lng: number; mode?: "kendaraan" | "jalan-kaki" };
     return { data: d.titikAmanTiruan({ lat: b.lat, lng: b.lng }, b.mode), meta: d.meta("2026-12-10T14:00:00+07:00") };
   }],
+  ["GET", /^\/api\/darurat\/kontak$/, (_, url) => ({
+    data: d.kontakDaruratTiruan(url.searchParams.get("kabupaten"), url.searchParams.get("provinsi")),
+    meta: d.meta("2026-12-12T12:00:00+07:00"),
+  })],
+  ["GET", /^\/api\/bmkg\/peringatan-cuaca$/, (_, url) => ({
+    data: d.peringatanCuacaTiruan(url.searchParams.get("kabupaten"), url.searchParams.get("provinsi")),
+    meta: d.metaBmkg("2026-12-10T14:10:00+07:00"),
+  })],
+  ["GET", /^\/api\/bmkg\/gempa-terkini$/, () => ({ data: d.gempaBmkgTiruan, meta: d.metaBmkg("2026-12-10T14:15:00+07:00") })],
   ["POST", /^\/api\/cek-lokasi$/, () => ({ data: d.cekTitikMerapi, meta: d.meta("2026-12-10T14:00:00+07:00") })],
 ];
 

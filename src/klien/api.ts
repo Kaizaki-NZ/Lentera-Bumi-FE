@@ -6,6 +6,8 @@ import { z } from "zod";
 import {
   BuatLanggananSchema,
   DaftarLayerWmsSchema,
+  DaftarPeringatanCuacaSchema,
+  GempaBmkgSchema,
   GempaSchema,
   GunungApiDetailSchema,
   GunungApiRingkasSchema,
@@ -15,6 +17,7 @@ import {
   KabarTerbaruSchema,
   KameraSchema,
   KodeGalat,
+  KontakDaruratSchema,
   KunciPublikSchema,
   LanggananSchema,
   LaporanKhususRingkasSchema,
@@ -30,6 +33,7 @@ import {
   WilayahSchema,
   berhalaman,
   respons,
+  responsBmkg,
 } from "@/kontrak";
 
 export const MODE_TIRUAN = process.env.NEXT_PUBLIC_API_TIRUAN === "1";
@@ -155,6 +159,18 @@ export const api = {
         method: "POST",
         body: JSON.stringify(PermintaanTitikAmanSchema.parse(permintaan)),
       }),
+  },
+  darurat: {
+    /** Nomor BPBD kabupaten dan provinsi plus nomor nasional (backend v0.4.1). Nama wilayah, bukan koordinat. */
+    kontak: (wilayah: { kabupaten?: string; provinsi?: string }) =>
+      ambil(`/api/darurat/kontak${qs(wilayah)}`, respons(KontakDaruratSchema)),
+  },
+  bmkg: {
+    /** Peringatan dini cuaca BMKG untuk satu kabupaten (usulan kontrak v0.5). */
+    peringatanCuaca: (wilayah: { kabupaten?: string; provinsi?: string }) =>
+      ambil(`/api/bmkg/peringatan-cuaca${qs(wilayah)}`, responsBmkg(DaftarPeringatanCuacaSchema)),
+    /** Gempa terkini menurut BMKG (usulan kontrak v0.5). */
+    gempaTerkini: () => ambil("/api/bmkg/gempa-terkini", responsBmkg(GempaBmkgSchema)),
   },
   gempa: {
     daftar: (halaman = 1) => ambil(`/api/gempa${qs({ halaman })}`, respons(berhalaman(GempaSchema))),

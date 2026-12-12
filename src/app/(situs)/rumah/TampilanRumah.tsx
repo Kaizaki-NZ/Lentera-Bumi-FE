@@ -29,8 +29,17 @@ import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { HtmlAman } from "@/komponen/HtmlAman";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
-import { ISI_TAS, NOMOR_DARURAT } from "../panduan-siaga/konten";
+import { TombolPasang } from "@/komponen/TombolPasang";
+import { ISI_TAS } from "../panduan-siaga/konten";
 import { namaJenis } from "./Aktivasi";
+import {
+  DaftarPeriksa,
+  KabarSekitar,
+  KontakDarurat,
+  LatihanEvakuasi,
+  StatusNotifikasi,
+  TombolBpbdDarurat,
+} from "./BagianRumah";
 import { ModeKepala } from "./ModeKepala";
 import { TombolKabari } from "./TombolKabari";
 import css from "./rumah.module.css";
@@ -108,6 +117,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
           <AksiDarurat {...isi} />
           <p className={css.daruratPetugas}>Ikuti arahan petugas di lapangan.</p>
           {!simulasi && utama && <Rekomendasi utama={utama} gelap />}
+          <KontakDarurat rumah={rumah} gelap />
           <PemilihContoh contoh={contoh} setContoh={setContoh} modeAsli={modeAsli} gelap />
           {meta && <Atribusi meta={meta} />}
         </div>
@@ -124,8 +134,10 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
             <KalimatMode {...isi} />
           </ModeKepala>
           {mode === 3 && <AksiSiapMengungsi {...isi} />}
+          {mode === 2 && <DaftarPeriksa />}
           {mode === 3 ? <BawaSaatMengungsi /> : <KesiapanKeluarga rumah={rumah} onUbah={onUbah} />}
-          {mode === 3 && <Hubungi />}
+          {(mode === 1 || mode === null) && <LatihanEvakuasi rumah={rumah} />}
+          <KontakDarurat rumah={rumah} />
         </div>
         <div className={css.kolom}>
           {mode === 3 && <TitikKumpulRumah rumah={rumah} onUbah={onUbah} />}
@@ -136,13 +148,16 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
               <p className={css.kartuTeks}>Pada status sebenarnya, teks rekomendasi resmi PVMBG tampil di sini apa adanya.</p>
             </section>
           )}
+          <KabarSekitar rumah={rumah} />
           <ZonaRumah rumah={rumah} />
+          <StatusNotifikasi onUbah={onUbah} />
           <p className={css.catatan}>
             <Info size={16} aria-hidden="true" />
             Mode berubah otomatis bila PVMBG mengubah level {utama?.nama ?? "gunung api"}. Gempa dan gerakan tanah
             tampil sebagai kabar dan tidak mengubah mode.
           </p>
           <PemilihContoh contoh={contoh} setContoh={setContoh} modeAsli={modeAsli} />
+          <TombolPasang />
         </div>
       </div>
       {meta ? (
@@ -265,6 +280,7 @@ function AksiDarurat({ rumah, kabari }: Isi) {
         </span>
         <ChevronRight size={20} aria-hidden="true" />
       </a>
+      <TombolBpbdDarurat rumah={rumah} className={css.tombolDarurat} />
       <TombolKabari teks={kabari} className={css.tombolDarurat}>
         <span className={css.tombolDaruratIkon}>
           <MessageCircle size={24} aria-hidden="true" />
@@ -486,30 +502,6 @@ function ZonaBaris({ ikon, alis, children }: { ikon: React.ReactNode; alis: stri
         <p className={css.barisJudul}>{children}</p>
       </div>
     </li>
-  );
-}
-
-function Hubungi() {
-  return (
-    <section className={css.bagian} aria-labelledby="judul-hubungi">
-      <h2 id="judul-hubungi" className={css.bagianJudul}>
-        Hubungi
-      </h2>
-      <ul className={css.daftarKartu}>
-        {NOMOR_DARURAT.map((n) => (
-          <li key={n.nomor}>
-            <a className={css.barisTautan} href={`tel:${n.nomor}`}>
-              <Phone size={18} aria-hidden="true" />
-              <span className={css.barisIsi}>
-                <span className={css.barisJudul}>{n.nomor}</span>
-                <span className={css.ket}>{n.ket}</span>
-              </span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

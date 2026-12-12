@@ -19,7 +19,14 @@ export function Rumah() {
     return <div className={css.kerangka} aria-busy="true" />;
   }
   if (!rumah || ubah) {
-    return <Aktivasi onBatal={rumah ? () => setUbah(false) : undefined} onSelesai={() => setUbah(false)} />;
+    return (
+      <Aktivasi
+        onBatal={rumah && ubah ? () => setUbah(false) : undefined}
+        // Rumah baru tersimpan sebelum langkah notifikasi; tahan aktivasi tetap tampil sampai warga selesai.
+        onTersimpan={() => setUbah(true)}
+        onSelesai={() => setUbah(false)}
+      />
+    );
   }
   return <TampilanRumah rumah={rumah} onUbah={() => setUbah(true)} />;
 }

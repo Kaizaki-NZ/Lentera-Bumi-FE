@@ -117,6 +117,10 @@ const BATASAN = [
   "Zona kerentanan gerakan tanah adalah potensi jangka panjang, bukan ramalan kejadian.",
   "Zona di titik tepat hanya tersedia lewat GPS. Bila memilih kecamatan, hasilnya berlaku untuk tingkat kabupaten.",
   "Koordinat GPS Anda tidak disimpan di perangkat. Untuk notifikasi, server hanya menyimpan titik yang dibulatkan ± 5 km, dan langganan dihapus setelah 90 hari.",
+  "Siaga Rumah menyimpan di HP ini saja: wilayah, zona, jarak ke puncak yang dibulatkan ke 1 km, arah, dan titik kumpul pilihan. Koordinat tepat rumah tidak disimpan.",
+  "Titik kumpul berasal dari kontributor OpenStreetMap, bukan BPBD. Arahnya garis lurus, bukan rute; ikuti jalur evakuasi resmi.",
+  "Peringatan cuaca dan gempa terkini dari BMKG tampil terpisah dengan atribusi BMKG, dan tidak pernah mengubah mode Siaga Rumah.",
+  "Cek Kabar mencocokkan pesan di HP Anda tanpa AI. Hasilnya hanya sama, berbeda, atau belum ada di data resmi; bukan cap benar atau hoaks.",
 ] as const;
 
 export default function HalamanTentangData() {
@@ -251,8 +255,17 @@ export default function HalamanTentangData() {
         <Database size={18} aria-hidden="true" />
         <span>
           Sumber data: MAGMA Indonesia, PVMBG, Badan Geologi, Kementerian ESDM.
-          Lentera Bumi bukan kanal peringatan resmi PVMBG.
+          Titik kumpul: © kontributor OpenStreetMap (ODbL). Nomor BPBD: direktori
+          situs resmi pemerintah daerah (.go.id) dan BNPB. Cuaca dan gempa
+          terkini: BMKG. Lentera Bumi bukan kanal peringatan resmi PVMBG.
         </span>
+      </p>
+      <p className={css.ket}>
+        Kabar status gunung api juga tersedia sebagai{" "}
+        <a href="/api/feed/kabar.xml" type="application/atom+xml">
+          umpan Atom
+        </a>{" "}
+        untuk pembaca RSS, situs desa, atau sistem informasi BPBD.
       </p>
     </div>
   );

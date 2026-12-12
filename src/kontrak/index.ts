@@ -13,3 +13,5 @@ export * from "./kabar";
 export * from "./statistik";
 export * from "./peta";
 export * from "./evakuasi";
+export * from "./darurat";
+export * from "./bmkg";
