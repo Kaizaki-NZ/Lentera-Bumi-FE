@@ -7,6 +7,7 @@ import { api } from "@/klien/api";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import css from "./pengamatan.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /** Kamera pengamatan (kontrak v0.3). Dimuat terpisah: bila gagal, bagian lain halaman tetap tampil. */
 export function KameraPengamatan({ kode }: { kode: string }) {
@@ -26,9 +27,9 @@ export function KameraPengamatan({ kode }: { kode: string }) {
   return (
     <section aria-labelledby="judul-kamera" className={css.bagianKamera}>
       <div className={css.kepalaBagian}>
-        <h2 id="judul-kamera" className={css.judulBagian}>
-          Kamera pengamatan
-        </h2>
+        <JudulPerKata id="judul-kamera" className={css.judulBagian}>
+          {"Kamera pengamatan"}
+        </JudulPerKata>
         <p className={css.ket}>Gambar terbaru dari kamera PVMBG. Ketuk gambar untuk memperbesar.</p>
       </div>
       <DaftarKamera kamera={kamera.hasil.data} />

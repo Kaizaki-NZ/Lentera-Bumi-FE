@@ -39,7 +39,7 @@ export function KartuGunungApi({
   const pengganti =
     tanpaRekomendasi || detail.status === "gagal" ? "Buka untuk membaca rekomendasi resmi PVMBG." : "Memuat rekomendasi…";
   return (
-    <Link href={g.kode ? `/gunung-api/${encodeURIComponent(g.kode)}` : "/gunung-api"} className={css.kartuGunung}>
+    <Link href={g.kode ? `/gunung-api/${encodeURIComponent(g.kode)}` : "/gunung-api"} className={css.kartuGunung} data-kartu-hover>
       <span className={css.kartuGunungAtas}>
         <BadgeLevel level={g.level} />
         {waktu && <span className={css.monoData}>{waktu}</span>}

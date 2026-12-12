@@ -4,6 +4,7 @@ import Link from "next/link";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { StatistikLaporan } from "./StatistikLaporan";
 import css from "./tentang-data.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 export const metadata: Metadata = {
   title: "Tentang data",
@@ -128,9 +129,9 @@ export default function HalamanTentangData() {
           <span aria-current="page">Tentang data</span>
         </nav>
         {/* Tanda hubung tak terputus: "angka-angka" tidak dipotong di ujung baris. */}
-        <h1 className={css.judul}>
-          Dari mana angka{"\u2011"}angka ini berasal?
-        </h1>
+        <JudulPerKata as="h1" saatMuat className={css.judul}>
+          {"Dari mana angka\u2011angka ini berasal?"}
+        </JudulPerKata>
         <p className={css.lead}>
           Lentera Bumi tidak membuat data sendiri. Kami menerjemahkan data resmi
           MAGMA Indonesia milik PVMBG menjadi bahasa sehari-hari, lalu
@@ -139,10 +140,10 @@ export default function HalamanTentangData() {
       </header>
 
       <section aria-labelledby="judul-jenis">
-        <h2 id="judul-jenis" className="sr-only">
-          Data yang ditampilkan
-        </h2>
-        <ul className={css.jenis}>
+        <JudulPerKata id="judul-jenis" className="sr-only">
+          {"Data yang ditampilkan"}
+        </JudulPerKata>
+        <ul className={css.jenis} data-kartu-grup>
           {JENIS.map(({ judul, Ikon, isi, segar }) => (
             <li key={judul} className={css.jenisItem}>
               <Ikon size={22} aria-hidden="true" />
@@ -158,10 +159,10 @@ export default function HalamanTentangData() {
       </section>
 
       <section className={css.pita} aria-labelledby="judul-alur">
-        <h2 id="judul-alur" className={css.judulBagian}>
-          Bagaimana data sampai ke Anda
-        </h2>
-        <ol className={css.alur}>
+        <JudulPerKata id="judul-alur" className={css.judulBagian}>
+          {"Bagaimana data sampai ke Anda"}
+        </JudulPerKata>
+        <ol className={css.alur} data-kartu-grup>
           {ALUR.map((a, i) => (
             <li
               key={a.judul}
@@ -188,9 +189,9 @@ export default function HalamanTentangData() {
 
       <section aria-labelledby="judul-sumber" className={css.bagian}>
         <div className={css.bagianKepala}>
-          <h2 id="judul-sumber" className={css.judulBagian}>
-            Sumber dan kesegaran
-          </h2>
+          <JudulPerKata id="judul-sumber" className={css.judulBagian}>
+            {"Sumber dan kesegaran"}
+          </JudulPerKata>
           <p className={css.ket}>
             Semua data diambil dari API MAGMA Indonesia v2. Kolom terakhir:
             setelah selama itu tanpa pembaruan, data diberi label &ldquo;Data
@@ -225,9 +226,9 @@ export default function HalamanTentangData() {
 
       <div className={css.duaDaftar}>
         <section aria-labelledby="judul-janji">
-          <h2 id="judul-janji" className={css.judulDaftar}>
-            Yang kami janjikan
-          </h2>
+          <JudulPerKata id="judul-janji" className={css.judulDaftar}>
+            {"Yang kami janjikan"}
+          </JudulPerKata>
           <ul className={css.daftar}>
             {JANJI.map((j) => (
               <li key={j}>{j}</li>
@@ -235,9 +236,9 @@ export default function HalamanTentangData() {
           </ul>
         </section>
         <section aria-labelledby="judul-batasan">
-          <h2 id="judul-batasan" className={css.judulDaftar}>
-            Yang perlu Anda ketahui
-          </h2>
+          <JudulPerKata id="judul-batasan" className={css.judulDaftar}>
+            {"Yang perlu Anda ketahui"}
+          </JudulPerKata>
           <ul className={css.daftar}>
             {BATASAN.map((b) => (
               <li key={b}>{b}</li>

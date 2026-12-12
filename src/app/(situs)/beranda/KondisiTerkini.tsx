@@ -41,7 +41,7 @@ export function KondisiTerkini() {
           {gunung.status === "memuat" && <div className={css.kerangkaKotak} aria-busy="true" aria-label="Memuat gunung api" />}
           {gunung.status === "gagal" && <Gagal pesan={gunung.galat.message} ulangi={gunung.ulangi} />}
           {gunung.status === "berhasil" && (
-            <ul className={css.kartuGunungDaftar}>
+            <ul className={css.kartuGunungDaftar} data-kartu-grup>
               {diAtasNormal(gunung.hasil.data)
                 .slice(0, 4)
                 .map((g) => (

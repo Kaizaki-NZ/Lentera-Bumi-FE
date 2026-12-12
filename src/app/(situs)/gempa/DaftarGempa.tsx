@@ -13,6 +13,7 @@ import { dirasakan } from "./format-gempa";
 import { BarisGempa, KartuGempaUtama, PetaEpisenter } from "./KartuGempa";
 import css from "./gempa.module.css";
 import tata from "./daftar.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 const JAM_MS = 3_600_000;
 /** Baris yang tampil sebelum "Tampilkan semua", seperti desain. */
@@ -61,7 +62,9 @@ export function DaftarGempa() {
     return (
       <div className={tata.bingkai}>
         <div className={css.gagal} role="alert">
-          <h1 className={css.judulBagian}>Kajian gempa belum bisa dimuat</h1>
+          <JudulPerKata as="h1" saatMuat className={css.judulBagian}>
+            {"Kajian gempa belum bisa dimuat"}
+          </JudulPerKata>
           <p>{awal.galat.message}</p>
           <button type="button" className={css.tombolUtama} onClick={awal.ulangi}>
             Coba lagi
@@ -107,7 +110,9 @@ export function DaftarGempa() {
             <span aria-current="page">Gempa Bumi</span>
           </nav>
           <div className={tata.kepalaTata}>
-            <h1 className={tata.judulXL}>Gempa Bumi</h1>
+            <JudulPerKata as="h1" saatMuat className={tata.judulXL}>
+              {"Gempa Bumi"}
+            </JudulPerKata>
             <p className={tata.lead}>
               Gempa terkini, seberapa terasa, dan apakah ada potensi tsunami, dengan tanggapan resmi Badan Geologi.
             </p>
@@ -132,7 +137,9 @@ export function DaftarGempa() {
         <div className={tata.bingkai}>
           <div className={tata.duaKolom}>
             <div className={tata.kolomDaftar}>
-              <h2 className="sr-only">Daftar kajian gempa</h2>
+              <JudulPerKata className="sr-only">
+                {"Daftar kajian gempa"}
+              </JudulPerKata>
               <div className={tata.chips} role="group" aria-label="Saring daftar kajian gempa">
                 <Chip aktif={rentang === "24j"} onClick={() => setRentang(rentang === "24j" ? null : "24j")}>
                   24 jam
@@ -152,7 +159,7 @@ export function DaftarGempa() {
               </p>
 
               {tampil.length > 0 ? (
-                <ol className={tata.daftar}>
+                <ol className={tata.daftar} data-kartu-grup>
                   {(semuaTampil ? tampil : tampil.slice(0, AWAL_TAMPIL)).map((g) => (
                     <li key={g.id}>
                       <BarisGempa g={g} />
@@ -187,13 +194,12 @@ export function DaftarGempa() {
               )}
             </div>
 
-            <aside className={tata.samping} aria-label="Tanggapan dan panduan">
+            <aside className={tata.samping} aria-label="Tanggapan dan panduan" data-kartu-grup>
               {terbaru && <Tanggapan g={terbaru} />}
               <section aria-labelledby="judul-saat-gempa" className={tata.kartuPasir}>
-                <h2 id="judul-saat-gempa" className={tata.judulKartu}>
-                  <Shield size={20} aria-hidden="true" />
-                  Saat gempa terjadi
-                </h2>
+                <JudulPerKata id="judul-saat-gempa" className={tata.judulKartu} ikon={<Shield size={20} aria-hidden="true" />}>
+                  {"Saat gempa terjadi"}
+                </JudulPerKata>
                 <ol className={tata.langkah}>
                   <li>1. Lindungi kepala, berlindung di bawah meja kokoh.</li>
                   <li>2. Jauhi kaca, lemari, dan benda yang bisa jatuh.</li>
@@ -235,10 +241,9 @@ function Tanggapan({ g }: { g: Gempa }) {
   const butir = butirRekomendasi(g.rekomendasiHtml);
   return (
     <section aria-labelledby="judul-tanggapan" className={tata.kartuPutih}>
-      <h2 id="judul-tanggapan" className={tata.judulKartu}>
-        <Info size={20} aria-hidden="true" />
-        Tanggapan Badan Geologi
-      </h2>
+      <JudulPerKata id="judul-tanggapan" className={tata.judulKartu} ikon={<Info size={20} aria-hidden="true" />}>
+        {"Tanggapan Badan Geologi"}
+      </JudulPerKata>
       <div className={tata.butirTanggapan}>
         <p className={tata.mono}>Rekomendasi</p>
         {butir ? (

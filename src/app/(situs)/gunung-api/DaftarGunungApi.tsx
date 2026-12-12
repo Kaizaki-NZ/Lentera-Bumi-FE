@@ -18,6 +18,7 @@ import { KartuGunungApi } from "../beranda/KartuGunungApi";
 import { jamDiperbarui, muatGunung, waktuLengkap } from "../beranda/data";
 import { PetaGunungLeaflet } from "./PetaGunungLeaflet";
 import css from "./daftar.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 type Angka = 1 | 2 | 3 | 4;
 const LABEL = { 4: "Awas", 3: "Siaga", 2: "Waspada", 1: "Normal" } as const;
@@ -109,9 +110,9 @@ export function DaftarGunungApi() {
           </nav>
           <div className={css.kepalaTata}>
             <div className={css.kepalaKiri}>
-              <h1 id="judul-gunung" className={css.judulXL}>
-                Gunung Api
-              </h1>
+              <JudulPerKata as="h1" saatMuat id="judul-gunung" className={css.judulXL}>
+                {"Gunung Api"}
+              </JudulPerKata>
               <p className={css.lead}>
                 Status {semua.length > 0 ? semua.length : "semua"} gunung api
                 aktif di Indonesia, persis seperti yang ditetapkan PVMBG. Pilih
@@ -130,9 +131,9 @@ export function DaftarGunungApi() {
             </div>
 
             <aside className={css.arti} aria-labelledby="judul-arti">
-              <h2 id="judul-arti" className={css.judulS}>
-                Apa arti tiap level?
-              </h2>
+              <JudulPerKata id="judul-arti" className={css.judulS}>
+                {"Apa arti tiap level?"}
+              </JudulPerKata>
               <ul>
                 {ARTI.map((a) => (
                   <li key={a.angka}>
@@ -275,12 +276,12 @@ export function DaftarGunungApi() {
                 >
                   <div className={css.grupKepala}>
                     <BadgeLevel level={contohLevel(n)} />
-                    <h2 id={`grup-${n}`} className={css.judulS}>
-                      {grup.length} gunung · {LABEL[n]}
-                    </h2>
+                    <JudulPerKata id={`grup-${n}`} className={css.judulS}>
+                      {`${grup.length} gunung · ${LABEL[n]}`}
+                    </JudulPerKata>
                   </div>
                   {tampil.length > 0 && (
-                    <ul className={css.kisi}>
+                    <ul className={css.kisi} data-kartu-grup>
                       {tampil.map((g) => (
                         <li key={g.kode ?? g.nama}>
                           <KartuGunungApi

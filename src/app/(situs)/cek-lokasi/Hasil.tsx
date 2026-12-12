@@ -38,6 +38,7 @@ import { PetaRute } from "@/komponen/PetaRute";
 import { TitikAman } from "@/komponen/TitikAman";
 import { KartuSiaga } from "./KartuSiaga";
 import css from "./cek-lokasi.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 type Pilihan =
   | { jenis: "titik"; titik: Titik; dariPeta?: boolean }
@@ -77,7 +78,9 @@ export function Hasil({ pilihan, onGanti, onGps, onPeta }: Props) {
   if (data.status === "gagal") {
     return (
       <div className={css.gagal} role="alert">
-        <h1 className={css.gagalJudul}>Hasil belum bisa ditampilkan</h1>
+        <JudulPerKata as="h1" saatMuat className={css.gagalJudul}>
+          {"Hasil belum bisa ditampilkan"}
+        </JudulPerKata>
         <p>{data.galat.message}</p>
         <div className={css.aksi}>
           <button
@@ -313,12 +316,12 @@ function HasilTitik({
             {titikAman && <PetaRute asal={titik} hasil={titikAman} />}
           </div>
         )}
-        <div className={css.kartuGrid}>
+        <div className={css.kartuGrid} data-kartu-grup>
           {hasil.gunungTerdekat.length > 0 && (
             <section className={css.kartu} aria-labelledby="judul-terdekat">
-              <h2 id="judul-terdekat" className={css.kartuJudul}>
-                <Mountain size={20} aria-hidden="true" /> Gunung api terdekat
-              </h2>
+              <JudulPerKata id="judul-terdekat" className={css.kartuJudul} ikon={<Mountain size={20} aria-hidden="true" />}>
+                {"Gunung api terdekat"}
+              </JudulPerKata>
               <ul className={css.daftarGunung}>
                 {hasil.gunungTerdekat.map((g) => (
                   <li key={g.kode ?? g.nama}>
@@ -338,9 +341,9 @@ function HasilTitik({
           )}
           {hasil.rekomendasiHtml && (
             <section className={css.kartu} aria-labelledby="judul-rekomendasi">
-              <h2 id="judul-rekomendasi" className={css.kartuJudul}>
-                <ShieldCheck size={20} aria-hidden="true" /> Rekomendasi PVMBG
-              </h2>
+              <JudulPerKata id="judul-rekomendasi" className={css.kartuJudul} ikon={<ShieldCheck size={20} aria-hidden="true" />}>
+                {"Rekomendasi PVMBG"}
+              </JudulPerKata>
               <p className={css.kartuKet}>
                 Dari laporan aktivitas terbaru{" "}
                 {gunung?.nama ?? "gunung api terkait"}, dikutip apa adanya.
@@ -449,14 +452,9 @@ function HasilWilayah({
           {hurufJudul(hasil.provinsi)}
         </Alis>
         <div className={css.pahlawanIsi}>
-          <h1
-            id="judul-hasil"
-            ref={judulRef}
-            tabIndex={-1}
-            className={css.judulHasil}
-          >
-            Ringkasan wilayah {kab}
-          </h1>
+          <JudulPerKata as="h1" saatMuat id="judul-hasil" ref={judulRef} tabIndex={-1} className={css.judulHasil}>
+            {`Ringkasan wilayah ${kab}`}
+          </JudulPerKata>
           <p className={css.leadGelap}>
             Ini ringkasan tingkat kabupaten. Zona bahaya dihitung per titik,
             jadi untuk mengetahui zona di rumah Anda, pakai GPS dari lokasi itu
@@ -501,12 +499,11 @@ function HasilWilayah({
       </section>
 
       <div className={css.bawah}>
-        <div className={css.kartuGrid}>
+        <div className={css.kartuGrid} data-kartu-grup>
           <section className={css.kartu} aria-labelledby="judul-gunung-wilayah">
-            <h2 id="judul-gunung-wilayah" className={css.kartuJudul}>
-              <Mountain size={20} aria-hidden="true" /> Gunung api di wilayah
-              ini
-            </h2>
+            <JudulPerKata id="judul-gunung-wilayah" className={css.kartuJudul} ikon={<Mountain size={20} aria-hidden="true" />}>
+              {"Gunung api di wilayah ini"}
+            </JudulPerKata>
             {hasil.gunungApi.length === 0 ? (
               <p className={css.kartuKet}>
                 Tidak ada gunung api yang dipantau PVMBG di kabupaten atau
@@ -534,10 +531,9 @@ function HasilWilayah({
             className={`${css.kartu} ${css.kartuLebar}`}
             aria-labelledby="judul-gt"
           >
-            <h2 id="judul-gt" className={css.kartuJudul}>
-              <IkonLongsor size={20} aria-hidden="true" /> Tanggapan gerakan
-              tanah terbaru
-            </h2>
+            <JudulPerKata id="judul-gt" className={css.kartuJudul} ikon={<IkonLongsor size={20} aria-hidden="true" />}>
+              {"Tanggapan gerakan tanah terbaru"}
+            </JudulPerKata>
             {hasil.gerakanTanahTerbaru.length === 0 ? (
               <p className={css.kartuKet}>
                 Belum ada tanggapan gerakan tanah dari PVMBG di {kab}.

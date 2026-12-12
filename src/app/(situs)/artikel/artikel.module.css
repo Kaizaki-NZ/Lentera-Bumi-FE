@@ -214,16 +214,12 @@
   background: var(--surface-card);
   color: inherit;
   text-decoration: none;
-  transition: transform var(--dur-sedang) var(--ease-out), box-shadow var(--dur-sedang) var(--ease-out);
-}
-
-.kartu:active {
-  transform: scale(0.99);
+  /* transform kartu diatur Motion (data-kartu-hover, lihat PenggerakKartu.tsx); CSS hanya bayangan. */
+  transition: box-shadow var(--dur-sedang) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .kartu:hover {
-    transform: translateY(-2px);
     box-shadow: 0 10px 28px rgb(46 28 20 / 0.12);
   }
 }
@@ -231,10 +227,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kartu {
     transition: none;
-  }
-
-  .kartu:hover {
-    transform: none;
   }
 }
 

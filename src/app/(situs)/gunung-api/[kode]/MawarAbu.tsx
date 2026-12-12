@@ -5,6 +5,7 @@ import { api } from "@/klien/api";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import css from "./pengamatan.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /** Delapan mata angin searah jarum jam dari utara. */
 const ARAH = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"] as const;
@@ -32,9 +33,9 @@ export function MawarAbu({ kode }: { kode: string }) {
   return (
     <section aria-labelledby="judul-mawar-abu" className={css.bagian}>
       <div className={css.kepalaBagian}>
-        <h2 id="judul-mawar-abu" className={css.judulBagian}>
-          Arah sebaran abu tercatat
-        </h2>
+        <JudulPerKata id="judul-mawar-abu" className={css.judulBagian}>
+          {"Arah sebaran abu tercatat"}
+        </JudulPerKata>
         <p className={css.ket}>
           Dihitung dari {m.totalVona} VONA {m.nama}, {tanggal(m.periodeMulai)} sampai {tanggal(m.periodeSelesai)}. Ini
           catatan sejarah, bukan prakiraan arah abu berikutnya; arah abu bergantung pada angin saat letusan.

@@ -15,6 +15,7 @@ import { waktuLengkap } from "../../beranda/data";
 import css from "./detail.module.css";
 import { MawarAbu } from "./MawarAbu";
 import { KameraPengamatan } from "./PengamatanLanjut";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 const KODE_SAH = /^[A-Z0-9]{2,6}$/;
 /** Jendela riwayat: perubahan level 90 hari terakhir, grafik 14 hari terakhir. */
@@ -33,7 +34,9 @@ export function DetailGunungApi({ kode }: { kode: string }) {
     const tidakAda = data.galat instanceof GalatApi && data.galat.kode === "TIDAK_DITEMUKAN";
     return (
       <div className={css.gagal} role="alert">
-        <h1 className={css.judulGagal}>{tidakAda ? "Gunung api tidak ditemukan" : "Data gunung api belum bisa dimuat"}</h1>
+        <JudulPerKata as="h1" saatMuat className={css.judulGagal}>
+          {tidakAda ? "Gunung api tidak ditemukan" : "Data gunung api belum bisa dimuat"}
+        </JudulPerKata>
         <p>{data.galat.message}</p>
         <div className={css.aksi}>
           {!tidakAda && (
@@ -125,9 +128,9 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
               <span className={css.badgeBesar}>
                 <BadgeLevel level={g.level} />
               </span>
-              <h1 id="judul-gunung" ref={judul} tabIndex={-1} className={css.nama}>
+              <JudulPerKata as="h1" saatMuat id="judul-gunung" ref={judul} tabIndex={-1} className={css.nama}>
                 {g.nama}
-              </h1>
+              </JudulPerKata>
               <p className={css.identitas}>
                 {hurufAwal(g.kabupaten)}, {hurufAwal(g.provinsi)} · {g.elevasi.toLocaleString("id-ID")} mdpl ·{" "}
                 {koordinat(g.titik.lat, g.titik.lng)}
@@ -173,9 +176,9 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
       <section className={`${css.bagian} ${css.pasir}`} aria-labelledby="judul-rekomendasi">
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
-            <h2 id="judul-rekomendasi" className={css.judulL}>
-              Yang harus dihindari sekarang
-            </h2>
+            <JudulPerKata id="judul-rekomendasi" className={css.judulL}>
+              {"Yang harus dihindari sekarang"}
+            </JudulPerKata>
             <p>
               Disalin dari laporan resmi PVMBG tanpa diubah. Bahasa sehari-hari di bawah tiap poin adalah penjelasan kami.
             </p>
@@ -213,7 +216,9 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
         <div className={css.bingkai}>
           <div className={css.riwayatTata}>
             <div className={css.riwayat}>
-              <h2 className={css.judulS}>Riwayat status</h2>
+              <JudulPerKata className={css.judulS}>
+                {"Riwayat status"}
+              </JudulPerKata>
               <RiwayatStatus g={g} tren={tren.status === "berhasil" ? tren.hasil.data : null} memuat={tren.status === "memuat"} />
             </div>
 
@@ -221,7 +226,7 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
               <h2 className={css.judulS}>
                 Laporan pengamatan, <span className={css.redup}>{laporan.periode}</span>
               </h2>
-              <div className={css.kartuTiga}>
+              <div className={css.kartuTiga} data-kartu-grup>
                 <KartuLaporan ikon={<Wind size={18} />} label="Visual">
                   {laporan.visual}
                 </KartuLaporan>
@@ -265,7 +270,7 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
           {g.kode && <MawarAbu kode={g.kode} />}
 
           {(g.letusanTerakhir || g.vonaTerakhir || khusus.length > 0) && (
-            <div className={css.kartuDua}>
+            <div className={css.kartuDua} data-kartu-grup>
               {g.letusanTerakhir && (
                 <KartuLaporan ikon={<Activity size={18} />} label="Letusan terakhir" panjang>
                   <span className={css.labelKuat}>{waktu(g.letusanTerakhir.waktu)}</span>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { hurufJudul, ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 import { ARTIKEL, tanggal, type BahayaArtikel } from "../artikel/konten";
 import { Sampul } from "../artikel/Sampul";
 import { magnitudo, rapikanLokasi } from "../gempa/format-gempa";
@@ -159,9 +160,9 @@ export function KabarArtikel() {
   return (
     <>
       <div className={css.kepalaBagian}>
-        <h2 id="judul-artikel" className={css.judulXL} data-lebar="760">
-          Kabar terbaru, dan <em>cara menghadapinya</em>.
-        </h2>
+        <JudulPerKata id="judul-artikel" className={css.judulXL} data-lebar="760" aksen="cara menghadapinya">
+          {"Kabar terbaru, dan cara menghadapinya."}
+        </JudulPerKata>
         <div className={css.kabarKanan}>
           <p>
             Kabar dikurasi dari rilis resmi Badan Geologi, PVMBG, dan BNPB,
@@ -185,7 +186,7 @@ export function KabarArtikel() {
 
       <div className={css.kabarTata}>
         {utama ? (
-          <Link href={utama.href} className={css.kartuArtikelUtama}>
+          <Link href={utama.href} className={css.kartuArtikelUtama} data-kartu-hover>
             <Sampul bahaya={utama.bahaya} nada={2} besar />
             <span className={css.kartuArtikelIsi}>
               <span className={css.monoAksen}>
@@ -240,10 +241,10 @@ export function KabarArtikel() {
             Semua strategi <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>
-        <ul className={css.strategiDaftar}>
+        <ul className={css.strategiDaftar} data-kartu-grup>
           {ARTIKEL.map((a, i) => (
             <li key={a.slug}>
-              <Link href={`/artikel/${a.slug}`} className={css.kartuArtikel}>
+              <Link href={`/artikel/${a.slug}`} className={css.kartuArtikel} data-kartu-hover>
                 <Sampul bahaya={a.bahaya} nada={i} />
                 <span className={css.kartuArtikelIsi}>
                   <span className={css.monoAksen}>

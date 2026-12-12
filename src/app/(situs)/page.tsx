@@ -20,6 +20,7 @@ import {
 import Link from "next/link";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 import { DaftarAtasNormal, PetaRingkas } from "./beranda/DaftarAtasNormal";
 import { KabarArtikel } from "./beranda/KabarArtikel";
 import { KondisiTerkini } from "./beranda/KondisiTerkini";
@@ -120,9 +121,9 @@ export default function Beranda() {
       {/* data-pil-melayang: header pil menumpang di atas hero gelap (lihat situs.module.css). */}
       <section className={css.hero} aria-labelledby="judul-beranda" data-pil-melayang>
         <div className={css.bingkai}>
-          <h1 id="judul-beranda" className={css.judulHero}>
-            Tahu risiko di sekitar Anda, <em>sebelum</em> semuanya terlambat.
-          </h1>
+          <JudulPerKata as="h1" id="judul-beranda" className={css.judulHero} aksen="sebelum" saatMuat>
+            {"Tahu risiko di sekitar Anda, sebelum semuanya terlambat."}
+          </JudulPerKata>
           <div className={css.heroIsi}>
             <div className={css.heroKiri}>
               <p className={css.lead}>
@@ -161,15 +162,15 @@ export default function Beranda() {
       <section className={css.bagian} aria-labelledby="judul-tiga">
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
-            <h2 id="judul-tiga" className={css.judulXL}>
-              Tiga pertanyaan yang dijawab dalam sepuluh detik.
-            </h2>
+            <JudulPerKata id="judul-tiga" className={css.judulXL}>
+              {"Tiga pertanyaan yang dijawab dalam sepuluh detik."}
+            </JudulPerKata>
             <p className={css.lead} data-lebar="440">
               Situs resmi MAGMA dibuat untuk ahli. Kami memakai data yang sama, tapi menyusunnya dari sudut pandang warga
               yang sedang cemas dan butuh jawaban cepat.
             </p>
           </div>
-          <ol className={css.tiga}>
+          <ol className={css.tiga} data-kartu-grup>
             {PERTANYAAN.map((p) => (
               <li key={p.no}>
                 <span className={css.nomorMiring} aria-hidden="true">
@@ -190,9 +191,9 @@ export default function Beranda() {
       <section className={`${css.bagian} ${css.pasir}`} aria-labelledby="judul-cek">
         <div className={`${css.bingkai} ${css.cekTata}`}>
           <div className={css.cekKiri}>
-            <h2 id="judul-cek" className={css.judulL}>
-              Satu halaman, khusus untuk tempat Anda berdiri.
-            </h2>
+            <JudulPerKata id="judul-cek" className={css.judulL}>
+              {"Satu halaman, khusus untuk tempat Anda berdiri."}
+            </JudulPerKata>
             <p className={css.lead}>
               Tidak perlu membaca peta ahli. Ketik nama desa, dan Lentera Bumi merangkum semua bahaya di sekitar Anda dalam
               satu layar.
@@ -276,16 +277,16 @@ export default function Beranda() {
       <section className={css.bagian} aria-labelledby="judul-fitur">
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
-            <h2 id="judul-fitur" className={css.judulXL}>
-              Setiap menu menjawab satu pertanyaan.
-            </h2>
+            <JudulPerKata id="judul-fitur" className={css.judulXL}>
+              {"Setiap menu menjawab satu pertanyaan."}
+            </JudulPerKata>
             <p className={css.lead} data-lebar="420">
               Menu atas bukan sekadar daftar halaman. Masing-masing dibuat untuk satu kebutuhan warga, dengan data MAGMA yang
               sesuai.
             </p>
           </div>
-          <div className={css.fiturAtas}>
-            <Link href="/peta-risiko" className={css.kartuFitur} data-tinggi="besar">
+          <div className={css.fiturAtas} data-kartu-grup>
+            <Link href="/peta-risiko" className={css.kartuFitur} data-kartu-hover data-tinggi="besar">
               <KepalaFitur Ikon={IkonPeta} tag="4 lapisan data" />
               <PetaRingkas />
               <span className={css.pengisi} />
@@ -296,7 +297,7 @@ export default function Beranda() {
                 aksi="Buka peta risiko"
               />
             </Link>
-            <Link href="/gunung-api" className={css.kartuFitur} data-tinggi="besar">
+            <Link href="/gunung-api" className={css.kartuFitur} data-kartu-hover data-tinggi="besar">
               <KepalaFitur Ikon={Mountain} tag="Status · VONA" />
               <DaftarAtasNormal />
               <span className={css.pengisi} />
@@ -308,9 +309,9 @@ export default function Beranda() {
               />
             </Link>
           </div>
-          <div className={css.fiturBawah}>
+          <div className={css.fiturBawah} data-kartu-grup>
             {FITUR.map((f) => (
-              <Link key={f.href} href={f.href} className={css.kartuFitur}>
+              <Link key={f.href} href={f.href} className={css.kartuFitur} data-kartu-hover>
                 <KepalaFitur Ikon={f.Ikon} tag={f.tag} />
                 <span className={css.pengisi} />
                 <IsiFitur judul={f.judul} tanya={f.tanya} isi={f.isi} aksi={f.aksi} />
@@ -323,9 +324,9 @@ export default function Beranda() {
       {/* ---------- Kondisi terkini ---------- */}
       <section className={`${css.bagian} ${css.kartuLatar}`} aria-labelledby="judul-kondisi">
         <div className={css.bingkai}>
-          <h2 id="judul-kondisi" className={css.judulXL}>
-            Kondisi terkini
-          </h2>
+          <JudulPerKata id="judul-kondisi" className={css.judulXL}>
+            {"Kondisi terkini"}
+          </JudulPerKata>
           <KondisiTerkini />
         </div>
       </section>
@@ -341,9 +342,9 @@ export default function Beranda() {
       <section className={`${css.bagian} ${css.cokelat}`} aria-labelledby="judul-siaga" data-jarak="120">
         <div className={`${css.bingkai} ${css.siagaTata}`}>
           <div className={css.siagaKiri}>
-            <h2 id="judul-siaga" className={css.kutipan}>
-              “Saat sirene berbunyi, tidak ada waktu untuk membaca. Siapkan semuanya sekarang.”
-            </h2>
+            <JudulPerKata id="judul-siaga" className={css.kutipan}>
+              {"“Saat sirene berbunyi, tidak ada waktu untuk membaca. Siapkan semuanya sekarang.”"}
+            </JudulPerKata>
             <Link href="/panduan-siaga" className={css.tombolTerang}>
               Buka panduan siaga <ArrowRight size={18} aria-hidden="true" />
             </Link>
@@ -369,15 +370,15 @@ export default function Beranda() {
       <section id="cara-kerja" className={css.bagian} aria-labelledby="judul-cara">
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
-            <h2 id="judul-cara" className={css.judulXL} data-lebar="760">
-              Data resmi, tidak pernah ditafsir ulang.
-            </h2>
+            <JudulPerKata id="judul-cara" className={css.judulXL} data-lebar="760">
+              {"Data resmi, tidak pernah ditafsir ulang."}
+            </JudulPerKata>
             <p className={css.lead} data-lebar="420">
               Status gunung api dan peringatan lain ditampilkan persis seperti yang diterbitkan PVMBG. Kami hanya
               menerjemahkan bahasanya, bukan isinya.
             </p>
           </div>
-          <ol className={css.alur}>
+          <ol className={css.alur} data-kartu-grup>
             {ALUR.map(({ Ikon, alis, judul, butir, gelap }) => (
               <li key={alis} className={css.alurKartu} data-gelap={gelap || undefined}>
                 <span className={css.alurIkon}>
@@ -401,9 +402,9 @@ export default function Beranda() {
 
       {/* ---------- Ajakan akhir ---------- */}
       <section className={`${css.bagian} ${css.pasir} ${css.ajakan}`} aria-labelledby="judul-ajakan" data-jarak="120">
-        <h2 id="judul-ajakan" className={css.judulXL}>
-          Mulai dari lokasi Anda.
-        </h2>
+        <JudulPerKata id="judul-ajakan" className={css.judulXL}>
+          {"Mulai dari lokasi Anda."}
+        </JudulPerKata>
         <p className={css.lead}>Gratis, tanpa daftar, tanpa aplikasi. Lokasi Anda tidak disimpan.</p>
         <div className={css.ajakanBaris}>
           <BidangLokasi label="Lokasi Anda" />

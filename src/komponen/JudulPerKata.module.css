@@ -1,0 +1,20 @@
+/* inline-block agar tiap kata bisa digeser dengan transform; spasi di antara kata tetap teks biasa. */
+.kata {
+  display: inline-block;
+}
+
+/* Judul hero: kata muncul berurutan sejak cat pertama. Kata pertama mulai hampir seketika supaya
+   elemen LCP tidak tertunda. */
+@media (prefers-reduced-motion: no-preference) {
+  .muat {
+    animation: kataMuncul 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--urutan, 0) * 60ms + 80ms);
+  }
+}
+
+@keyframes kataMuncul {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+  }
+}

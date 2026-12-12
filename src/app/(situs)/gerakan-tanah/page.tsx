@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CekZona } from "./CekZona";
 import { DaftarGerakanTanah } from "./DaftarGerakanTanah";
 import tata from "./tata.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 export const metadata: Metadata = {
   title: "Gerakan tanah",
@@ -21,7 +22,9 @@ export default function HalamanGerakanTanah() {
             <span aria-current="page">Gerakan Tanah</span>
           </nav>
           <div className={tata.kepalaTata}>
-            <h1 className={tata.judulXL}>Gerakan Tanah</h1>
+            <JudulPerKata as="h1" saatMuat className={tata.judulXL}>
+              {"Gerakan Tanah"}
+            </JudulPerKata>
             <p className={tata.lead}>
               Kejadian gerakan tanah dan tanggapan lapangan PVMBG, ditambah zona kerentanan di lokasi Anda.
             </p>

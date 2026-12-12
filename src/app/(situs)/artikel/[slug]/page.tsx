@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { ARTIKEL, cariArtikel, tanggal } from "../konten";
 import { Sampul } from "../Sampul";
 import css from "../artikel.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /*
  * Semua slug dikenal saat build (generateStaticParams), jadi halaman ini statis penuh.
@@ -53,7 +54,9 @@ export default async function HalamanBacaArtikel({
 
       <header className={css.kepalaBaca}>
         <p className={css.alisAksen}>{a.kategori}</p>
-        <h1 className={css.judulBaca}>{a.judul}</h1>
+        <JudulPerKata as="h1" saatMuat className={css.judulBaca}>
+          {a.judul}
+        </JudulPerKata>
         <p className={css.lead}>{a.ringkas}</p>
         <dl className={css.meta}>
           <div>
@@ -105,9 +108,9 @@ export default async function HalamanBacaArtikel({
             className={css.intisari}
             aria-labelledby="judul-ringkasan"
           >
-            <h2 id="judul-ringkasan" className={css.alis}>
-              Ringkasan 30 detik
-            </h2>
+            <JudulPerKata id="judul-ringkasan" className={css.alis}>
+              {"Ringkasan 30 detik"}
+            </JudulPerKata>
             <ul>
               {a.intisari.map((t) => (
                 <li key={t}>
@@ -126,9 +129,9 @@ export default async function HalamanBacaArtikel({
               aria-labelledby={`judul-${b.id}`}
             >
               <p className={css.alis}>{b.alis}</p>
-              <h2 id={`judul-${b.id}`} className={css.bagianJudul}>
+              <JudulPerKata id={`judul-${b.id}`} className={css.bagianJudul}>
                 {b.judul}
-              </h2>
+              </JudulPerKata>
               {b.pengantar && <p className={css.paragraf}>{b.pengantar}</p>}
               {b.langkah && (
                 <ol className={css.langkah}>
@@ -161,9 +164,9 @@ export default async function HalamanBacaArtikel({
             className={css.sumber}
             aria-labelledby="judul-sumber-artikel"
           >
-            <h2 id="judul-sumber-artikel" className={css.alis}>
-              Sumber
-            </h2>
+            <JudulPerKata id="judul-sumber-artikel" className={css.alis}>
+              {"Sumber"}
+            </JudulPerKata>
             <ul>
               {a.sumber.map((s) => (
                 <li key={s.nama}>
@@ -199,13 +202,13 @@ export default async function HalamanBacaArtikel({
       </div>
 
       <section className={css.pitaBacaJuga} aria-labelledby="judul-baca-juga">
-        <h2 id="judul-baca-juga" className={css.bagianJudul}>
-          Baca juga
-        </h2>
-        <ul className={css.kisi}>
+        <JudulPerKata id="judul-baca-juga" className={css.bagianJudul}>
+          {"Baca juga"}
+        </JudulPerKata>
+        <ul className={css.kisi} data-kartu-grup>
           {bacaJuga.map((x) => (
             <li key={x.slug}>
-              <Link href={`/artikel/${x.slug}`} className={css.kartu}>
+              <Link href={`/artikel/${x.slug}`} className={css.kartu} data-kartu-hover>
                 <Sampul bahaya={x.bahaya} nada={ARTIKEL.indexOf(x)} />
                 <span className={css.kartuIsi}>
                   <span className={css.alisAksen}>

@@ -12,6 +12,7 @@ import { waktuLengkap } from "../beranda/data";
 import { MeterKerentanan } from "./BagianGerakanTanah";
 import css from "./gerakan-tanah.module.css";
 import tata from "./tata.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /**
  * "Apakah kampung saya rawan longsor?" (Figma 25:1434).
@@ -28,9 +29,9 @@ export function CekZona() {
       <div className={tata.bingkai}>
         <div className={tata.pitaTata}>
           <div className={tata.cekKiri}>
-            <h2 id="judul-cek-zona" className={tata.judulM}>
-              Apakah kampung saya rawan longsor?
-            </h2>
+            <JudulPerKata id="judul-cek-zona" className={tata.judulM}>
+              {"Apakah kampung saya rawan longsor?"}
+            </JudulPerKata>
             <div className={tata.bidang}>
               <span className={tata.bidangLabel} id="label-kecamatan">
                 Kecamatan

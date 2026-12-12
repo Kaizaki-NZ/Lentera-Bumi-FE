@@ -188,6 +188,7 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 | Leaflet | 1.9.4 | BSD-2-Clause |
 | Lucide (lucide-react) | 1.89.0 | ISC |
 | Zod | 4.6.7 | MIT |
+| Motion (motion, framer-motion) | 15.0.2 | MIT |
 | Fraunces, Plus Jakarta Sans, IBM Plex Mono (lewat `next/font`) | — | SIL Open Font License 1.1 |
 | Ubin peta OpenStreetMap | — | Data ODbL; mengikuti kebijakan pemakaian ubin OSM |
 | OSRM (dipanggil backend) | — | BSD-2-Clause |

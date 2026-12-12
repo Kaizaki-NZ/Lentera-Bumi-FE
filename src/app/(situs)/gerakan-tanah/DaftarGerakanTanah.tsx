@@ -11,6 +11,7 @@ import { waktuLengkap } from "../beranda/data";
 import { MeterKerentanan, StatusTanggapan, TandaAwal } from "./BagianGerakanTanah";
 import css from "./gerakan-tanah.module.css";
 import tata from "./tata.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 const HARI_MS = 86_400_000;
 type Rentang = "30" | "90" | "semua";
@@ -153,9 +154,9 @@ export function DaftarGerakanTanah() {
         <div className={tata.duaKolom}>
           <div className={tata.kolomTabel}>
             <div className={tata.tabelAtas}>
-              <h2 id="judul-tanggapan" className={tata.judulS}>
-                Tanggapan kejadian terbaru
-              </h2>
+              <JudulPerKata id="judul-tanggapan" className={tata.judulS}>
+                {"Tanggapan kejadian terbaru"}
+              </JudulPerKata>
               <label className={tata.pilih}>
                 <span className="sr-only">Rentang waktu</span>
                 <select value={rentang} onChange={(e) => setRentang(e.target.value as Rentang)}>

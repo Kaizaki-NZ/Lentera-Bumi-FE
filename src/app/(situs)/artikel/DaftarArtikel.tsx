@@ -215,10 +215,10 @@ export function DaftarArtikel({
               </p>
             )
           ) : (
-            <ul className={css.kisi}>
+            <ul className={css.kisi} data-kartu-grup>
               {tampil.map((k, i) => (
                 <li key={k.kunci}>
-                  <Link href={k.href} className={css.kartu}>
+                  <Link href={k.href} className={css.kartu} data-kartu-hover>
                     <Sampul bahaya={k.bahaya} nada={i} />
                     <span className={css.kartuIsi}>
                       <span className={css.alisAksen}>{k.alis}</span>

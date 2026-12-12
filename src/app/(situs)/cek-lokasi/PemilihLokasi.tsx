@@ -10,6 +10,7 @@ import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
 import { KepalaPemilih } from "./KepalaPemilih";
 import css from "./cek-lokasi.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 // Leaflet hanya dimuat saat warga membuka peta.
 const PilihTitikPeta = dynamic(() => import("./PilihTitikPeta").then((m) => m.PilihTitikPeta), {
@@ -36,9 +37,9 @@ export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = fa
       <KepalaPemilih />
 
       <section className={css.panel} aria-labelledby="judul-gps">
-        <h2 id="judul-gps" className={css.panelJudul}>
-          Paling tepat: pakai lokasi saat ini
-        </h2>
+        <JudulPerKata id="judul-gps" className={css.panelJudul}>
+          {"Paling tepat: pakai lokasi saat ini"}
+        </JudulPerKata>
         <p className={css.panelKet}>Zona dihitung untuk titik tempat Anda berdiri sekarang.</p>
         <button
           type="button"
@@ -60,9 +61,9 @@ export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = fa
       </section>
 
       <section className={css.panel} aria-labelledby="judul-peta">
-        <h2 id="judul-peta" className={css.panelJudul}>
-          Tanpa GPS: pilih titik di peta
-        </h2>
+        <JudulPerKata id="judul-peta" className={css.panelJudul}>
+          {"Tanpa GPS: pilih titik di peta"}
+        </JudulPerKata>
         <p className={css.panelKet}>
           Untuk rumah orang tua atau tempat lain yang jauh. Zona dihitung untuk titik yang Anda pilih, sama tepatnya
           dengan GPS.
@@ -85,9 +86,9 @@ export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = fa
           if (kecamatan) onKecamatan(kecamatan);
         }}
       >
-        <h2 id="judul-kecamatan" className={css.panelJudul}>
-          Atau pilih kecamatan
-        </h2>
+        <JudulPerKata id="judul-kecamatan" className={css.panelJudul}>
+          {"Atau pilih kecamatan"}
+        </JudulPerKata>
         <p id={idBantuan} className={css.panelKet}>
           Hasilnya ringkasan tingkat kabupaten: gunung api dan tanggapan gerakan tanah di wilayah itu. Zona bahaya tidak
           bisa dihitung per kecamatan.

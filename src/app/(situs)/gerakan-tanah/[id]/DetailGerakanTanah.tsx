@@ -12,6 +12,7 @@ import { hari, koordinat, urlAman } from "../../gempa/format-gempa";
 import { MeterKerentanan, StatusTanggapan, TandaAwal } from "../BagianGerakanTanah";
 import { wilayah, wilayahRinci } from "../format-gerakan-tanah";
 import css from "../gerakan-tanah.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /** Id MAGMA atau id lain yang aman dipakai di path. */
 const ID_SAH = /^[A-Za-z0-9-]{1,64}$/;
@@ -38,9 +39,9 @@ export function DetailGerakanTanah({ id }: { id: string }) {
     const tidakAda = data.galat instanceof GalatApi && data.galat.kode === "TIDAK_DITEMUKAN";
     return (
       <div className={css.gagal} role="alert">
-        <h1 className={css.judulBagian}>
+        <JudulPerKata as="h1" saatMuat className={css.judulBagian}>
           {tidakAda ? "Tanggapan gerakan tanah tidak ditemukan" : "Tanggapan gerakan tanah belum bisa dimuat"}
-        </h1>
+        </JudulPerKata>
         <p>{data.galat.message}</p>
         <div className={css.aksi}>
           {!tidakAda && (
@@ -80,9 +81,9 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
             <Clock size={16} aria-hidden="true" />
             Kejadian · {hari(g.waktu)} {g.waktu.lokal.slice(11, 16)} {g.waktu.zona}
           </p>
-          <h1 className={css.judulDetail} tabIndex={-1}>
+          <JudulPerKata as="h1" saatMuat className={css.judulDetail} tabIndex={-1}>
             {wilayah(g)}
-          </h1>
+          </JudulPerKata>
           <p className={css.teksGelap}>{wilayahRinci(g)}</p>
           <dl className={css.fakta}>
             <div>
@@ -107,9 +108,9 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
       <div className={css.duaKolom}>
         <div className={css.daftarBagian}>
           <section aria-labelledby="judul-kejadian" className={css.bacaan}>
-            <h2 id="judul-kejadian" className={css.judulBagian}>
-              Kejadian
-            </h2>
+            <JudulPerKata id="judul-kejadian" className={css.judulBagian}>
+              {"Kejadian"}
+            </JudulPerKata>
             <p>{g.deskripsi}</p>
             {g.deskripsi.trimEnd().endsWith("…") && (
               <p className={css.ket}>Ringkasan dari MAGMA dibatasi 300 karakter. Teks lengkapnya ada di MAGMA.</p>
@@ -118,9 +119,9 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
 
           <section aria-labelledby="judul-rekomendasi" className={css.kartuRekomendasi}>
             <div className={css.pitaKepala}>
-              <h2 id="judul-rekomendasi" className={css.judulBagian}>
-                Rekomendasi Badan Geologi
-              </h2>
+              <JudulPerKata id="judul-rekomendasi" className={css.judulBagian}>
+                {"Rekomendasi Badan Geologi"}
+              </JudulPerKata>
               <StatusTanggapan rekomendasi={g.rekomendasi} />
             </div>
             {g.rekomendasi ? (

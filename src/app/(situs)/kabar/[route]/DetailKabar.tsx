@@ -16,6 +16,7 @@ import {
 } from "../../artikel/kabar";
 import { Sampul } from "../../artikel/Sampul";
 import css from "../../artikel/artikel.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /** Gambar hanya lewat proxy kita sendiri (CSP img-src 'self'). */
 const gambarSah = (u: string) => u.startsWith("/api/gambar?u=");
@@ -64,9 +65,9 @@ export function DetailKabar({ route }: { route: string }) {
       data.galat instanceof GalatApi && data.galat.kode === "TIDAK_DITEMUKAN";
     return (
       <div className={css.halaman} data-penuh role="alert">
-        <h1 className={css.judulBaca}>
+        <JudulPerKata as="h1" saatMuat className={css.judulBaca}>
           {tidakAda ? "Kabar tidak ditemukan" : "Kabar belum bisa dimuat"}
-        </h1>
+        </JudulPerKata>
         <p className={css.lead}>{data.galat.message}</p>
         <div className={css.muatLagi}>
           {!tidakAda && (
@@ -105,7 +106,9 @@ function Isi({ l, meta }: { l: LaporanKhusus; meta: Meta }) {
 
       <header className={css.kepalaBaca}>
         <p className={css.alisAksen}>Kabar bencana · Rilis resmi PVMBG</p>
-        <h1 className={css.judulBaca}>{judulLaporan(l)}</h1>
+        <JudulPerKata as="h1" saatMuat className={css.judulBaca}>
+          {judulLaporan(l)}
+        </JudulPerKata>
         <dl className={css.meta}>
           <div>
             <dt>Diterbitkan</dt>
@@ -150,9 +153,9 @@ function Isi({ l, meta }: { l: LaporanKhusus; meta: Meta }) {
 
           {gambar.length > 0 && (
             <section aria-labelledby="judul-gambar" className={css.bagian}>
-              <h2 id="judul-gambar" className={css.alis}>
-                Peta dan gambar dari rilis
-              </h2>
+              <JudulPerKata id="judul-gambar" className={css.alis}>
+                {"Peta dan gambar dari rilis"}
+              </JudulPerKata>
               <ul className={css.galeriRilis}>
                 {gambar.map((g) => (
                   <li key={g.url}>
@@ -172,9 +175,9 @@ function Isi({ l, meta }: { l: LaporanKhusus; meta: Meta }) {
           )}
 
           <section aria-labelledby="judul-sumber-rilis" className={css.sumber}>
-            <h2 id="judul-sumber-rilis" className={css.alis}>
-              Sumber
-            </h2>
+            <JudulPerKata id="judul-sumber-rilis" className={css.alis}>
+              {"Sumber"}
+            </JudulPerKata>
             <ul>
               {sumber && (
                 <li>

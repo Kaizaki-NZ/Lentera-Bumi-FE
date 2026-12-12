@@ -1,5 +1,6 @@
 import { BannerOffline } from "@/komponen/BannerOffline";
 import { PasangOffline } from "@/komponen/PasangOffline";
+import { PenggerakKartu } from "@/komponen/PenggerakKartu";
 import { KakiSitus } from "./KakiSitus";
 import { Merek } from "./Merek";
 import { NavUtama } from "./NavUtama";
@@ -25,6 +26,7 @@ export default function LayoutSitus({ children }: LayoutProps<"/">) {
       </main>
       <KakiSitus />
       <PasangOffline />
+      <PenggerakKartu />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { HasilCekTitik, HasilTitikAman, Meta } from "@/kontrak";
 import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
 import css from "./cek-lokasi.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 const formatWaktu = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -98,9 +99,9 @@ export function KartuSiaga({ hasil, meta, titikAman, dariPeta }: Props) {
 
   return (
     <section className={`${css.kartu} ${css.kartuLebar}`} aria-labelledby="judul-kartu-siaga">
-      <h2 id="judul-kartu-siaga" className={css.kartuJudul}>
-        <Users size={20} aria-hidden="true" /> Kartu Siaga Keluarga
-      </h2>
+      <JudulPerKata id="judul-kartu-siaga" className={css.kartuJudul} ikon={<Users size={20} aria-hidden="true" />}>
+        {"Kartu Siaga Keluarga"}
+      </JudulPerKata>
       <p className={css.kartuKet}>
         Ringkasan untuk grup keluarga atau RT. Tidak memuat koordinat.
         {titikAman ? " Sudah termasuk titik aman pilihan." : " Cari jalur ke titik aman dulu agar arahnya ikut tercantum."}

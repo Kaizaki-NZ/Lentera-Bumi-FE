@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useMemo, useSyncExternalStore } from "react";
 import { ISI_TAS } from "./konten";
 import css from "./panduan.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 const KUNCI_SIMPAN = "lentera:tas-siaga";
 
@@ -58,9 +59,9 @@ export function TasSiaga() {
   return (
     <section className={css.tas} aria-labelledby="judul-tas">
       <div className={css.tasKepala}>
-        <h2 id="judul-tas" className={css.judulBagian}>
-          Tas siaga, cukup untuk 3 hari
-        </h2>
+        <JudulPerKata id="judul-tas" className={css.judulBagian}>
+          {"Tas siaga, cukup untuk 3 hari"}
+        </JudulPerKata>
         <div className={css.kemajuan}>
           <p aria-live="polite" className={css.kemajuanTeks}>
             {jumlah} dari {total} siap
@@ -71,7 +72,7 @@ export function TasSiaga() {
         </div>
       </div>
 
-      <ul className={css.daftarTas}>
+      <ul className={css.daftarTas} data-kartu-grup>
         {ISI_TAS.map((barang) => {
           const dicentang = siap.includes(barang);
           return (

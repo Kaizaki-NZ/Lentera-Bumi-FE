@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { DaftarArtikel } from "./DaftarArtikel";
 import css from "./artikel.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 export const metadata: Metadata = {
   title: "Kabar & artikel",
@@ -34,7 +35,9 @@ export default function HalamanArtikel() {
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">Kabar &amp; artikel</span>
               </nav>
-              <h1 className={css.judul}>Kabar &amp; artikel</h1>
+              <JudulPerKata as="h1" saatMuat className={css.judul}>
+                {"Kabar & artikel"}
+              </JudulPerKata>
               <p className={css.lead}>
                 Kabar bencana geologi dari sumber resmi, dan strategi yang bisa
                 dilakukan warga sebelum, saat, dan sesudahnya.
@@ -43,10 +46,9 @@ export default function HalamanArtikel() {
           }
           samping={
             <aside className={css.kotakGelap} aria-labelledby="judul-sumber">
-              <h2 id="judul-sumber" className={css.kotakJudul}>
-                <Library size={20} aria-hidden="true" />
-                Dari mana kabar ini?
-              </h2>
+              <JudulPerKata id="judul-sumber" className={css.kotakJudul} ikon={<Library size={20} aria-hidden="true" />}>
+                {"Dari mana kabar ini?"}
+              </JudulPerKata>
               <p>
                 Kabar bencana adalah rilis resmi PVMBG, ditampilkan apa adanya
                 dan selalu menautkan sumbernya. Strategi warga ditulis tim kami

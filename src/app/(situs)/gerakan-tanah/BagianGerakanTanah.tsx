@@ -3,6 +3,7 @@
 import { AlertTriangle, CheckCircle2, Search } from "lucide-react";
 import { kerentananSah, tingkatKerentanan } from "./format-gerakan-tanah";
 import css from "./gerakan-tanah.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /**
  * Meter batang + teks, bukan warna merah/kuning: tidak tertukar dengan level gunung api
@@ -50,12 +51,11 @@ const TANDA = [
 /** Tanda awal longsor dan apa yang dilakukan. Konten statis, sama di daftar dan detail. */
 export function TandaAwal() {
   return (
-    <aside className={css.samping} aria-label="Tanda awal longsor">
+    <aside className={css.samping} aria-label="Tanda awal longsor" data-kartu-grup>
       <section className={css.kartuPutih} aria-labelledby="judul-tanda">
-        <h2 id="judul-tanda" className={css.judulKartu}>
-          <AlertTriangle size={20} aria-hidden="true" />
-          Tanda awal longsor
-        </h2>
+        <JudulPerKata id="judul-tanda" className={css.judulKartu} ikon={<AlertTriangle size={20} aria-hidden="true" />}>
+          {"Tanda awal longsor"}
+        </JudulPerKata>
         <ul className={css.tanda}>
           {TANDA.map((t) => (
             <li key={t}>{t}</li>
@@ -63,9 +63,9 @@ export function TandaAwal() {
         </ul>
       </section>
       <section className={css.kartuTindakan} aria-labelledby="judul-tindakan">
-        <h2 id="judul-tindakan" className={css.tindakanJudul}>
-          Melihat tanda-tanda ini?
-        </h2>
+        <JudulPerKata id="judul-tindakan" className={css.tindakanJudul}>
+          {"Melihat tanda-tanda ini?"}
+        </JudulPerKata>
         <p>
           Segera menjauh dari lereng, beri tahu tetangga, lalu lapor ke BPBD atau hubungi{" "}
           <a href="tel:112" className={css.tautanTerang}>

@@ -12,6 +12,7 @@ import { butirRekomendasi } from "@/klien/rekomendasi";
 import { magnitudo, rapikanLokasi } from "../format-gempa";
 import { KartuGempaUtama, PanelPosisi } from "../KartuGempa";
 import css from "../gempa.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 /** UUID MAGMA atau id lain yang aman dipakai di path. */
 const ID_SAH = /^[A-Za-z0-9-]{1,64}$/;
@@ -35,7 +36,9 @@ export function DetailGempa({ id }: { id: string }) {
     const tidakAda = data.galat instanceof GalatApi && data.galat.kode === "TIDAK_DITEMUKAN";
     return (
       <div className={css.gagal} role="alert">
-        <h1 className={css.judulBagian}>{tidakAda ? "Kajian gempa tidak ditemukan" : "Kajian gempa belum bisa dimuat"}</h1>
+        <JudulPerKata as="h1" saatMuat className={css.judulBagian}>
+          {tidakAda ? "Kajian gempa tidak ditemukan" : "Kajian gempa belum bisa dimuat"}
+        </JudulPerKata>
         <p>{data.galat.message}</p>
         <div className={css.aksi}>
           {!tidakAda && (
@@ -79,9 +82,9 @@ function Isi({ g, meta }: { g: Gempa; meta: Meta }) {
 
       <section aria-labelledby="judul-rekomendasi" className={css.pita}>
         <div className={css.pitaKepala}>
-          <h2 id="judul-rekomendasi" className={css.judulBagian}>
-            Rekomendasi Badan Geologi
-          </h2>
+          <JudulPerKata id="judul-rekomendasi" className={css.judulBagian}>
+            {"Rekomendasi Badan Geologi"}
+          </JudulPerKata>
           <p className={css.ket}>Disalin dari kajian PVMBG tanpa diubah.</p>
         </div>
         {butir ? (
@@ -103,9 +106,9 @@ function Isi({ g, meta }: { g: Gempa; meta: Meta }) {
       </section>
 
       <section aria-labelledby="judul-kajian" className={css.kajian}>
-        <h2 id="judul-kajian" className={css.judulBagian}>
-          Kajian geologi
-        </h2>
+        <JudulPerKata id="judul-kajian" className={css.judulBagian}>
+          {"Kajian geologi"}
+        </JudulPerKata>
         <p className={css.ket}>{rapikanLokasi(g.judul)}</p>
         <HtmlAman html={g.deskripsiHtml} className={css.kajianIsi} />
         <div className={css.aksi}>

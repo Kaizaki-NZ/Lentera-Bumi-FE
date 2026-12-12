@@ -19,6 +19,7 @@ import { KartuZona } from "./KartuZona";
 import { type Batas, Peta } from "./Peta";
 import { cocokCari, dariGempa, dariGerakanTanah, dariGunung, type Lapisan, type TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
+import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 type Muatan = {
   titik: TitikPeta[];
@@ -211,7 +212,9 @@ export function PetaRisiko() {
     <div className={css.tata} data-tampilan={tampilan} data-penuh>
       <aside className={css.samping} aria-label="Lapisan dan daftar">
         <header className={css.kepala}>
-          <h1 className={css.judul}>Peta Risiko</h1>
+          <JudulPerKata as="h1" saatMuat className={css.judul}>
+            {"Peta Risiko"}
+          </JudulPerKata>
           <p className={css.lead}>Semua bahaya geologi di Indonesia, dalam satu peta.</p>
         </header>
 

@@ -39,6 +39,8 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 | Leaflet | 1.9.4 | https://leafletjs.com | BSD-2-Clause | Peta Risiko, lapisan WMS zona resmi, peta rute titik aman, dan pilih titik di peta |
 | Lucide (`lucide-react`) | 1.89.0 | https://lucide.dev | ISC | Ikon |
 | Zod | 4.6.7 | https://zod.dev | MIT | Skema kontrak API dan validasi respons |
+| Motion (`motion`, beserta `framer-motion`, `motion-dom`, `motion-utils`) | 15.0.2 | https://motion.dev | MIT | Animasi judul yang muncul per kata, serta kartu yang muncul saat di-scroll dan terangkat saat disorot, di semua halaman |
+| `tslib` | 2.9.1 | https://github.com/microsoft/tslib | 0BSD | Pembantu runtime TypeScript, dependensi tidak langsung Motion |
 | Fraunces, Plus Jakarta Sans, IBM Plex Mono | lewat `next/font` | https://fonts.google.com | SIL Open Font License 1.1 | Huruf judul, isi, dan data; di-host sendiri saat build |
 | `caniuse-lite` | 1.0.30001832 | https://github.com/browserslist/caniuse-lite | CC-BY-4.0 | Data dukungan browser, dependensi tidak langsung Next.js (lewat browserslist); dipakai saat build |
 
