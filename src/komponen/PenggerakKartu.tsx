@@ -13,16 +13,21 @@ const PEGAS = { type: "spring", stiffness: 420, damping: 32 } as const;
  * - `data-kartu-hover`: kartu terangkat sedikit saat disorot mouse, dan mengecil halus saat ditekan.
  * Kartu yang baru muncul belakangan (data dari API) ikut terpasang lewat MutationObserver.
  * Bila pengguna meminta gerak dikurangi, hanya umpan balik tekan yang tersisa.
+ *
+ * Elemen yang sudah dipasang dicatat di WeakSet, bukan atribut DOM, dan pemindaian pertama ditunda sampai
+ * browser senggang: komponen ini ada di layout, jadi bisa jalan sebelum React selesai menghidrasi halaman.
+ * Mengubah atribut atau style sebelum itu membuat HTML server tidak cocok dengan klien (hydration mismatch).
  */
 export function PenggerakKartu() {
   useEffect(() => {
     const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const bisaHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const pembersih: Array<() => void> = [];
+    const sudahDipasang = new WeakSet<HTMLElement>();
 
     function siapkanGrup(grup: HTMLElement) {
-      if (grup.dataset.kartuSiap !== undefined) return;
-      grup.dataset.kartuSiap = "";
+      if (sudahDipasang.has(grup)) return;
+      sudahDipasang.add(grup);
       if (kurangiGerak) return;
 
       const isi = Array.from(grup.children) as HTMLElement[];
@@ -45,8 +50,8 @@ export function PenggerakKartu() {
     }
 
     function siapkanKartu(kartu: HTMLElement) {
-      if (kartu.dataset.kartuSiap !== undefined) return;
-      kartu.dataset.kartuSiap = "";
+      if (sudahDipasang.has(kartu)) return;
+      sudahDipasang.add(kartu);
 
       if (bisaHover && !kurangiGerak) {
         pembersih.push(
@@ -69,14 +74,19 @@ export function PenggerakKartu() {
       document.querySelectorAll<HTMLElement>("[data-kartu-hover]").forEach(siapkanKartu);
     }
 
-    pindai();
     const pengamat = new MutationObserver(pindai);
-    pengamat.observe(document.getElementById("isi") ?? document.body, { childList: true, subtree: true });
+    const mulai = () => {
+      pindai();
+      pengamat.observe(document.getElementById("isi") ?? document.body, { childList: true, subtree: true });
+    };
+    const adaIdle = typeof window.requestIdleCallback === "function";
+    const tunda = adaIdle ? window.requestIdleCallback(mulai, { timeout: 1000 }) : window.setTimeout(mulai, 200);
 
     return () => {
+      if (adaIdle) window.cancelIdleCallback(tunda);
+      else window.clearTimeout(tunda);
       pengamat.disconnect();
       pembersih.forEach((hentikan) => hentikan());
-      document.querySelectorAll("[data-kartu-siap]").forEach((el) => el.removeAttribute("data-kartu-siap"));
     };
   }, []);
 

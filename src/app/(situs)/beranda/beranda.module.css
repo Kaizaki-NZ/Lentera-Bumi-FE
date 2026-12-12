@@ -582,7 +582,8 @@
   .kondisiTata { grid-template-columns: 624px minmax(0, 1fr); }
 }
 .kondisiKiri { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.kondisiKanan { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* container-type: baris gempa menyesuaikan lebar kolom ini sendiri, bukan lebar layar (lihat di bawah). */
+.kondisiKanan { display: flex; flex-direction: column; gap: 16px; min-width: 0; container-type: inline-size; }
 .kondisiKepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .kartuGunungDaftar { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
@@ -613,7 +614,8 @@
   -webkit-line-clamp: 3;
 }
 
-.barisGempaDaftar { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+/* minmax(0, 1fr): tanpa ini kolom grid melebar mengikuti isi baris terpanjang dan meluber keluar kolom. */
+.barisGempaDaftar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .barisGempa {
   display: flex;
   align-items: center;
@@ -643,9 +645,11 @@
 
 .barisGempaIsi { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
 .barisGempaKanan { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 6px; }
-@media (max-width: 639px) {
+/* Kolom sempit (HP, atau kolom kanan di desktop 1200–1400px): waktu dan label tsunami turun ke bawah
+   lokasi, supaya teks lokasi tidak terjepit menjadi kolom kurus. */
+@container (max-width: 560px) {
   .barisGempa { flex-wrap: wrap; }
-  .barisGempaKanan { flex-basis: 100%; align-items: flex-start; padding-left: 86px; }
+  .barisGempaKanan { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-left: 86px; }
 }
 
 .pilTsunami {
