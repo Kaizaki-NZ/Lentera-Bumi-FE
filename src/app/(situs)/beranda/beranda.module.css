@@ -959,3 +959,66 @@
   .barisArtikel:hover .labelKuat { text-decoration: underline; }
   .siagaDaftar a:hover .judulS { text-decoration: underline; }
 }
+
+/* ---------- Parallax ----------
+   CSS scroll-driven animation: tanpa JavaScript, berjalan di thread kompositor, hanya `translate`,
+   `scale`, dan `opacity`. Hanya aktif bila browser mendukung dan pengguna tidak meminta gerak dikurangi;
+   selain itu tampilan diam.
+   - Hero: judul melaju lebih cepat dan memudar, teks kiri sedikit lebih cepat, peta tertinggal jauh.
+   - Kartu "tiga pertanyaan" dan kartu fitur naik sambil muncul saat masuk layar.
+   - Bagian Cek lokasi: kartu contoh hasil bergerak berlawanan dengan teks di sampingnya. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero {
+      overflow: clip;
+    }
+
+    .judulHero,
+    .heroKiri,
+    .heroPeta {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 90vh;
+    }
+
+    .judulHero { animation-name: parallaxJudul; }
+    .heroKiri { animation-name: parallaxKiri; }
+    .heroPeta { animation-name: parallaxPeta; }
+
+    .tiga > li,
+    .kartuFitur {
+      animation: parallaxMuncul linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 40%;
+    }
+
+    .kartuHasil {
+      animation: parallaxKartu linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+@keyframes parallaxJudul {
+  to { translate: 0 -140px; opacity: 0.25; }
+}
+
+@keyframes parallaxKiri {
+  to { translate: 0 -60px; }
+}
+
+@keyframes parallaxPeta {
+  to { translate: 0 220px; scale: 0.92; }
+}
+
+@keyframes parallaxMuncul {
+  from { translate: 0 96px; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+
+@keyframes parallaxKartu {
+  from { translate: 0 120px; }
+  to { translate: 0 -120px; }
+}
