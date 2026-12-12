@@ -1,22 +1,22 @@
 # Deploy frontend ke Coolify
 
-Panduan memasang frontend Lentera Bumi di Coolify, server yang sama dengan backend (`api-lentera.cyron.me`). Repo sudah berisi `Dockerfile`, jadi Coolify tinggal membangunnya.
+Panduan memasang frontend Lentera Bumi di Coolify, server yang sama dengan backend (`api.lenterabumi.web.id`). Repo sudah berisi `Dockerfile`, jadi Coolify tinggal membangunnya.
 
 ## Yang dibutuhkan
 
 - Akses ke dasbor Coolify yang dipakai backend.
-- Satu subdomain untuk frontend, yaitu `lenterabumi.web.id`, yang bisa diatur di DNS (Cloudflare).
-- Alamat backend: `https://api-lentera.cyron.me`.
+- Domain untuk frontend, yaitu `lenterabumi.web.id`, yang bisa diatur di DNS (Cloudflare).
+- Alamat backend: `https://api.lenterabumi.web.id`.
 
 Frontend tidak memegang rahasia apa pun. Kunci MAGMA, VAPID privat, dan kredensial Supabase tetap hanya di backend.
 
 ## 1. DNS
 
-Di Cloudflare, tambahkan record untuk subdomain frontend, sama seperti record `api-lentera`:
+Di Cloudflare, tambahkan record untuk domain frontend, sama seperti record `api` milik backend:
 
 | Type | Name | Content | Proxy |
 | --- | --- | --- | --- |
-| A | `lentera` | IP server Coolify | Sama dengan record `api-lentera` |
+| A | `@` (`lenterabumi.web.id`) | IP server Coolify | Sama dengan record `api` |
 
 Bila proxy Cloudflare (awan oranye) menyala, pastikan mode SSL/TLS di Cloudflare **Full (strict)**. Mode Flexible membuat pengalihan HTTPS berputar tanpa henti.
 
@@ -44,7 +44,7 @@ Di tab **Environment Variables**, tambahkan tiga variabel berikut. Dua yang pert
 
 | Key | Value | Build variable |
 | --- | --- | --- |
-| `BACKEND_URL` | `https://api-lentera.cyron.me` | Ya |
+| `BACKEND_URL` | `https://api.lenterabumi.web.id` | Ya |
 | `NEXT_PUBLIC_API_TIRUAN` | `0` | Ya |
 | `INTERNAL_PROXY_SECRET` | nilai dari tim backend | **Tidak** (hanya runtime, centang *Is Literal* / *Secret* bila ada) |
 
