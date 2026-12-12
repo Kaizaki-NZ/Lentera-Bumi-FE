@@ -105,8 +105,10 @@
 }
 
 /* Di halaman dengan hero gelap (Beranda) pil melayang di atas hero, tanpa pita krem di belakangnya.
-   Tidak berlaku saat banner offline tampil, supaya banner tidak tertutup pil. */
-:global(body):has([data-pil-melayang]):not(:has([data-banner-offline])) .kepala {
+   Tidak berlaku saat banner offline tampil, supaya banner tidak tertutup pil.
+   Next.js (cacheComponents) menyimpan halaman sebelumnya di DOM dengan `display: none !important`
+   setelah navigasi; halaman tersembunyi itu dikecualikan agar tidak ikut mengubah halaman yang tampil. */
+:global(body):has([data-pil-melayang]:not([style*="display: none"] *)):not(:has([data-banner-offline])) .kepala {
   margin-bottom: calc(-1 * var(--tinggi-kepala));
 }
 
@@ -409,8 +411,9 @@
   padding: var(--space-5) var(--space-4) var(--space-7);
 }
 
-/* Beranda tersusun dari bagian selebar layar. */
-.isi:has(> [data-penuh]) {
+/* Halaman yang tersusun dari bagian selebar layar. Halaman tersembunyi milik navigasi sebelumnya
+   (lihat catatan pil melayang di atas) tidak dihitung. */
+.isi:has(> [data-penuh]:not([style*="display: none"])) {
   max-width: none;
   padding: 0;
 }
