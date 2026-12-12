@@ -974,8 +974,7 @@
     }
 
     .judulHero,
-    .heroKiri,
-    .heroPeta {
+    .heroKiri {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(root block);
@@ -984,7 +983,18 @@
 
     .judulHero { animation-name: parallaxJudul; }
     .heroKiri { animation-name: parallaxKiri; }
-    .heroPeta { animation-name: parallaxPeta; }
+    /* Peta hanya tertinggal saat berada di samping teks (≥ 1100px). Di HP peta ada di bawah teks;
+       bila ikut tertinggal, peta terdorong keluar hero sebelum sempat terlihat. */
+    .heroPeta { animation: none; }
+    @media (min-width: 1100px) {
+      .heroPeta {
+        animation-name: parallaxPeta;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 90vh;
+      }
+    }
 
     .tiga > li,
     .kartuFitur {
