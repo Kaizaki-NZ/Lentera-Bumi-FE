@@ -21,6 +21,18 @@ const TAUTAN = [
 const TAUTAN_BARIS = TAUTAN.filter((t) => t.href !== "/tentang-data");
 
 /**
+ * Laci menu juga dibuka dari tab "Lainnya" di HP, tempat tombol Cek lokasi di kepala tidak tampil
+ * (Figma 3.0). Karena itu laci memuat halaman tambahan yang di desktop dicapai dari Beranda dan kaki situs.
+ */
+const TAUTAN_LACI = [
+  ...TAUTAN,
+  { href: "/cek-lokasi", label: "Cek Lokasi", aktif: (p: string) => p.startsWith("/cek-lokasi") },
+  { href: "/artikel", label: "Kabar & Artikel", aktif: (p: string) => p.startsWith("/artikel") || p.startsWith("/kabar") },
+  { href: "/cek-kabar", label: "Cek Kabar Berantai", aktif: (p: string) => p.startsWith("/cek-kabar") },
+  { href: "/situasi", label: "Ringkasan Situasi", aktif: (p: string) => p.startsWith("/situasi") },
+] as const;
+
+/**
  * Nav/Utama di dalam header pil mengambang. Di layar lebar (≥ 1200px) tautan halaman tampil di pil;
  * di bawah itu tautan pindah ke laci yang dibuka tombol menu.
  */
@@ -30,6 +42,13 @@ export function NavUtama() {
   const idLaci = useId();
   const akar = useRef<HTMLElement>(null);
   const tombol = useRef<HTMLButtonElement>(null);
+
+  // Tab "Lainnya" di navigasi bawah HP (NavBawah) membuka laci menu yang sama.
+  useEffect(() => {
+    const bukaDariLuar = () => setBuka(true);
+    window.addEventListener("lentera:buka-menu", bukaDariLuar);
+    return () => window.removeEventListener("lentera:buka-menu", bukaDariLuar);
+  }, []);
 
   // Tutup dengan Escape (fokus kembali ke tombol) atau ketukan di luar nav.
   useEffect(() => {
@@ -121,17 +140,18 @@ export function NavUtama() {
           Tentang data
         </Link>
         {/* Siaga Rumah tidak punya menu sendiri agar nav tidak penuh: tombol ini berganti ke
-            "Rumah saya" begitu rumah tersimpan di HP. Server dan hidrasi selalu "Cek lokasi saya". */}
+            "Rumah saya" begitu rumah tersimpan di HP. Server dan hidrasi selalu "Aktifkan Siaga Rumah"
+            (Figma 3.0 Kepala/Desktop). */}
         {adaRumah ? (
           <Link href="/rumah" className={css.cta} onClick={tutup}>
             Rumah saya
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         ) : (
-          <Link href="/cek-lokasi" className={css.cta} onClick={tutup} aria-label="Cek lokasi saya">
-            <span className={css.ctaPanjang}>Cek lokasi saya</span>
+          <Link href="/rumah" className={css.cta} onClick={tutup} aria-label="Aktifkan Siaga Rumah">
+            <span className={css.ctaPanjang}>Aktifkan Siaga Rumah</span>
             <span className={css.ctaPendek} aria-hidden="true">
-              Cek lokasi
+              Siaga Rumah
             </span>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
@@ -182,7 +202,7 @@ function DaftarLaciAktif({ onPilih }: { onPilih: () => void }) {
 function DaftarLaci({ path, onPilih }: { path: string | null; onPilih: () => void }) {
   return (
     <ul className={css.laciDaftar}>
-      {TAUTAN.map((t) => (
+      {TAUTAN_LACI.map((t) => (
         <li key={t.href}>
           <Link
             href={t.href}

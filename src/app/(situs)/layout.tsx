@@ -3,6 +3,7 @@ import { PasangOffline } from "@/komponen/PasangOffline";
 import { PenggerakKartu } from "@/komponen/PenggerakKartu";
 import { KakiSitus } from "./KakiSitus";
 import { Merek } from "./Merek";
+import { NavBawah } from "./NavBawah";
 import { NavUtama } from "./NavUtama";
 import { PitaPembaruan } from "./PitaPembaruan";
 import css from "./situs.module.css";
@@ -25,6 +26,7 @@ export default function LayoutSitus({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <KakiSitus />
+      <NavBawah />
       <PasangOffline />
       <PenggerakKartu />
     </>

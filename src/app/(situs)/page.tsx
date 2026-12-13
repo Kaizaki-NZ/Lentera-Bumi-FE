@@ -25,32 +25,11 @@ import type { CSSProperties } from "react";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { ContohSiagaRumah } from "./beranda/ContohSiagaRumah";
 import { DaftarAtasNormal, PetaRingkas } from "./beranda/DaftarAtasNormal";
 import { KabarArtikel } from "./beranda/KabarArtikel";
 import { KondisiTerkini } from "./beranda/KondisiTerkini";
-import { PetaPahlawan } from "./beranda/PetaPahlawan";
 import css from "./beranda/beranda.module.css";
-
-const PERTANYAAN = [
-  {
-    no: "i.",
-    judul: "Apa yang sedang terjadi?",
-    isi: "Status gunung api, gempa terbaru, dan peringatan gerakan tanah, ditulis dalam bahasa sehari-hari, lengkap dengan level resminya.",
-    contoh: "Level III · Siaga artinya: aktivitas meningkat, ada potensi erupsi.",
-  },
-  {
-    no: "ii.",
-    judul: "Seberapa dekat dengan saya?",
-    isi: "Masukkan desa atau kota. Kami hitung jarak ke sumber bahaya dan apakah Anda berada di dalam kawasan rawan bencana.",
-    contoh: "Anda 9 km dari puncak Merapi, di luar radius bahaya 7 km.",
-  },
-  {
-    no: "iii.",
-    judul: "Apa yang harus saya lakukan?",
-    isi: "Langkah konkret sesuai rekomendasi PVMBG: hindari radius tertentu, siapkan tas siaga, kenali jalur evakuasi.",
-    contoh: "Jangan beraktivitas di alur Kali Gendol dan Kali Woro.",
-  },
-];
 
 const CEK = [
   "Jarak ke tiap gunung api, gempa, dan titik rawan longsor",
@@ -156,83 +135,52 @@ const ALUR = [
 export default function Beranda() {
   return (
     <div data-penuh>
-      {/* ---------- Hero ---------- */}
-      {/* data-pil-melayang: header pil menumpang di atas hero gelap (lihat situs.module.css). */}
-      <section className={css.hero} aria-labelledby="judul-beranda" data-pil-melayang>
+      {/* ---------- Hero (Figma 3.0 · 01 Beranda) ---------- */}
+      {/* Kepala 3.0 berupa bilah penuh; hero mulai di bawahnya (tidak lagi ditumpangi pil). */}
+      <section className={css.hero} aria-labelledby="judul-beranda">
+        {/* Foto latar dekoratif: dipudarkan dengan lapisan krem dan cokelat agar teks tetap terbaca. */}
+        <div className={css.heroLatar} aria-hidden="true" />
         <div className={css.bingkai}>
-          <JudulPerKata as="h1" id="judul-beranda" className={css.judulHero} aksen="sebelum" saatMuat>
-            {"Tahu risiko di sekitar Anda, sebelum semuanya terlambat."}
-          </JudulPerKata>
           <div className={css.heroIsi}>
             <div className={css.heroKiri}>
+              <JudulPerKata as="h1" id="judul-beranda" className={css.judulHero} saatMuat>
+                {"Tahu harus apa sebelum bencana datang."}
+              </JudulPerKata>
               <p className={css.lead}>
-                Lentera Bumi membaca status gunung api, gempa bumi, dan gerakan tanah dari MAGMA Indonesia, lalu
-                menjelaskan artinya untuk lokasi Anda dan langkah yang perlu diambil.
+                Pilih lokasi rumah sekali. Lentera Bumi membaca status gunung api, gempa bumi, dan gerakan tanah dari
+                MAGMA Indonesia, lalu menunjukkan langkah yang perlu keluarga Anda ambil.
               </p>
-              <BidangLokasi
-                label="Mulai dari kecamatan Anda"
-                bantuan="Pilih dari daftar kecamatan resmi, atau pakai GPS. Lokasi hanya dipakai untuk mencocokkan zona bahaya PVMBG, tidak disimpan."
-                gelap
-              />
-              <div className={css.heroAksi}>
-                <Link href="/cek-lokasi" className={css.tombolTerang}>
-                  Cek risiko di lokasi saya <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                <Link href="/rumah" className={css.tombolGarisTerang}>
-                  <House size={18} aria-hidden="true" /> Aktifkan Siaga Rumah
+              <div className={css.heroForm}>
+                <BidangLokasi label="Lokasi rumah Anda" href="/rumah" />
+                <Link href="/rumah" className={css.tombolPrimer}>
+                  Aktifkan Siaga Rumah <ArrowRight size={18} aria-hidden="true" />
                 </Link>
               </div>
-              <dl className={css.fakta}>
-                <div>
-                  <dt>level status gunung api</dt>
-                  <dd>4</dd>
-                </div>
-                <div>
-                  <dt>jenis bahaya geologi</dt>
-                  <dd>3</dd>
-                </div>
-                <div>
-                  <dt>sumber resmi: MAGMA</dt>
-                  <dd>1</dd>
-                </div>
-              </dl>
+              <p className={css.heroPrivasi}>
+                <Shield size={16} aria-hidden="true" /> Koordinat tepat tidak disimpan. Hanya zona dan jarak yang
+                dibulatkan, di HP Anda.
+              </p>
+              <nav className={css.pintasan} aria-label="Pintasan">
+                <span>Atau langsung buka</span>
+                <Link href="/cek-lokasi">Cek lokasi</Link>
+                <Link href="/peta-risiko">Peta risiko</Link>
+                <Link href="/gunung-api">Gunung api</Link>
+                <Link href="/gempa">Gempa terbaru</Link>
+                <Link href="/panduan-siaga">Panduan siaga</Link>
+              </nav>
             </div>
-            <PetaPahlawan />
-          </div>
-        </div>
-      </section>
 
-      {/* ---------- Tiga pertanyaan ---------- */}
-      <section className={css.bagian} aria-labelledby="judul-tiga">
-        <div className={css.bingkai}>
-          <div className={css.kepalaBagian}>
-            <JudulPerKata id="judul-tiga" className={css.judulXL}>
-              {"Tiga pertanyaan yang dijawab dalam sepuluh detik."}
-            </JudulPerKata>
-            <p className={css.lead} data-lebar="440">
-              Situs resmi MAGMA dibuat untuk ahli. Kami memakai data yang sama, tapi menyusunnya dari sudut pandang warga
-              yang sedang cemas dan butuh jawaban cepat.
-            </p>
+            {/* Contoh tampilan Siaga Rumah (data ilustrasi), gaya Mode/Kepala yang sama dengan /rumah. */}
+            <ContohSiagaRumah className={css.heroContoh} />
           </div>
-          <ol className={css.tiga} data-kartu-grup>
-            {PERTANYAAN.map((p) => (
-              <li key={p.no}>
-                <span className={css.nomorMiring} aria-hidden="true">
-                  {p.no}
-                </span>
-                <h3 className={css.judulS}>{p.judul}</h3>
-                <p>{p.isi}</p>
-                <p className={css.contoh}>
-                  <strong>Contoh:</strong> {p.contoh}
-                </p>
-              </li>
-            ))}
-          </ol>
         </div>
+        <p className={css.kreditFoto}>
+          <MapPin size={14} aria-hidden="true" /> Gunung Merapi · foto: Crisco 1492, CC BY-SA 3.0
+        </p>
       </section>
 
       {/* ---------- Satu aplikasi, empat mode (Siaga Rumah) ---------- */}
-      <section className={css.bagian} aria-labelledby="judul-empat" data-jarak="112">
+      <section className={`${css.bagian} ${css.tinta}`} aria-labelledby="judul-empat" data-jarak="112">
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
             <JudulPerKata id="judul-empat" className={css.judulXL}>
@@ -252,7 +200,7 @@ export default function Beranda() {
               </li>
             ))}
           </ol>
-          <Link href="/rumah" className={css.tombolPrimer}>
+          <Link href="/rumah" className={css.tombolTerang}>
             <House size={18} aria-hidden="true" /> Aktifkan Siaga Rumah
           </Link>
         </div>
@@ -292,7 +240,7 @@ export default function Beranda() {
                 </span>
                 <span className={css.chipGaris}>Data ilustrasi</span>
               </p>
-              <p className={css.judulM}>Anda di luar zona bahaya Merapi, tetapi tetap waspada.</p>
+              <p className={css.judulM}>Rumah Anda di KRB II Merapi, di luar radius 7&nbsp;km.</p>
             </div>
             <ul className={css.kartuHasilBahaya}>
               <li>
@@ -492,11 +440,21 @@ export default function Beranda() {
  * Input/Lokasi versi beranda: pintu masuk ke halaman Cek lokasi, tempat pemilih kecamatan
  * dan GPS yang sebenarnya berada. Tidak ada koordinat yang dibawa lewat URL.
  */
-function BidangLokasi({ label, bantuan, gelap = false }: { label: string; bantuan?: string; gelap?: boolean }) {
+function BidangLokasi({
+  label,
+  bantuan,
+  gelap = false,
+  href = "/cek-lokasi",
+}: {
+  label: string;
+  bantuan?: string;
+  gelap?: boolean;
+  href?: string;
+}) {
   return (
     <div className={css.bidang} data-gelap={gelap || undefined}>
       <span className={css.bidangLabel}>{label}</span>
-      <Link href="/cek-lokasi" className={css.bidangKolom}>
+      <Link href={href} className={css.bidangKolom}>
         <Search size={20} aria-hidden="true" />
         <span className={css.bidangTeks}>Ketik nama kecamatan</span>
         <span className={css.bidangGps}>

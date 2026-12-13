@@ -1,3 +1,4 @@
+import { Phone } from "lucide-react";
 import Link from "next/link";
 import { Merek } from "./Merek";
 import css from "./situs.module.css";
@@ -44,6 +45,9 @@ export function KakiSitus() {
         <div className={css.kakiMerek}>
           <Merek gelap />
           <p>Menerjemahkan data resmi MAGMA Indonesia menjadi panduan yang bisa langsung dipahami warga.</p>
+          <a href="tel:112" className={css.kakiDarurat}>
+            <Phone size={18} aria-hidden="true" /> Darurat: 112 · ikuti arahan BPBD setempat
+          </a>
         </div>
         {KOLOM.map((k) => (
           <nav key={k.judul} aria-label={k.judul} className={css.kakiDaftar}>
@@ -64,8 +68,15 @@ export function KakiSitus() {
           </nav>
         ))}
       </div>
+      {/* Tulisan merek raksasa (Figma 3.0 Kaki/Desktop). Dekoratif; nama situs sudah dibaca dari logo. */}
+      <p className={css.kakiTulisan} aria-hidden="true">
+        Lentera Bumi
+      </p>
       <div className={css.kakiBawah}>
-        <p>© 2026 Lentera Bumi · MAGMA API Hackathon 2026 · Data: MAGMA Indonesia, PVMBG</p>
+        <p>
+          © 2026 Lentera Bumi · MAGMA API Hackathon 2026 · Data: MAGMA Indonesia, PVMBG · Peta dasar © kontributor
+          OpenStreetMap · Foto: Wikimedia Commons (kredit di halaman <Link href="/tentang-data">Tentang data</Link>)
+        </p>
         <p className={css.kakiPeringatan}>Bukan kanal peringatan resmi. Ikuti arahan BPBD dan petugas setempat.</p>
       </div>
     </footer>

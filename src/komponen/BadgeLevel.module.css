@@ -27,8 +27,8 @@
   border-radius: var(--radius-pill);
   background: var(--warna);
   color: var(--surface-ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
 }

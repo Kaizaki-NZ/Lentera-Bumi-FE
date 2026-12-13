@@ -15,6 +15,13 @@
 .pasir { background: var(--surface-sand); }
 .kartuLatar { background: var(--surface-card); border-top: 1px solid var(--border-default); }
 .cokelat { background: var(--brand-primary); color: var(--text-on-dark); }
+/* Bagian gelap 3.0 ("Satu aplikasi, empat mode"): latar tinta, empat kolom dengan batang warna level. */
+.tinta { background: var(--surface-ink); color: var(--text-on-dark); }
+.tinta .lead { color: var(--text-on-dark-muted); }
+.tinta .empat > li { padding: 20px 0 0; border: 0; border-top: 6px solid var(--warna); border-radius: 0; background: transparent; }
+.tinta .empat p,
+.tinta .empatLevel { color: var(--text-on-dark-muted); }
+.tinta .tombolTerang:focus-visible { box-shadow: 0 0 0 2px var(--brand-primary), 0 0 0 4px var(--surface-main); }
 
 /* ---------- Tipografi (gaya teks Figma) ---------- */
 
@@ -26,8 +33,7 @@
 .kutipan {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-variation-settings: "SOFT" 0, "WONK" 1;
+  font-weight: 700;
 }
 
 .judulHero {
@@ -36,7 +42,7 @@
   line-height: 0.96;
   letter-spacing: -0.025em;
 }
-.judulHero em { font-style: italic; color: var(--brand-accent); }
+.judulHero em { font-style: normal; color: inherit; }
 
 .judulXL {
   max-width: 720px;
@@ -45,7 +51,7 @@
   letter-spacing: -0.02em;
 }
 .judulXL[data-lebar="760"] { max-width: 760px; }
-.judulXL em { font-style: italic; font-weight: 400; color: var(--brand-secondary); }
+.judulXL em { font-style: normal; color: inherit; }
 
 .judulL { font-size: clamp(2rem, 3.06vw, 2.75rem); line-height: 1.1; letter-spacing: -0.01em; }
 .judulM { display: block; margin: 0; font-size: clamp(1.5rem, 2.08vw, 1.875rem); line-height: 1.2; letter-spacing: -0.01em; }
@@ -64,16 +70,15 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 .monoAksen { color: var(--text-accent); }
-.monoData { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); white-space: nowrap; }
+.monoData { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); white-space: nowrap; }
 
 /* ---------- Tombol & tautan ---------- */
 
@@ -139,12 +144,16 @@
 }
 .tautanKecil { gap: 6px; font-size: 0.8125rem; }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero (Figma 3.0 · 01 Beranda) ---------- */
 
+/* Latar terang dengan foto Merapi yang dipudarkan. Teks gelap di atas krem; kontras teks diukur ≥ 4,5:1. */
 .hero {
-  background: var(--surface-ink);
-  color: var(--text-on-dark);
-  padding-block: clamp(48px, 6.1vw, 88px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surface-main);
+  color: var(--text-primary);
+  padding-block: clamp(48px, 6.1vw, 88px) clamp(72px, 8vw, 112px);
 }
 /* Header pil menumpang di atas hero; ruang setinggi header ditambahkan agar isi tidak tertutup.
    Saat offline header kembali biasa (situs.module.css), jadi ruang tambahan ikut dilepas. */
@@ -154,128 +163,103 @@
 :global(body):has([data-banner-offline]) .hero[data-pil-melayang] {
   padding-top: clamp(48px, 6.1vw, 88px);
 }
-.hero > .bingkai { display: flex; flex-direction: column; gap: clamp(32px, 3.3vw, 48px); }
 
-.heroIsi { display: grid; gap: 40px; }
+/* Urutan lapisan (bawah ke atas): foto, lapisan krem 45% + cokelat 14%, fade bawah ke latar,
+   fade kiri di belakang kolom teks. Sama dengan Figma 3.0 (latar hero · foto/lapisan/fade). */
+.heroLatar {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, rgb(247 245 239 / 0.88) 0%, rgb(247 245 239 / 0.78) 38%, rgb(247 245 239 / 0.3) 55%, rgb(247 245 239 / 0) 70%),
+    linear-gradient(180deg, rgb(247 245 239 / 0) 70%, var(--surface-main) 100%),
+    linear-gradient(rgb(75 46 32 / 0.14), rgb(75 46 32 / 0.14)),
+    linear-gradient(rgb(239 230 214 / 0.45), rgb(239 230 214 / 0.45)),
+    url("/gambar/hero-merapi-1600.jpg");
+  background-position: center;
+  background-size: cover;
+}
+/* HP: foto lebih kecil, dan teks menutupi hampir seluruh hero, jadi fade dipasang dari atas. */
+@media (max-width: 899px) {
+  .heroLatar {
+    background-image:
+      linear-gradient(180deg, rgb(247 245 239 / 0.75) 0%, rgb(247 245 239 / 0.6) 45%, rgb(247 245 239 / 0.2) 75%, var(--surface-main) 100%),
+      linear-gradient(rgb(75 46 32 / 0.12), rgb(75 46 32 / 0.12)),
+      linear-gradient(rgb(239 230 214 / 0.5), rgb(239 230 214 / 0.5)),
+      url("/gambar/hero-merapi-800.jpg");
+    background-position: 65% center;
+  }
+}
+
+.heroIsi { display: grid; gap: 40px; align-items: center; }
 @media (min-width: 1100px) {
-  .heroIsi { grid-template-columns: 420px minmax(0, 1fr); }
+  .heroIsi { grid-template-columns: minmax(0, 640px) minmax(0, 536px); justify-content: space-between; }
 }
 
-.heroKiri { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; min-width: 0; }
-.heroAksi { display: flex; flex-wrap: wrap; gap: 12px; }
-/* Pintu masuk Siaga Rumah di hero gelap: tombol garis terang, kalah tonjol dari CTA utama. */
-.tombolGarisTerang {
-  display: inline-flex;
-  align-items: center;
+.heroKiri { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; min-width: 0; }
+.hero .judulHero { font-size: clamp(2.375rem, 3.9vw, 3.5rem); line-height: 1.06; letter-spacing: -0.03em; }
+.hero .lead { max-width: 580px; color: var(--text-primary); }
+
+.heroForm { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; width: 100%; }
+.heroForm .bidang { flex: 1 1 300px; width: auto; }
+.heroForm .tombolPrimer { height: 64px; }
+
+.heroPrivasi {
+  display: flex;
+  align-items: flex-start;
   gap: 8px;
-  flex: none;
-  height: 52px;
-  padding: 0 22px 0 20px;
-  border: 1px solid var(--text-on-dark-muted);
-  border-radius: var(--radius-pill);
-  color: var(--text-on-dark);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  margin-top: -8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
-.tombolGarisTerang:active { transform: scale(0.97); }
-.tombolGarisTerang:focus-visible { box-shadow: 0 0 0 2px var(--brand-primary), 0 0 0 4px var(--surface-main); }
-@media (hover: hover) and (pointer: fine) {
-  .tombolGarisTerang:hover { background: color-mix(in oklab, var(--text-on-dark) 10%, transparent); }
+.heroPrivasi svg { flex: none; margin-top: 2px; }
+/* HP: teks kecil duduk di atas bagian foto yang lebih gelap; warna teks utama menjaga kontras ≥ 4,5:1. */
+@media (max-width: 899px) {
+  .heroPrivasi,
+  .pintasan { color: var(--text-primary); }
 }
-.hero .lead { color: var(--text-on-dark-muted); }
 
-.fakta {
+.pintasan {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
-  margin: 0;
-  padding-top: 8px;
+  align-items: center;
+  gap: 4px 20px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
 }
-.fakta div { display: flex; flex-direction: column-reverse; gap: 4px; }
-.fakta dt { width: 110px; font-size: 0.875rem; line-height: 1.55; color: var(--text-on-dark-muted); }
-.fakta dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 2rem;
+.pintasan a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--text-on-dark);
-}
-
-.heroPeta { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-@media (min-width: 1100px) {
-  .heroPeta { min-height: 420px; padding-top: 30px; }
-  .heroPeta .peta { width: min(100%, 792px); }
-}
-
-.heroKeterangan {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-on-dark-muted);
-}
-@media (min-width: 1100px) {
-  .heroKeterangan { position: absolute; top: 400px; left: 0; }
-}
-
-/* Callout: kartu putih di atas kanan titik, disambung garis putus-putus seperti di desain. */
-.callout {
-  --arah-x: 1;
-  --arah-y: -1;
-  position: absolute;
-  z-index: 2;
-  width: 0;
-  height: 0;
-}
-.callout[data-balik] { --arah-x: -1; }
-.callout[data-bawah] { --arah-y: 1; }
-
-.calloutGaris {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 71.56px;
-  border-top: 1.5px dashed var(--brand-accent);
-  transform-origin: 0 0;
-  transform: rotate(-33deg);
-}
-.callout[data-balik] .calloutGaris { transform: rotate(-147deg); }
-.callout[data-bawah] .calloutGaris { transform: rotate(33deg); }
-.callout[data-balik][data-bawah] .calloutGaris { transform: rotate(147deg); }
-
-.calloutKartu {
-  position: absolute;
-  left: 60px;
-  bottom: 39px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  width: max-content;
-  max-width: 300px;
-  padding: 14px 16px;
-  border-radius: var(--radius-m);
-  background: var(--surface-card);
-  color: var(--text-primary);
+  color: var(--text-accent);
   text-decoration: none;
 }
-.callout[data-balik] .calloutKartu { left: auto; right: 60px; }
-.callout[data-bawah] .calloutKartu { bottom: auto; top: 39px; }
+@media (hover: hover) and (pointer: fine) {
+  .pintasan a:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
 
-/* Layar sempit: kartu pindah ke bawah peta (tanpa garis), peta tetap pada rasionya. */
+.heroContoh { margin: 0; min-width: 0; }
+.contohJudul { font-weight: 700; letter-spacing: -0.02em; }
+.heroContoh > div { box-shadow: 0 2px 4px rgb(46 28 20 / 0.06), 0 16px 40px rgb(46 28 20 / 0.14); }
+
+.kreditFoto {
+  position: absolute;
+  right: var(--tepi);
+  bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-ink);
+  color: var(--text-on-dark);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
 @media (max-width: 699px) {
-  .callout { left: 0 !important; top: calc(100% + 12px) !important; }
-  .calloutGaris { display: none; }
-  .heroPeta .calloutKartu { position: static; max-width: calc(100vw - 2 * var(--tepi)); }
-  .heroPeta:has(.callout) .heroKeterangan { margin-top: 136px; }
+  .kreditFoto { right: auto; left: var(--tepi); bottom: 16px; }
 }
 
 /* ---------- Peta/Indonesia + Map/Penanda ---------- */
@@ -422,7 +406,8 @@
 }
 .empat p { margin: 0; color: var(--text-secondary); line-height: 1.6; }
 .empatLevel {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--text-secondary);
 }
@@ -430,7 +415,7 @@
 .nomorMiring {
   font-family: var(--font-display);
   font-size: 2.75rem;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
   color: var(--text-accent);
 }
@@ -520,7 +505,8 @@
   content: counter(langkah);
   flex: none;
   width: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   color: var(--text-accent);
 }
@@ -552,12 +538,11 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -605,7 +590,7 @@
 .tanya {
   font-family: var(--font-display);
   font-size: 1.25rem;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.35;
   letter-spacing: -0.005em;
   color: var(--text-accent);
@@ -692,7 +677,8 @@
   height: 68px;
   border-radius: 12px;
   background: var(--surface-sand);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 .magnitudo > span { font-size: 1.625rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 .magnitudo > small { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; color: var(--text-secondary); }
@@ -803,11 +789,10 @@
   gap: 12px;
   margin: 0;
   padding-bottom: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 .kabarDaftar ul { margin: 0; padding: 0; list-style: none; }
@@ -856,7 +841,7 @@
 .siagaKiri { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
 .kutipan {
   font-size: clamp(2.25rem, 4.17vw, 3.75rem);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.02em;
@@ -1080,3 +1065,5 @@
   from { translate: 0 120px; }
   to { translate: 0 -120px; }
 }
+/* Tombol di bagian gelap empat mode tidak melebar penuh. */
+.tinta .bingkai > .tombolTerang { align-self: flex-start; }

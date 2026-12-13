@@ -80,7 +80,7 @@ export default async function HalamanBacaArtikel({
         </dl>
       </header>
 
-      <Sampul bahaya={a.bahaya} nada={urutan} besar />
+      <Sampul bahaya={a.bahaya} nada={urutan} besar kunci={a.slug} />
 
       <div className={css.tataBaca}>
         <nav className={css.dafIsi} aria-labelledby="judul-dafisi">
@@ -209,7 +209,7 @@ export default async function HalamanBacaArtikel({
           {bacaJuga.map((x) => (
             <li key={x.slug}>
               <Link href={`/artikel/${x.slug}`} className={css.kartu} data-kartu-hover>
-                <Sampul bahaya={x.bahaya} nada={ARTIKEL.indexOf(x)} />
+                <Sampul bahaya={x.bahaya} nada={ARTIKEL.indexOf(x)} kunci={x.slug} />
                 <span className={css.kartuIsi}>
                   <span className={css.alisAksen}>
                     {x.kategori} · {x.menit} menit

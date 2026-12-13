@@ -18,7 +18,6 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-variation-settings: "SOFT" 0, "WONK" 1;
 }
 .judulXL { font-size: clamp(2.75rem, 4.17vw, 3.75rem); line-height: 1.04; letter-spacing: -0.02em; }
 .judulM { font-size: clamp(1.625rem, 2.08vw, 1.875rem); line-height: 1.2; letter-spacing: -0.01em; }
@@ -30,12 +29,11 @@
 .fakta dt,
 .labelSel,
 .tabelKepala {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* ---------- Kepala ---------- */
@@ -260,9 +258,18 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+}
+
+/* ===================== Figma 3.0 · 06 Gerakan Tanah: cek kecamatan dalam kartu putih =====================
+   Menggantikan pita pasir selebar layar. */
+.pita { padding: 0 0 56px; background: transparent; }
+.pitaTata {
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
 }

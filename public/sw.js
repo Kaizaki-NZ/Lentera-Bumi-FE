@@ -12,7 +12,7 @@
  * Nama cache harus sama dengan src/klien/offline.ts. Bentuk pesan push: src/kontrak/push.ts.
  */
 
-const VERSI = "v2";
+const VERSI = "v3"; // v3: ikon merek baru (lentera), cache ikon lama dibuang
 const CACHE_ASET = `lentera-aset-${VERSI}`;
 const CACHE_HALAMAN = `lentera-halaman-${VERSI}`;
 const CACHE_API = `lentera-api-${VERSI}`;

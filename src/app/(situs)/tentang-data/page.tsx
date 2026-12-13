@@ -261,6 +261,31 @@ export default function HalamanTentangData() {
         </span>
       </p>
       <p className={css.ket}>
+        Foto latar Beranda:{" "}
+        <a href="https://commons.wikimedia.org/w/index.php?curid=32208030" rel="noopener noreferrer">
+          “Mount Merapi in 2014”
+        </a>{" "}
+        oleh Crisco 1492,{" "}
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener noreferrer">
+          CC BY-SA 3.0
+        </a>
+        , lewat Wikimedia Commons. Foto hanya diperkecil; lapisan warna ditambahkan di halaman.
+      </p>
+      <p className={css.ket}>
+        Foto sampul artikel (ilustrasi, lewat Wikimedia Commons):{" "}
+        <a href="https://commons.wikimedia.org/w/index.php?curid=76003897" rel="noopener noreferrer">
+          “Mount Sinabung from Jalan Lau Kawar 02”
+        </a>{" "}
+        oleh Christian Advs Sltg, CC BY-SA 4.0;{" "}
+        <a
+          href="https://commons.wikimedia.org/wiki/File:Bromo_and_Semeru_volcanoes,_Java,_Indonesia,_20220820_0755_9546.jpg"
+          rel="noopener noreferrer"
+        >
+          “Bromo and Semeru volcanoes, Java, Indonesia”
+        </a>{" "}
+        oleh Jakub Hałun, CC BY-SA 4.0. Keduanya hanya dipotong dan diperkecil.
+      </p>
+      <p className={css.ket}>
         Kabar status gunung api juga tersedia sebagai{" "}
         <a href="/api/feed/kabar.xml" type="application/atom+xml">
           umpan Atom

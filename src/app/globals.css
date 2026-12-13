@@ -22,10 +22,10 @@
   --status-siaga: #d9702b;
   --status-awas: #dc4545;
 
-  /* Huruf (diisi next/font di layout.tsx) */
-  --font-display: var(--font-fraunces), Georgia, serif;
+  /* Huruf (diisi next/font di layout.tsx). Desain 3.0: satu huruf, Plus Jakarta Sans.
+     --font-display tetap ada sebagai nama peran judul; nilainya sama dengan teks isi. */
   --font-body: var(--font-jakarta), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-body);
 
   /* Skala jarak 4/8 */
   --space-1: 4px;
@@ -53,7 +53,7 @@
   --lebar-bingkai: 90rem;
   --tepi: clamp(16px, 5.5vw, 80px);
   /* Header pil mengambang: tinggi total (pil 56px + jarak) dan jarak pil dari tepi layar. */
-  --tinggi-kepala: 76px;
+  --tinggi-kepala: 72px;
   --tinggi-pita: 40px;
   --tepi-pil: clamp(12px, 3vw, 24px);
   --border-on-dark: #6b4a38;
@@ -100,9 +100,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0;
 }

@@ -9,10 +9,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -166,10 +165,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-on-dark-muted);
 }
 
@@ -195,10 +193,9 @@
 }
 
 .fakta dt {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-on-dark-muted);
 }
 
@@ -344,7 +341,8 @@
 }
 
 .chipJumlah {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   opacity: 0.75;
 }
@@ -404,10 +402,9 @@
 
 .labelSel {
   min-width: 6.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -423,7 +420,8 @@
 }
 
 .barisWaktu {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
 }
 
@@ -448,10 +446,9 @@
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-s);
     background: var(--surface-sand);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
     font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--text-accent);
   }
 
@@ -562,11 +559,10 @@
 }
 
 .tindakanJudul {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-on-dark-muted);
 }
 
@@ -602,10 +598,9 @@
 }
 
 .panelKet {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-accent);
 }
 

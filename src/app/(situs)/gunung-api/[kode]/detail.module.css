@@ -25,7 +25,6 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-variation-settings: "SOFT" 0, "WONK" 1;
   color: var(--text-primary);
 }
 .nama { font-size: clamp(3rem, 5.84vw, 5.25rem); line-height: 0.96; letter-spacing: -0.025em; outline: none; }
@@ -38,12 +37,11 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 .labelKuat { display: block; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text-primary); }
@@ -85,12 +83,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 .remah a { color: inherit; text-decoration: none; }
@@ -107,7 +104,7 @@
 .badgeBesar > span { gap: 10px; padding: 5px 15px 5px 5px; font-size: 1.015625rem; }
 .badgeBesar > span > span:first-child { width: 35px; height: 27.5px; font-size: 0.9375rem; }
 
-.identitas { margin: 0; font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
+.identitas { margin: 0; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
 
 .ringkas {
   max-width: 600px;
@@ -115,14 +112,13 @@
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 600;
-  font-variation-settings: "SOFT" 0, "WONK" 1;
   line-height: 1.3;
   letter-spacing: -0.005em;
 }
 
 .fakta { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 0; }
 .fakta div { display: flex; flex-direction: column; gap: 4px; }
-.fakta dt { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.fakta dt { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: var(--text-secondary); }
 .fakta dd { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
 
 /* ---------- Skema radius & sektor ---------- */
@@ -150,7 +146,7 @@
 
 .sektor { fill: var(--warna); fill-opacity: 0.35; }
 .cincin { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; stroke-dasharray: 4 4; }
-.labelCincin { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.96px; fill: var(--text-secondary); }
+.labelCincin { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; letter-spacing: 0.96px; fill: var(--text-secondary); }
 .puncak { fill: var(--text-primary); }
 
 .legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.875rem; line-height: 1.55; }
@@ -181,7 +177,7 @@
 }
 .rekomendasi > li > p { margin: 0; font-size: 0.875rem; line-height: 1.55; }
 
-.nomor { font-family: var(--font-mono); font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--text-accent); }
+.nomor { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--text-accent); }
 
 .artinya { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border-default); }
 .artinya p { margin: 0; font-size: 0.875rem; font-weight: 500; line-height: 1.55; }
@@ -201,7 +197,7 @@
 
 .riwayatDaftar { margin: 0; padding: 0; list-style: none; }
 .riwayatDaftar li { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border-default); }
-.riwayatDaftar time { flex: none; width: 100px; font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
+.riwayatDaftar time { flex: none; width: 100px; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
 .riwayatDaftar li > span { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .riwayatDaftar li > span > span:last-child { font-size: 0.875rem; line-height: 1.55; color: var(--text-secondary); }
 
@@ -249,10 +245,10 @@
   position: absolute;
   right: calc(100% + 8px);
   top: -8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
   color: var(--text-secondary);
 }
 .batangBaris { position: absolute; inset: 0 0 0 4px; display: flex; align-items: flex-end; gap: 8px; }
@@ -262,13 +258,12 @@
 
 .grafikCatatan {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
   text-align: right;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -294,11 +289,10 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* ---------- Memuat & gagal ---------- */

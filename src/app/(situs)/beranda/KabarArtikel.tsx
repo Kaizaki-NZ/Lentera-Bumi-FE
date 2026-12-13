@@ -187,7 +187,7 @@ export function KabarArtikel() {
       <div className={css.kabarTata}>
         {utama ? (
           <Link href={utama.href} className={css.kartuArtikelUtama} data-kartu-hover>
-            <Sampul bahaya={utama.bahaya} nada={2} besar />
+            <Sampul bahaya={utama.bahaya} nada={2} besar kunci={utama.kunci} />
             <span className={css.kartuArtikelIsi}>
               <span className={css.monoAksen}>
                 {utama.kategori}
@@ -211,7 +211,7 @@ export function KabarArtikel() {
               <li key={b.kunci}>
                 <Link href={b.href} className={css.barisArtikel}>
                   <span className={css.sampulKecil}>
-                    <Sampul bahaya={b.bahaya} nada={i + 1} />
+                    <Sampul bahaya={b.bahaya} nada={i + 1} kunci={b.kunci} />
                   </span>
                   <span className={css.barisArtikelIsi}>
                     <span className={css.monoAksen}>{b.kategori}</span>
@@ -245,7 +245,7 @@ export function KabarArtikel() {
           {ARTIKEL.map((a, i) => (
             <li key={a.slug}>
               <Link href={`/artikel/${a.slug}`} className={css.kartuArtikel} data-kartu-hover>
-                <Sampul bahaya={a.bahaya} nada={i} />
+                <Sampul bahaya={a.bahaya} nada={i} kunci={a.slug} />
                 <span className={css.kartuArtikelIsi}>
                   <span className={css.monoAksen}>
                     {a.kategori} · {a.menit} menit

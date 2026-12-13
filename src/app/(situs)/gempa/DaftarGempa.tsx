@@ -196,7 +196,7 @@ export function DaftarGempa() {
 
             <aside className={tata.samping} aria-label="Tanggapan dan panduan" data-kartu-grup>
               {terbaru && <Tanggapan g={terbaru} />}
-              <section aria-labelledby="judul-saat-gempa" className={tata.kartuPasir}>
+              <section aria-labelledby="judul-saat-gempa" className={`${tata.kartuPasir} ${tata.kartuGelap}`}>
                 <JudulPerKata id="judul-saat-gempa" className={tata.judulKartu} ikon={<Shield size={20} aria-hidden="true" />}>
                   {"Saat gempa terjadi"}
                 </JudulPerKata>

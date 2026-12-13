@@ -39,11 +39,10 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-on-dark-muted);
 }
 
@@ -279,10 +278,10 @@
   gap: 10px;
   min-height: 44px;
   font-family: var(--font-display);
-  font-size: 1.3125rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
@@ -548,14 +547,14 @@
   }
 }
 
-/* Di footer tanda tanpa lingkaran, lebih tinggi dari tulisan (aset 168px, ditampilkan 56px). */
+/* Di footer tanda lentera krem lebih besar dari tanda di pil (48px, SVG). */
 .kakiMerek .merek {
-  gap: 14px;
+  gap: 12px;
 }
 
 .tandaLepas {
-  width: auto;
-  height: 56px;
+  width: 48px;
+  height: 48px;
 }
 
 .kakiMerek p {
@@ -567,11 +566,10 @@
 
 .kakiJudul {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-on-dark-muted);
 }
 
@@ -631,6 +629,165 @@
   .pita,
   .kepala,
   .kaki {
+    display: none !important;
+  }
+}
+
+/* ===================== Kepala 3.0: bilah penuh (Figma 3.0 Kepala/Desktop) =====================
+   Menggantikan pil mengambang: bilah selebar layar, latar kartu, garis bawah tipis, tanpa animasi
+   meringkas. Aturan di bawah sengaja memakai pemilih yang sama dengan aturan pil di atas dan
+   diletakkan paling akhir agar menang. */
+.kepala {
+  padding: 0;
+  pointer-events: auto;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.kepalaIsi,
+.kepala[data-susut] .kepalaIsi,
+.kepala[data-susut] .kepalaIsi:hover,
+.kepala[data-susut] .kepalaIsi:focus-within {
+  height: 100%;
+  max-width: var(--lebar-bingkai);
+  margin: 0 auto;
+  padding: 0 var(--tepi);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+  transition: none;
+}
+
+.kepala[data-susut] .nav,
+.kepala[data-susut] .kepalaIsi:hover .nav,
+.kepala[data-susut] .kepalaIsi:focus-within .nav {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+/* Tautan aktif: garis bawah warna merek, bukan latar pil. */
+.navTautan {
+  position: relative;
+  height: var(--tinggi-kepala);
+  border-radius: 0;
+}
+.navTautan:hover {
+  background: none;
+}
+.navTautan[aria-current="page"] {
+  background: none;
+}
+.navTautan[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand-primary);
+}
+
+/* ===================== Kaki 3.0 (Figma 3.0 Kaki/Desktop) ===================== */
+.kakiDarurat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: var(--space-3);
+  color: var(--text-on-dark);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.kakiDarurat:hover {
+  text-decoration: underline;
+}
+
+/* Tulisan merek raksasa selebar bingkai, terpotong rapi di layar sempit. */
+.kakiTulisan {
+  max-width: var(--lebar-bingkai);
+  margin: 0 auto;
+  padding: 0 var(--tepi) var(--space-6);
+  overflow: hidden;
+  color: var(--text-on-dark);
+  font-size: clamp(4rem, 14.2vw, 12.75rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.kakiBawah::before {
+  margin-bottom: var(--space-5);
+}
+.kakiBawah p a {
+  color: inherit;
+}
+
+/* ===================== Mobile/Navigasi bawah 3.0 ===================== */
+.navBawah {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .navBawah {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1100;
+    display: block;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border-default);
+    background: var(--surface-card);
+  }
+  .navBawah ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tabBawah {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 64px;
+    padding: 6px 2px;
+    border: 0;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tabBawah[aria-current="page"] {
+    color: var(--brand-primary);
+    font-weight: 700;
+  }
+  /* Ruang di bawah halaman agar isi terakhir tidak tertutup navigasi bawah. */
+  .kaki {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  /* Kepala HP 3.0: cukup logo; Siaga Rumah dan menu ada di navigasi bawah. */
+  .kepalaIsi .cta,
+  .kepalaIsi .tombolMenu {
+    display: none;
+  }
+}
+
+@media print {
+  .navBawah {
     display: none !important;
   }
 }

@@ -8,11 +8,10 @@
 /* ---------- Teks dan tombol dasar ---------- */
 
 .alis {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-accent);
 }
 
@@ -947,7 +946,7 @@
 /* ───────────── Latihan evakuasi ───────────── */
 
 .pengukur {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 3rem;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -964,4 +963,15 @@
   .tombolDarurat {
     transition: none;
   }
+}
+
+/* Dua tombol aksi di HP sempit: label tidak patah dua baris; ikon dan huruf sedikit dirapatkan. */
+.aksiDua > * {
+  gap: 6px;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+  font-size: 0.9375rem;
+}
+@media (max-width: 359px) {
+  .aksiDua { grid-template-columns: 1fr; }
 }

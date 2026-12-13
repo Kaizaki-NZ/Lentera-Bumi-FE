@@ -13,12 +13,11 @@
 
 .mono {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -27,7 +26,6 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-variation-settings: "SOFT" 0, "WONK" 1;
 }
 .judulXL { font-size: clamp(2.75rem, 4.17vw, 3.75rem); line-height: 1.04; letter-spacing: -0.02em; }
 .judulS { font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.005em; }
@@ -40,12 +38,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 .remah a { color: inherit; text-decoration: none; }
@@ -73,7 +70,7 @@
 .hitungan > div[data-level="2"] { --warna: var(--status-waspada); }
 .hitungan > div[data-level="3"] { --warna: var(--status-siaga); }
 .hitungan > div[data-level="4"] { --warna: var(--status-awas); }
-.hitungan dd { margin: 0; font-family: var(--font-mono); font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.hitungan dd { margin: 0; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 .hitungan dt { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--text-secondary); }
 
 .arti {
@@ -249,11 +246,10 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 @media (max-width: 479px) {
@@ -283,3 +279,192 @@
   .haloPeta { animation: none; }
 }
 .petaLeaflet :global(.leaflet-tile-pane) { filter: saturate(0.6) sepia(0.12); }
+
+/* ===================== Figma 3.0 · 03 Gunung Api ===================== */
+
+.kepalaTata { align-items: end; }
+@media (min-width: 1100px) {
+  .kepalaTata { grid-template-columns: minmax(0, 1fr) auto; }
+}
+.diperbarui {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* Empat kartu statistik: angka, meter level, pil level, arti singkat. */
+.statistik {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+@media (min-width: 640px) { .statistik { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .statistik { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.statistik > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border-top: 1px solid var(--border-default);
+}
+.statistik > li:first-child { border-top: 0; }
+@media (min-width: 640px) {
+  .statistik > li { border-top: 0; border-left: 1px solid var(--border-default); }
+  .statistik > li:nth-child(odd) { border-left: 0; }
+  .statistik > li:nth-child(n + 3) { border-top: 1px solid var(--border-default); }
+}
+@media (min-width: 1100px) {
+  .statistik > li:nth-child(odd) { border-left: 1px solid var(--border-default); }
+  .statistik > li:first-child { border-left: 0; }
+  .statistik > li:nth-child(n + 3) { border-top: 0; }
+}
+.statistik p { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary); }
+.statistikAtas { display: flex; align-items: center; justify-content: space-between; align-self: stretch; }
+.statistikAngka { font-size: 2.5rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* Level/Meter: empat ruas; ruas menyala berwarna level. */
+.meter { --warna: var(--status-normal); display: inline-flex; gap: 3px; flex: none; }
+.meter[data-level="2"] { --warna: var(--status-waspada); }
+.meter[data-level="3"] { --warna: var(--status-siaga); }
+.meter[data-level="4"] { --warna: var(--status-awas); }
+.meter > span { width: 14px; height: 4px; border-radius: 2px; background: var(--border-default); }
+.meter > span[data-nyala] { background: var(--warna); }
+
+/* Chip saringan level. */
+.chipBaris { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { border-color: var(--surface-ink); background: var(--surface-ink); color: var(--text-on-dark); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) {
+  .chip:not([aria-pressed="true"]):hover { background: var(--surface-sand); }
+}
+.filter { border-block: 0; padding: 0; }
+
+.grupKepala .judulS { font-size: 1.375rem; }
+.grupJumlah { font-size: 0.875rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.grup { align-items: stretch; }
+
+/* Tabel per level: kolom di desktop, bertumpuk di HP. */
+.tabel {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+.tabel ul { margin: 0; padding: 0; list-style: none; }
+.tabel li + li { border-top: 1px solid var(--border-default); }
+.tabelKepala { display: none; }
+.baris {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  padding: 16px 20px;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .baris:hover { background: var(--surface-main); }
+}
+.barisGunung { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.barisNama { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.barisWilayah,
+.barisSejak,
+.barisWaktu { font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.barisLevel { justify-self: end; }
+.barisSejak { grid-column: 1 / -1; }
+.barisRekomendasi {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.barisWaktu { display: none; }
+
+@media (min-width: 1000px) {
+  .tabelKepala,
+  .baris { grid-template-columns: minmax(0, 1.3fr) 170px 130px minmax(0, 2.4fr) 110px; align-items: center; }
+  .tabelKepala {
+    display: grid;
+    gap: 16px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+  .tabelKepala span:last-child { text-align: right; }
+  .barisLevel { justify-self: start; }
+  .barisSejak,
+  .barisRekomendasi { grid-column: auto; }
+  .barisRekomendasi { -webkit-line-clamp: 1; }
+  .barisWaktu { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .labelHP { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Normal tertutup: satu baris ringkas. */
+.grupTutup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+.grupJudulKecil { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+
+.tombolTeks {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-accent);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tombolTeks:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* HP: statistik dua kolom tanpa kalimat arti, agar daftar cepat terlihat (Figma 3.0 M03). */
+@media (max-width: 639px) {
+  .statistik { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .statistik > li { gap: 8px; padding: 16px; border-top: 0; border-left: 1px solid var(--border-default); }
+  .statistik > li:nth-child(odd) { border-left: 0; }
+  .statistik > li:nth-child(n + 3) { border-top: 1px solid var(--border-default); }
+  .statistik p { display: none; }
+  .statistikAngka { font-size: 2rem; }
+}
