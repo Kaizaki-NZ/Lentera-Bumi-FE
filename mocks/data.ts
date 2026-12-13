@@ -7,6 +7,7 @@ import type {
   DaftarPeringatanCuaca,
   Gempa,
   GempaBmkg,
+  PetaPeringatanCuaca,
   GunungApiDetail,
   KontakDarurat,
   KontakLembaga,
@@ -594,6 +595,30 @@ export const peringatanCuacaTiruan = (kabupaten: string | null, provinsi: string
       ]
     : [],
 });
+
+/** Satu poligon kecil di Sleman, [lng, lat], ring tertutup. Bentuk mengikuti backend v0.6.0. */
+export const petaCuacaTiruan: PetaPeringatanCuaca = {
+  totalAktif: 1,
+  peringatan: [
+    {
+      id: "tiruan-cap-peta-1",
+      judul: "Hujan sedang hingga lebat disertai petir di DI Yogyakarta (data tiruan)",
+      kejadian: "Hujan Lebat",
+      tingkat: "Moderate",
+      wilayah: ["DI Yogyakarta"],
+      berlakuMulai: "2026-12-10T14:10:00+07:00",
+      berlakuSampai: "2026-12-10T17:00:00+07:00",
+      deskripsi: "Teks tiruan untuk pengembangan antarmuka.",
+      tautan: "https://www.bmkg.go.id/",
+      poligon: [
+        {
+          type: "Polygon",
+          coordinates: [[[110.3, -7.6], [110.5, -7.6], [110.5, -7.75], [110.3, -7.75], [110.3, -7.6]]],
+        },
+      ],
+    },
+  ],
+};
 
 export const gempaBmkgTiruan: GempaBmkg = {
   waktu: "2026-12-10T07:12:08Z",

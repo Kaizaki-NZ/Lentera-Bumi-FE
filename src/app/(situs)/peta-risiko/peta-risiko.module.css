@@ -728,7 +728,8 @@
 }
 
 @media (max-width: 899px) {
-  .pesanZona { top: 124px; width: calc(100% - 32px); }
+  /* Di bawah tombol zoom (.kontrol, top 16px, tinggi ±132px) supaya pesan tidak tertabrak. */
+  .pesanZona { top: 160px; width: calc(100% - 32px); }
 }
 
 /* Di atas legenda (z-index 1000) karena kartu ini bisa tinggi; isinya digulir sendiri. */
@@ -829,4 +830,9 @@
   .chip:not(:disabled):active {
     transform: none;
   }
+}
+
+/* Di HP peta tampil lebih dulu; panel lapisan dan daftar menyusul di bawahnya. */
+@media (max-width: 899px) {
+  .kanvas { order: -1; }
 }

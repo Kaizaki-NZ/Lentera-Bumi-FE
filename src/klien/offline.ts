@@ -5,8 +5,11 @@
  * Nama cache harus sama dengan public/sw.js.
  */
 
-const CACHE_ASET = "lentera-aset-v1";
-const CACHE_HALAMAN = "lentera-halaman-v1";
+// Wajib sama dengan VERSI di public/sw.js: saat activate, sw.js menghapus semua cache lentera-* versi lain,
+// jadi halaman yang disimpan ke nama cache lama hilang dan "Simpan untuk offline" tidak bekerja.
+const VERSI = "v3";
+const CACHE_ASET = `lentera-aset-${VERSI}`;
+const CACHE_HALAMAN = `lentera-halaman-${VERSI}`;
 
 export function offlineDidukung() {
   return "serviceWorker" in navigator && "caches" in window;

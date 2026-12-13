@@ -1,6 +1,7 @@
 "use client";
 
-import { Activity, ArrowRight, Database, Layers, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
+import { Activity, ArrowRight, CloudRain, Database, Layers, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
+import { TautanMagma } from "@/komponen/Atribusi";
 import type { Map as PetaLeaflet } from "leaflet";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -13,7 +14,7 @@ import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { LabelLevel } from "@/komponen/LabelLevel";
-import { waktuLengkap } from "../beranda/data";
+import { jamDiperbarui, waktuLengkap } from "../beranda/data";
 import { MeterKerentanan } from "../gerakan-tanah/BagianGerakanTanah";
 import { KartuZona } from "./KartuZona";
 import { type Batas, Peta } from "./Peta";
@@ -101,6 +102,13 @@ export function PetaRisiko() {
   const [posisi, setPosisi] = useState<{ x: number; y: number } | null>(null);
   const kendali = useRef<PetaLeaflet | null>(null);
   const zona = useData(muatZona, "peta-risiko:zona");
+  // Lapisan hujan BMKG: default mati, baru diambil saat sakelar dinyalakan (hemat permintaan, 180+ KB).
+  const [hujanNyala, setHujanNyala] = useState(false);
+  const hujan = useData(
+    async () => (hujanNyala ? await api.bmkg.petaCuaca() : null),
+    hujanNyala ? "peta-risiko:hujan" : "peta-risiko:hujan-mati",
+  );
+  const dataHujan = hujanNyala && hujan.status === "berhasil" ? hujan.hasil : null;
   const [zonaPilihan, setZonaPilihan] = useState<IdLayerWms[] | null>(null);
   /** Lapisan yang diganti karena ubinnya gagal, mis. prakiraan bulan ini belum terbit → bulan lalu. */
   const [gantiZona, setGantiZona] = useState<Record<string, InfoLayerWms>>({});
@@ -291,7 +299,7 @@ export function PetaRisiko() {
                   >
                     <span aria-hidden="true" />
                   </button>
-                  {nyala && <Legenda l={l} />}
+                  {nyala && <Legenda key={l.namaLayer} l={l} />}
                 </li>
               );
             })}
@@ -301,6 +309,41 @@ export function PetaRisiko() {
               Prakiraan bulan ini belum terbit di GeoServer PVMBG; yang tampil {zonaPengganti.judul}.
             </p>
           )}
+        </section>
+
+        <section className={css.kelompok} aria-labelledby="judul-hujan">
+          <h2 id="judul-hujan" className={css.alis}>
+            Cuaca BMKG
+          </h2>
+          <ul className={css.lapisan}>
+            <li className={css.barisZona}>
+              <CloudRain size={20} aria-hidden="true" />
+              <span className={css.lapisanTeks}>
+                <span id="lapisan-hujan" className={css.lapisanNama}>
+                  Wilayah peringatan hujan lebat
+                </span>
+                <span className={css.lapisanKet}>
+                  {!hujanNyala
+                    ? "Poligon peringatan dini cuaca aktif dari BMKG. Tidak mengubah status gunung api."
+                    : hujan.status === "memuat"
+                      ? "Memuat peringatan BMKG…"
+                      : hujan.status === "gagal"
+                        ? "Gagal dimuat. Cek langsung di bmkg.go.id."
+                        : `${dataHujan?.data.totalAktif ?? 0} peringatan aktif`}
+                </span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={hujanNyala}
+                aria-labelledby="lapisan-hujan"
+                className={css.sakelar}
+                onClick={() => setHujanNyala((n) => !n)}
+              >
+                <span aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
         </section>
 
         <section className={css.kelompok} aria-labelledby="judul-level">
@@ -367,6 +410,7 @@ export function PetaRisiko() {
             onKlikPeta={klikPeta}
             inspeksi={inspeksi}
             rute={rute}
+            hujan={dataHujan?.data ?? null}
           />
           {zonaTerlaluJauh && (
             <p className={css.pesanZona} role="status">
@@ -449,6 +493,16 @@ export function PetaRisiko() {
               </li>
             </ul>
           </div>
+          {dataHujan && (
+            <p className={css.atribusiZona}>
+              {/* Ringkas agar tidak menutupi peta di HP; nama lengkap BMKG ada di popup tiap poligon. */}
+              Biru: peringatan cuaca. Sumber: BMKG
+              {jamDiperbarui(dataHujan.meta.diperbaruiSumber ?? dataHujan.meta.diambil)
+                ? ` · ${jamDiperbarui(dataHujan.meta.diperbaruiSumber ?? dataHujan.meta.diambil)}`
+                : ""}
+              {dataHujan.meta.basi ? " · Data lama" : ""}.
+            </p>
+          )}
           {zonaAktif.length > 0 && (
             <p className={css.atribusiZona}>
               Lapisan zona: {zonaAktif.map((l) => l.judul).join(", ")}. Sumber: MAGMA Indonesia, PVMBG (GeoServer publik)
@@ -465,6 +519,7 @@ export function PetaRisiko() {
                 Sumber: {meta.sumber}
                 {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan
                 resmi PVMBG.
+                <TautanMagma href={meta.tautanSumber} />
               </p>
               {meta.basi && <span className={css.chipGaris}>Data lama</span>}
             </div>

@@ -23,7 +23,7 @@ const JENIS = [
     Ikon: Mountain,
     isi: "Level aktivitas, rekomendasi PVMBG, laporan pengamatan, VEN, dan VONA.",
     segar:
-      "Level diperiksa server kami tiap 2 menit; laporan pengamatan terbit per periode 6 jam.",
+      "Level diperiksa server kami tiap 3 menit; laporan pengamatan terbit per periode 6 jam.",
   },
   {
     judul: "Gempa bumi",
@@ -56,8 +56,8 @@ const ALUR = [
 const SUMBER = [
   {
     data: "Level gunung api",
-    endpoint: "volcano/list/status",
-    jadwal: "Tiap 2 menit",
+    endpoint: "volcano/list/status-date",
+    jadwal: "Tiap 3 menit",
     lama: "15 menit",
   },
   {
@@ -82,7 +82,7 @@ const SUMBER = [
     data: "Daftar gempa",
     endpoint: "earthquake-tsunami",
     jadwal: "5 menit",
-    lama: "—",
+    lama: "1 jam",
   },
   {
     data: "Gerakan tanah",
@@ -99,7 +99,7 @@ const SUMBER = [
   {
     data: "Provinsi, kabupaten, kecamatan",
     endpoint: "area",
-    jadwal: "7 hari",
+    jadwal: "24 jam",
     lama: "Tidak pernah",
   },
 ] as const;

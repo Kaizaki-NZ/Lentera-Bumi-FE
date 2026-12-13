@@ -6,7 +6,8 @@ import { CircleCheck, CircleHelp, CircleX, ExternalLink, ShieldCheck, Waves } fr
 import type { Gempa, GunungApiRingkas, Meta } from "@/kontrak";
 import { api } from "@/klien/api";
 import { cekKabar, type HasilCekKabar } from "@/klien/cek-kabar";
-import { ROMAWI } from "@/klien/format";
+import { ROMAWI, tanggalResmi, waktuResmi } from "@/klien/format";
+import { gabungMeta } from "@/klien/meta";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
@@ -32,7 +33,9 @@ export function CekKabar() {
       api.gempa.daftar(1),
       api.gempa.daftar(2).catch(() => null),
     ]);
-    return { gunung: g.data, gempa: [...e1.data.item, ...(e2?.data.item ?? [])], meta: g.meta };
+    // Satu atribusi untuk tiga respons: "Data lama" bila salah satunya basi.
+    const meta = gabungMeta([g.meta, e1.meta, e2?.meta]) ?? g.meta;
+    return { gunung: g.data, gempa: [...e1.data.item, ...(e2?.data.item ?? [])], meta };
   }, "cek-kabar");
 
   const siap = resmi.status === "berhasil";
@@ -159,7 +162,7 @@ function Hasil({ hasil, meta }: { hasil: HasilCekKabar; meta: Meta }) {
               <dt>Data resmi PVMBG</dt>
               <dd className={css.resmi}>
                 <BadgeLevel level={h.gunung.level} />
-                {h.gunung.berlakuSejak && <span className={css.ket}> · sejak {h.gunung.berlakuSejak}</span>}
+                {h.gunung.berlakuSejak && <span className={css.ket}> · sejak {tanggalResmi(h.gunung.berlakuSejak)}</span>}
               </dd>
             </div>
           </dl>
@@ -191,8 +194,7 @@ function Hasil({ hasil, meta }: { hasil: HasilCekKabar; meta: Meta }) {
               {h.cocok.map((e) => (
                 <li key={e.id}>
                   <Link className={css.tautan} href={`/gempa/${encodeURIComponent(e.id)}`}>
-                    M {e.magnitudo.toLocaleString("id-ID")} · {e.kotaTerdekat} · {e.waktuKejadian.lokal}{" "}
-                    {e.waktuKejadian.zona}
+                    M {e.magnitudo.toLocaleString("id-ID")} · {e.kotaTerdekat} · {waktuResmi(e.waktuKejadian)}
                   </Link>
                 </li>
               ))}

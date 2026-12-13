@@ -90,12 +90,14 @@ function KartuPenjelas() {
   );
 }
 
-function Fakta({ diperbarui }: { diperbarui?: string | null }) {
+/** Atribusi wajib (Ketentuan Teknis 8.1, 8.4): sumber literal, waktu, label "Data lama", dan bukan kanal resmi. */
+function Fakta({ diperbarui, basi }: { diperbarui?: string | null; basi?: boolean }) {
   return (
+    <>
     <dl className={tata.fakta}>
       <div>
         <dt>Sumber</dt>
-        <dd>Peta zonasi PVMBG</dd>
+        <dd>MAGMA Indonesia, PVMBG (peta zonasi)</dd>
       </div>
       <div>
         <dt>Sifat</dt>
@@ -104,10 +106,15 @@ function Fakta({ diperbarui }: { diperbarui?: string | null }) {
       {diperbarui && (
         <div>
           <dt>Dicek</dt>
-          <dd>{diperbarui}</dd>
+          <dd>
+            {diperbarui}
+            {basi && <> · Data lama</>}
+          </dd>
         </div>
       )}
     </dl>
+    <p className={tata.teksHasil}>Lentera Bumi bukan kanal peringatan resmi PVMBG.</p>
+    </>
   );
 }
 
@@ -160,7 +167,7 @@ function HasilZona({ titik }: { titik: Titik }) {
       <p className={tata.teksHasil}>
         {zona ? zona.keterangan : "Bukan berarti bebas longsor. Tetap waspadai tanda awalnya, terutama saat hujan deras."}
       </p>
-      <Fakta diperbarui={waktuLengkap(meta.diperbaruiSumber ?? meta.diambil)} />
+      <Fakta diperbarui={waktuLengkap(meta.diperbaruiSumber ?? meta.diambil)} basi={meta.basi} />
       <Link href="/cek-lokasi" className={tata.tautanTerang}>
         Cek bahaya lain lewat Cek Lokasi
         <ArrowRight size={18} aria-hidden="true" />

@@ -6,7 +6,6 @@ import { type KeyboardEvent, useRef, useState } from "react";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { BAHAYA, type Bahaya, bahayaDari, type KunciBahaya } from "./konten";
 import css from "./panduan.module.css";
-import { JudulPerKata } from "@/komponen/JudulPerKata";
 
 const IKON: Record<KunciBahaya, typeof Mountain | typeof IkonLongsor> = {
   erupsi: Mountain,
@@ -78,9 +77,7 @@ export function PanduanBahaya({ awal }: { awal: KunciBahaya }) {
 
       <div role="tabpanel" id="panel-bahaya" aria-labelledby={`tab-${aktif}`} className={css.panel}>
         {/* Judul tingkat 2 untuk pembaca layar agar urutan heading tidak loncat dari h1 ke h3. */}
-        <JudulPerKata className="sr-only">
-          {`Langkah menghadapi ${bahaya.label.toLowerCase()}`}
-        </JudulPerKata>
+        <h2 className="sr-only">{`Langkah menghadapi ${bahaya.label.toLowerCase()}`}</h2>
         <TigaTahap bahaya={bahaya} />
         {bahaya.catatan && (
           <aside className={css.catatanBahaya} aria-labelledby="judul-catatan">

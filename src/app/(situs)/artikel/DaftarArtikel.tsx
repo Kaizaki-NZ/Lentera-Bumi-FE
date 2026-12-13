@@ -45,6 +45,8 @@ type Kartu = {
   alis: string;
   kaki: string;
   href: string;
+  /** Foto resmi PVMBG dari laporan itu (proxy /api/gambar), bila ada. */
+  gambar?: string | null;
 };
 
 const KARTU_ARTIKEL: Kartu[] = ARTIKEL.map((a) => ({
@@ -70,6 +72,7 @@ const dariLaporan = (l: LaporanKhususRingkas): Kartu => ({
   alis: `Kabar bencana · ${tanggalLaporan(l.tanggal)}`,
   kaki: "Rilis resmi PVMBG",
   href: `/kabar/${encodeURIComponent(l.route)}`,
+  gambar: l.thumbnail,
 });
 
 /**
@@ -219,7 +222,7 @@ export function DaftarArtikel({
               {tampil.map((k, i) => (
                 <li key={k.kunci}>
                   <Link href={k.href} className={css.kartu} data-kartu-hover>
-                    <Sampul bahaya={k.bahaya} nada={i} kunci={k.kunci} />
+                    <Sampul bahaya={k.bahaya} nada={i} kunci={k.kunci} gambar={k.gambar} />
                     <span className={css.kartuIsi}>
                       <span className={css.alisAksen}>{k.alis}</span>
                       <span className={css.kartuJudul}>{k.judul}</span>

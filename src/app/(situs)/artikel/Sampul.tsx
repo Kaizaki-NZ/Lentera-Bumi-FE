@@ -1,5 +1,6 @@
 import { Activity, BookOpen, Mountain, ShieldCheck } from "lucide-react";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
+import { FotoSampul } from "./FotoSampul";
 import type { BahayaArtikel } from "./konten";
 import css from "./artikel.module.css";
 
@@ -17,21 +18,33 @@ const FOTO_ARTIKEL: Record<string, string> = {
 
 /**
  * Sampul kartu dan halaman baca. `kunci` (slug artikel) memilih foto; tanpa foto, sampul tampil sebagai blok
- * gelap dengan ikon jenis bahaya.
+ * gelap dengan ikon jenis bahaya. `gambar` adalah foto resmi PVMBG dari kejadian itu sendiri (lewat proxy
+ * /api/gambar), jadi tidak menyesatkan; bila gagal dimuat, sampul kembali ke blok ikon.
  */
 export function Sampul({
   bahaya,
   nada,
   besar = false,
   kunci,
+  gambar,
 }: {
   bahaya: BahayaArtikel;
   nada: number;
   besar?: boolean;
   kunci?: string;
+  gambar?: string | null;
 }) {
   const foto = kunci ? FOTO_ARTIKEL[kunci] : undefined;
   const Ikon = bahaya === "umum" && nada % 2 ? BookOpen : IKON[bahaya];
+  if (gambar && gambar.startsWith("/api/gambar")) {
+    return (
+      <FotoSampul
+        src={gambar}
+        besar={besar}
+        cadangan={<Sampul bahaya={bahaya} nada={nada} besar={besar} kunci={kunci} />}
+      />
+    );
+  }
   if (foto) {
     return (
       <div className={css.sampul} data-foto data-besar={besar || undefined} aria-hidden="true">

@@ -25,7 +25,7 @@ import type {
   Titik,
 } from "@/kontrak";
 import { api } from "@/klien/api";
-import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
+import { ROMAWI, hurufJudul, jarak, waktuResmi } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
 import { useData } from "@/klien/useData";
 import { bacaLangganan } from "@/klien/push";
@@ -355,7 +355,7 @@ function HasilTitik({
               <RekomendasiPvmbg html={hasil.rekomendasiHtml} />
             </section>
           )}
-          <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} />
+          <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} provinsi={hurufJudul(hasil.provinsi)} />
           <KartuSiaga hasil={hasil} meta={meta} titikAman={titikAman} dariPeta={dariPeta} />
         </div>
         <p className={css.privasi}>
@@ -548,7 +548,7 @@ function HasilWilayah({
                 {hasil.gerakanTanahTerbaru.map((t) => (
                   <li key={t.id}>
                     <p className={css.gtWaktu}>
-                      {t.waktu.lokal.slice(0, 16)} {t.waktu.zona} ·{" "}
+                      {waktuResmi(t.waktu)} ·{" "}
                       {hurufJudul(t.kelurahan)}, Kec. {hurufJudul(t.kecamatan)}
                     </p>
                     <h3 className={css.gtJudul}>{t.judul}</h3>
@@ -563,7 +563,7 @@ function HasilWilayah({
             )}
           </section>
 
-          <KartuHubungi kabupaten={kab} />
+          <KartuHubungi kabupaten={kab} provinsi={hurufJudul(hasil.provinsi)} />
         </div>
         <Atribusi meta={meta} />
       </div>

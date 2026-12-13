@@ -723,6 +723,12 @@
   .tombolTerang:not(:disabled):hover {
     background-color: color-mix(in oklab, var(--surface-main) 86%, var(--brand-accent));
   }
+  /* Tombol pertama di pahlawan berwarna cokelat dengan teks terang; hover terang umum di atas
+     membuat teks putih di atas krem (kontras ±1,1:1). Tetap gelap saat disorot (kontras ≥ 4,5:1). */
+  .pahlawan .aksi > :first-child:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--brand-primary) 88%, white);
+    color: var(--text-on-dark);
+  }
   .tombolGelap:not(:disabled):hover,
   .tombolGelapBesar:not(:disabled):hover {
     border-color: var(--text-on-dark);

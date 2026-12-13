@@ -47,6 +47,20 @@ export const DaftarPeringatanCuacaSchema = z.object({
 });
 export type DaftarPeringatanCuaca = z.infer<typeof DaftarPeringatanCuacaSchema>;
 
+/** GeoJSON Polygon dari `<area><polygon>` CAP; urutan koordinat [lng, lat], ring tertutup (backend v0.6.0). */
+export const PoligonGeoJsonSchema = z.object({
+  type: z.literal("Polygon"),
+  coordinates: z.array(z.array(z.tuple([z.number(), z.number()]))),
+});
+export type PoligonGeoJson = z.infer<typeof PoligonGeoJsonSchema>;
+
+/** GET /api/bmkg/peringatan-cuaca/peta?provinsi= → peringatan cuaca aktif se-Indonesia beserta poligonnya. */
+export const PetaPeringatanCuacaSchema = z.object({
+  totalAktif: z.number().int().min(0),
+  peringatan: z.array(PeringatanCuacaSchema.extend({ poligon: z.array(PoligonGeoJsonSchema) })),
+});
+export type PetaPeringatanCuaca = z.infer<typeof PetaPeringatanCuacaSchema>;
+
 /** GET /api/bmkg/gempa-terkini → gempa terkini menurut BMKG (autogempa), apa adanya. */
 export const GempaBmkgSchema = z.object({
   waktu: z.string(),

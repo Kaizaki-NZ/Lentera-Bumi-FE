@@ -36,9 +36,13 @@ function hurufAwalBesar(teks: string) {
   return teks ? teks[0].toUpperCase() + teks.slice(1) : teks;
 }
 
-/** Selisih sudut terpendek dalam rentang (-180, 180]. */
+/**
+ * Selisih sudut terpendek dalam rentang (-180, 180]. `dari` bisa kumulatif (mis. 900°), jadi modulo dibuat
+ * selalu positif: `%` di JS ikut tanda pembilang dan bisa memberi -350°, membuat jarum berputar penuh.
+ */
 function selisihSudut(dari: number, ke: number) {
-  return ((ke - dari + 540) % 360) - 180;
+  const d = (((ke - dari) % 360) + 360) % 360;
+  return d > 180 ? d - 360 : d;
 }
 
 /**
@@ -64,6 +68,12 @@ export function KompasKumpul({ titikKumpul }: { titikKumpul: TitikKumpul }) {
     const tangani = (e: DeviceOrientationEvent, absolut: boolean) => {
       if (absolut) pakaiAbsolut = true;
       else if (pakaiAbsolut) return;
+      // Hanya arah terhadap Utara sejati yang dipakai: event absolut, `e.absolute === true`, atau kompas iOS.
+      // Alpha relatif (titik nol = posisi HP saat halaman dibuka) akan menunjuk arah yang salah;
+      // tanpa sumber yang sah, kartu tetap memakai penunjuk statis terhadap Utara.
+      const utaraSejati =
+        absolut || e.absolute === true || typeof (e as EventOrientasiIos).webkitCompassHeading === "number";
+      if (!utaraSejati) return;
 
       const h = bacaHadap(e);
       if (h === null) return;

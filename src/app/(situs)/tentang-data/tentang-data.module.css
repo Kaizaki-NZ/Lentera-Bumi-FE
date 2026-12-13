@@ -358,3 +358,13 @@
 .duaDaftar .daftar li:last-child {
   border-bottom: 0;
 }
+
+/* Wadah tabel boleh menyusut di grid; tabel sendiri yang digulir mendatar, bukan halaman (lebar 390px). */
+.bagian,
+.tabelWadah {
+  min-width: 0;
+}
+
+.tabelWadah {
+  max-width: 100%;
+}

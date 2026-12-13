@@ -2,7 +2,9 @@
 
 import { ArrowRight, Database, Waves } from "lucide-react";
 import Link from "next/link";
+import { gabungMeta, metaDari } from "@/klien/meta";
 import { useData } from "@/klien/useData";
+import { TautanMagma } from "@/komponen/Atribusi";
 import { hari, jam, kedalaman, magnitudo, rapikanLokasi } from "../gempa/format-gempa";
 import { diAtasNormal, jamDiperbarui, muatGempa, muatGunung, waktuLengkap } from "./data";
 import { KartuGunungApi } from "./KartuGunungApi";
@@ -14,6 +16,8 @@ const SEHARI_MS = 86_400_000;
 export function KondisiTerkini() {
   const gunung = useData(muatGunung, "gunung:semua");
   const gempa = useData(muatGempa, "gempa:halaman-1");
+  // Bar atribusi mewakili gunung api dan gempa: "Data lama" bila salah satunya basi.
+  const metaGabung = gabungMeta([metaDari(gunung), metaDari(gempa)]);
 
   const jamGunung =
     gunung.status === "berhasil" ? jamDiperbarui(gunung.hasil.meta.diperbaruiSumber ?? gunung.hasil.meta.diambil) : null;
@@ -102,11 +106,12 @@ export function KondisiTerkini() {
         <Database size={18} aria-hidden="true" />
         <p>
           Sumber: MAGMA Indonesia, PVMBG
-          {gunung.status === "berhasil" &&
-            ` · diperbarui ${waktuLengkap(gunung.hasil.meta.diperbaruiSumber ?? gunung.hasil.meta.diambil)?.replace(" · ", ", ") ?? ""}`}
+          {metaGabung &&
+            ` · diperbarui ${waktuLengkap(metaGabung.diperbaruiSumber ?? metaGabung.diambil)?.replace(" · ", ", ") ?? ""}`}
           . Lentera Bumi bukan kanal peringatan resmi PVMBG.
+          <TautanMagma href={metaGabung?.tautanSumber} />
         </p>
-        {gunung.status === "berhasil" && gunung.hasil.meta.basi && <span className={css.chipGaris}>Data lama</span>}
+        {metaGabung?.basi && <span className={css.chipGaris}>Data lama</span>}
       </div>
     </>
   );

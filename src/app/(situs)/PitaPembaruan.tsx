@@ -3,6 +3,7 @@
 import { Radio } from "lucide-react";
 import { api } from "@/klien/api";
 import { ROMAWI } from "@/klien/format";
+import { gabungMeta } from "@/klien/meta";
 import { useData } from "@/klien/useData";
 import { diAtasNormal, muatGunung } from "./beranda/data";
 import { magnitudo, rapikanLokasi } from "./gempa/format-gempa";
@@ -33,7 +34,8 @@ export function PitaPembaruan() {
 
   const dataGunung = gunung.status === "berhasil" ? gunung.hasil : null;
   const dataGempa = gempa.status === "berhasil" ? gempa.hasil : null;
-  const meta = dataGunung?.meta;
+  // Satu sumber basi cukup untuk label "belum diperbarui" (Ketentuan Teknis 8.4).
+  const meta = gabungMeta([dataGunung?.meta, dataGempa?.meta]) ?? undefined;
   const teratas = dataGunung ? diAtasNormal(dataGunung.data).slice(0, 2) : [];
   const jam = waktu(meta?.diperbaruiSumber ?? meta?.diambil);
 

@@ -4,7 +4,9 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { hurufJudul, ROMAWI } from "@/klien/format";
+import { gabungMeta, metaDari } from "@/klien/meta";
 import { useData } from "@/klien/useData";
+import { Atribusi } from "@/komponen/Atribusi";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
 import { ARTIKEL, tanggal, type BahayaArtikel } from "../artikel/konten";
 import { Sampul } from "../artikel/Sampul";
@@ -35,6 +37,8 @@ type Butir = {
   meta: string;
   menit?: number;
   href: string;
+  /** Foto resmi PVMBG dari kejadian ini (proxy /api/gambar), bila ada. */
+  gambar?: string | null;
 };
 
 const CHIP = ["Semua", "Kabar bencana", "Strategi warga", "Edukasi"] as const;
@@ -43,9 +47,20 @@ const formatTgl = new Intl.DateTimeFormat("id-ID", {
   month: "short",
   year: "numeric",
 });
+const formatTglKalender = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 const tgl = (iso: string | null | undefined) => {
   if (!iso) return null;
-  const t = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  // Tanggal kalender "YYYY-MM-DD" dibaca di UTC agar tidak bergeser hari di zona waktu perangkat mana pun.
+  if (iso.length === 10) {
+    const k = new Date(`${iso}T00:00:00Z`);
+    return Number.isNaN(k.getTime()) ? null : formatTglKalender.format(k);
+  }
+  const t = new Date(iso);
   return Number.isNaN(t.getTime()) ? null : formatTgl.format(t);
 };
 
@@ -92,6 +107,7 @@ export function KabarArtikel() {
             .join(" · ") || "Laporan khusus PVMBG",
         meta: `${tanggalLaporan(l.tanggal)} · PVMBG`,
         href: `/kabar/${encodeURIComponent(l.route)}`,
+        gambar: l.thumbnail,
       });
     }
   }
@@ -105,6 +121,7 @@ export function KabarArtikel() {
       ringkas: v.visual ?? v.tingkatAktivitas ?? "",
       meta: `${tgl(v.waktu.iso) ?? v.waktu.lokal.slice(0, 10)} · PVMBG`,
       href: `/gunung-api/${encodeURIComponent(v.kodeGunung)}`,
+      gambar: v.foto ?? null,
     });
   }
   if (gunung.status === "berhasil") {
@@ -134,6 +151,7 @@ export function KabarArtikel() {
       ringkas: rapikanLokasi(e.lokasi),
       meta: `${tgl(e.waktuKejadian.iso) ?? e.waktuKejadian.lokal.slice(0, 10)} · Badan Geologi`,
       href: `/gempa/${encodeURIComponent(e.id)}`,
+      gambar: e.peta,
     });
   }
   if (tanah.status === "berhasil" && tanah.hasil.data.item[0]) {
@@ -146,6 +164,7 @@ export function KabarArtikel() {
       ringkas: t.deskripsi,
       meta: `${tgl(t.waktu.iso) ?? t.waktu.lokal.slice(0, 10)} · PVMBG`,
       href: `/gerakan-tanah/${encodeURIComponent(t.id)}`,
+      gambar: t.foto,
     });
   }
 
@@ -156,6 +175,7 @@ export function KabarArtikel() {
       ? semua
       : [...kabar, ...ARTIKEL_BUTIR].filter((b) => b.kategori === chip);
   const [utama, ...lain] = tampil;
+  const metaKabar = gabungMeta([gunung, gempa, tanah, laporan, terbaru].map(metaDari));
 
   return (
     <>
@@ -187,7 +207,7 @@ export function KabarArtikel() {
       <div className={css.kabarTata}>
         {utama ? (
           <Link href={utama.href} className={css.kartuArtikelUtama} data-kartu-hover>
-            <Sampul bahaya={utama.bahaya} nada={2} besar kunci={utama.kunci} />
+            <Sampul bahaya={utama.bahaya} nada={2} besar kunci={utama.kunci} gambar={utama.gambar} />
             <span className={css.kartuArtikelIsi}>
               <span className={css.monoAksen}>
                 {utama.kategori}
@@ -211,7 +231,7 @@ export function KabarArtikel() {
               <li key={b.kunci}>
                 <Link href={b.href} className={css.barisArtikel}>
                   <span className={css.sampulKecil}>
-                    <Sampul bahaya={b.bahaya} nada={i + 1} kunci={b.kunci} />
+                    <Sampul bahaya={b.bahaya} nada={i + 1} kunci={b.kunci} gambar={b.gambar} />
                   </span>
                   <span className={css.barisArtikelIsi}>
                     <span className={css.monoAksen}>{b.kategori}</span>
@@ -227,6 +247,8 @@ export function KabarArtikel() {
           </Link>
         </div>
       </div>
+      {/* Atribusi wajib (Ketentuan Teknis 8.1, 8.4): satu bar untuk kelima sumber kabar MAGMA di atas. */}
+      {metaKabar && <Atribusi meta={metaKabar} />}
 
       <div className={css.strategi}>
         <div className={css.strategiKepala}>

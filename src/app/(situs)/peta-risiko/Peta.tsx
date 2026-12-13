@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import type { CircleMarker, LatLngBoundsExpression, Layer, Map as PetaLeaflet, Marker, TileLayer } from "leaflet";
 import { type RefObject, useEffect, useRef } from "react";
-import { type HasilTitikAman, type InfoLayerWms, type Titik, TitikSchema } from "@/kontrak";
+import { type HasilTitikAman, type InfoLayerWms, type PetaPeringatanCuaca, type Titik, TitikSchema } from "@/kontrak";
 import { opsiWmsSopan, token } from "@/klien/peta-leaflet";
 import type { TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
@@ -39,6 +39,8 @@ type Props = {
   inspeksi: Titik | null;
   /** Rute ke titik aman dari titik inspeksi. */
   rute: HasilTitikAman | null;
+  /** Poligon peringatan cuaca BMKG; null bila sakelar mati. Sumber BMKG, terpisah dari zona PVMBG. */
+  hujan?: PetaPeringatanCuaca | null;
 };
 
 /**
@@ -59,6 +61,7 @@ export function Peta({
   onKlikPeta,
   inspeksi,
   rute,
+  hujan = null,
 }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const peta = useRef<PetaLeaflet | null>(null);
@@ -74,6 +77,7 @@ export function Peta({
   const terpilihTerbaru = useRef(terpilih);
   const lapisanZona = useRef(new Map<string, TileLayer.WMS>());
   const lapisanInspeksi = useRef<Layer[]>([]);
+  const lapisanHujan = useRef<Layer | null>(null);
 
   useEffect(() => {
     onPilihTerbaru.current = onPilih;
@@ -114,6 +118,8 @@ export function Peta({
       // Panel sendiri untuk zona PVMBG: di atas ubin dasar, di bawah penanda, dan tidak ikut filter warna
       // ubin dasar, supaya warna legenda resmi tetap sama dengan gambar legendanya.
       p.createPane("zona").style.zIndex = "250";
+      // Poligon hujan BMKG di atas zona PVMBG dan di bawah penanda.
+      p.createPane("hujan").style.zIndex = "300";
       p.attributionControl.setPrefix(false);
       p.on("move zoom", () => laporPosisi.current());
       kendali.current = p;
@@ -292,6 +298,49 @@ export function Peta({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kunciZona]);
 
+  // Poligon peringatan cuaca BMKG (biru, beda tegas dari warna KRB PVMBG). Popup dibangun dari node teks,
+  // bukan HTML, karena isinya teks dari luar; tautan hanya ke *.bmkg.go.id.
+  useEffect(() => {
+    const el = wadah.current;
+    if (!el) return;
+    let batal = false;
+    const pasang = () =>
+      void import("leaflet").then((L) => {
+        const p = peta.current;
+        if (batal || !p) return;
+        lapisanHujan.current?.remove();
+        lapisanHujan.current = null;
+        if (!hujan || hujan.peringatan.length === 0) return;
+        const grup = L.featureGroup();
+        for (const w of hujan.peringatan) {
+          const isi = buatPopupHujan(w);
+          for (const poli of w.poligon) {
+            L.geoJSON(poli, {
+              pane: "hujan",
+              style: { color: "#1f6f9f", weight: 1.5, fillColor: "#38a3d1", fillOpacity: 0.25 },
+            })
+              .bindPopup(isi)
+              .addTo(grup);
+          }
+        }
+        grup.addTo(p);
+        lapisanHujan.current = grup;
+      });
+    pasang();
+    el.addEventListener("peta-siap", pasang);
+    return () => {
+      batal = true;
+      el.removeEventListener("peta-siap", pasang);
+    };
+  }, [hujan]);
+
+  useEffect(
+    () => () => {
+      lapisanHujan.current?.remove();
+    },
+    [],
+  );
+
   // Titik inspeksi dan rute ke titik aman.
   useEffect(() => {
     const el = wadah.current;
@@ -381,4 +430,47 @@ export function Peta({
       aria-label="Peta Indonesia dengan penanda gunung api, gempa, gerakan tanah, dan lapisan zona resmi PVMBG. Daftar yang sama ada di samping."
     />
   );
+}
+
+const formatBerlaku = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZoneName: "short",
+});
+
+/** Isi popup poligon BMKG: judul, masa berlaku, tautan resmi, dan atribusi "Sumber: BMKG" yang terpisah. */
+function buatPopupHujan(w: PetaPeringatanCuaca["peringatan"][number]): HTMLElement {
+  const akar = document.createElement("div");
+  const judul = document.createElement("strong");
+  judul.textContent = w.judul;
+  akar.append(judul);
+  if (w.berlakuSampai) {
+    const t = new Date(w.berlakuSampai);
+    if (!Number.isNaN(t.getTime())) {
+      const p = document.createElement("p");
+      p.textContent = `Berlaku sampai ${formatBerlaku.format(t)}`;
+      akar.append(p);
+    }
+  }
+  if (w.tautan) {
+    try {
+      const u = new URL(w.tautan);
+      if (u.protocol === "https:" && (u.hostname === "bmkg.go.id" || u.hostname.endsWith(".bmkg.go.id"))) {
+        const a = document.createElement("a");
+        a.href = u.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Lihat di BMKG";
+        akar.append(a);
+      }
+    } catch {
+      // tautan tidak sah: abaikan
+    }
+  }
+  const sumber = document.createElement("p");
+  sumber.textContent = "Sumber: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika). Bukan kanal peringatan resmi.";
+  akar.append(sumber);
+  return akar;
 }

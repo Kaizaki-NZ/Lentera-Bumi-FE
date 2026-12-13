@@ -13,7 +13,7 @@ Daftar sumber data, komponen pihak ketiga (SBOM), karya sendiri, dan penggunaan 
 | Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) | Sama seperti di atas |
 | Peta zona resmi (KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, prakiraan gerakan tanah bulanan, KRB gempa bumi, KRB dan potensi tsunami) | MAGMA Indonesia, PVMBG (GeoServer WMS publik `vsi.esdm.go.id`, workspace `pmbgi`) | Ditampilkan apa adanya dengan legenda resmi. Ubin diambil langsung oleh browser warga dengan opsi hemat permintaan (lihat KONTRAK-API §3.9). |
 | Peta dasar | © kontributor OpenStreetMap | Data ODbL; ubin mengikuti kebijakan pemakaian ubin OSM |
-| Jalan dan fasilitas umum untuk jalur ke titik aman | © kontributor OpenStreetMap, lewat Overpass API dan OSRM (dipanggil backend) | Data ODbL. OSRM berlisensi BSD-2-Clause dan bisa di-host sendiri oleh PVMBG (`OSRM_BASE_URL` di backend). Jalur ini alat bantu, bukan jalur evakuasi resmi BPBD/BNPB. |
+| Jalan dan fasilitas umum untuk jalur ke titik aman | © kontributor OpenStreetMap, lewat Overpass API dan OSRM (dipanggil backend) | Data ODbL. OSRM berlisensi BSD-2-Clause dan bisa di-host sendiri oleh PVMBG (`OSRM_BASE_URL` untuk kendaraan; sejak v0.6.1 `OSRM_FOOT_BASE_URL` untuk jalan kaki, instans FOSSGIS `routing.openstreetmap.de/routed-foot`). Jalur ini alat bantu, bukan jalur evakuasi resmi BPBD/BNPB. |
 | Kandidat titik kumpul (balai desa, lapangan, fasilitas kesehatan) | © kontributor OpenStreetMap, lewat OSM Nominatim (`NOMINATIM_BASE_URL`) dengan cadangan Photon (`PHOTON_BASE_URL`, Apache-2.0) dan Overpass, dipanggil backend v0.4.1 | Data ODbL; ketiga mesin bisa di-host sendiri. Setiap kandidat dicek zonanya ke `my-location` MAGMA. Label di layar: dari kontributor OSM, bukan BPBD. |
 | Nomor BPBD kabupaten dan provinsi | Direktori publik situs resmi pemerintah daerah (`.go.id`) dan BNPB, dikelola backend (`src/data/bpbdContacts.ts`, `GET /api/darurat/kontak`) | Frontend tidak menulis nomor BPBD sendiri. Bila kabupaten belum ada di direktori, tampil BPBD provinsi dan nomor nasional 112/117/115/119. |
 | Peringatan dini cuaca dan gempa terkini | BMKG (Badan Meteorologi, Klimatologi, dan Geofisika): feed CAP v1.2 nowcast `bmkg.go.id/alerts/nowcast/id` dan data gempa terbuka BMKG, dipanggil backend v0.5.0 (`/api/bmkg/peringatan-cuaca`, `/api/bmkg/gempa-terkini`) | Data terbuka Pemerintah RI, tanpa kunci API; feed nowcast CAP mencantumkan `<copyright>public domain</copyright>` (dicek tim backend, `docs/SBOM-DAN-LISENSI-BACKEND.md`). Wajib menyebut BMKG sebagai sumber secara jelas, tidak mengubah makna, dan tidak mengakses secara masif (batas 60 permintaan/menit/IP; backend memakai cache 2–5 menit). Di layar tampil di kartu terpisah berlabel "Sumber: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)", tidak dicampur dengan atribusi PVMBG, dan tidak mengubah mode Siaga Rumah. |
@@ -33,7 +33,7 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 - Tidak ada SDK proprietary. Backend memakai Supabase hanya sebagai PostgreSQL lewat driver `pg` standar, dan bisa dipindah ke PostgreSQL self-host (`postgres:16-alpine`) tanpa mengubah kode.
 - Tidak ada komponen GPL atau AGPL, tidak ada layanan AI/LLM saat aplikasi berjalan, dan tidak ada SDK Firebase/FCM. Push memakai Web Push VAPID standar.
 - `npm audit --omit=dev` frontend: 0 kerentanan (diverifikasi ulang 13 Des 2026, setelah penambahan `motion`).
-- `npm audit --omit=dev` backend: 0 kerentanan, 32/32 tes Vitest lolos (laporan tim backend, 13 Des 2026).
+- Backend v0.6.1 (commit `f5502ec`): `npm audit` (produksi dan pengembangan) 0 kerentanan, `npm run typecheck` dan `npm run build` lulus, 9 suite / 42 tes Vitest lolos (laporan tim backend, 13 Des 2026). 177 paket produksi (langsung dan transitif) berlisensi open source permisif atau lemah (MIT, BSD-2/3-Clause, Apache-2.0, ISC, Zlib, BlueOak-1.0.0, MPL-2.0 tanpa modifikasi).
 
 ## 3. Frontend
 
@@ -77,7 +77,7 @@ Disalin dari SBOM repo backend.
 
 | Paket | Versi | Sumber | Lisensi | Peran |
 | --- | --- | --- | --- | --- |
-| `fastify` | 5.12.8 | https://fastify.dev | MIT | Server HTTP dan logging terstruktur |
+| `fastify` | 5.12.9 | https://fastify.dev | MIT | Server HTTP dan logging terstruktur |
 | `@fastify/helmet` | 13.2.1 | https://github.com/fastify/fastify-helmet | MIT | Header keamanan HTTP |
 | `zod` | 4.6.7 | https://zod.dev | MIT | Validasi query, body, dan env |
 | `pg` | 8.23.1 | https://github.com/brianc/node-postgres | MIT | Driver PostgreSQL |
@@ -91,8 +91,8 @@ Disalin dari SBOM repo backend.
 | Paket | Versi | Lisensi |
 | --- | --- | --- |
 | `typescript` | 5.9.3 | Apache-2.0 |
-| `tsx` | 4.23.15 | MIT |
-| `vitest` | 3.2.7 | MIT |
+| `tsx` | 4.23.16 | MIT |
+| `vitest` | 5.1.2 | MIT |
 | `ajv`, `ajv-formats` | 8.20.0, 3.0.1 | MIT |
 | `@types/node`, `@types/pg`, `@types/sanitize-html`, `@types/web-push` | 22.20.8, 8.23.1, 2.16.2, 3.6.4 | MIT |
 

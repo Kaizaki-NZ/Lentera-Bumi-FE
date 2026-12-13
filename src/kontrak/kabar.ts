@@ -51,6 +51,8 @@ export const LetusanTerbaruSchema = z.object({
   waktu: WaktuSchema,
   tingkatAktivitas: z.string().nullable(),
   visual: z.string().nullable(),
+  /** Foto letusan lewat proxy /api/gambar (backend v0.3+). Opsional agar respons lama tetap lolos. */
+  foto: z.string().nullable().optional(),
 });
 export type LetusanTerbaru = z.infer<typeof LetusanTerbaruSchema>;
 

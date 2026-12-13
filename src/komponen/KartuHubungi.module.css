@@ -64,3 +64,23 @@
     text-decoration-thickness: 2px;
   }
 }
+
+/* Nomor BPBD dari direktori backend (GET /api/darurat/kontak). */
+.lembaga {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-default);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lembagaNama {
+  font-weight: 700;
+}
+
+.lembagaAksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
