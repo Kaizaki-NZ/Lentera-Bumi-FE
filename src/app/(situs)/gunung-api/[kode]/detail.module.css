@@ -141,7 +141,8 @@
 .skemaKepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
 .kanvas { position: relative; aspect-ratio: 532 / 400; overflow: hidden; border-radius: 12px; background: var(--surface-main); }
-.kanvas svg { display: block; width: 100%; height: 100%; }
+/* Hanya SVG anak langsung: jangan menyentuh SVG overlay di dalam peta Leaflet. */
+.kanvas > svg { display: block; width: 100%; height: 100%; }
 .kanvasKosong { display: grid; place-items: center; height: 100%; margin: 0; padding: 24px; color: var(--text-secondary); font-size: 0.875rem; text-align: center; }
 
 .sektor { fill: var(--warna); fill-opacity: 0.35; }
@@ -153,6 +154,38 @@
 .legenda > span { display: inline-flex; align-items: center; gap: 8px; }
 .legendaSektor { width: 14px; height: 14px; border-radius: 3px; background: var(--warna); opacity: 0.35; }
 .legendaGaris { width: 18px; border-top: 1.2px dashed var(--text-secondary); }
+
+/* Peta kecil Leaflet: OSM + KRB resmi PVMBG + cincin dari rekomendasi. */
+.petaBahaya { position: absolute; inset: 0; }
+.legendaKrb {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #e94a4a 0 33%, #f39c3d 33% 66%, #f6d55c 66%);
+  opacity: 0.7;
+}
+.ketPeta { margin: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--text-secondary); }
+
+/* Penanda puncak (segitiga) dan label cincin; kelas global Leaflet divIcon diberi kelas modul ini. */
+.puncakPeta {
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 16px solid var(--text-primary);
+  background: none;
+  filter: drop-shadow(0 0 2px var(--surface-card));
+}
+.labelCincinPeta {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-shadow: 0 0 3px var(--surface-card), 0 0 3px var(--surface-card);
+  white-space: nowrap;
+  background: none;
+}
 
 /* ---------- Yang harus dihindari ---------- */
 

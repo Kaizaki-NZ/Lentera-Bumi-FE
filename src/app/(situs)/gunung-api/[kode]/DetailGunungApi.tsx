@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, Check, CloudSun, Database, ExternalLink, FileText, Plane, Wind } from "lucide-react";
 import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
-import type { GunungApiDetail, JumlahHarian, Meta, TrenGempa, Waktu } from "@/kontrak";
+import type { GunungApiDetail, JumlahHarian, Meta, Titik, TrenGempa, Waktu } from "@/kontrak";
 import { api, GalatApi } from "@/klien/api";
-import { artinya, sektorDari, jarakKm, type Sektor } from "@/klien/artinya";
+import { artinya, sektorDari, jarakKm } from "@/klien/artinya";
 import { ROMAWI } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
 import { useData } from "@/klien/useData";
@@ -15,6 +15,7 @@ import { HtmlAman } from "@/komponen/HtmlAman";
 import { waktuLengkap } from "../../beranda/data";
 import css from "./detail.module.css";
 import { MawarAbu } from "./MawarAbu";
+import { PetaBahaya } from "./PetaBahaya";
 import { KameraPengamatan } from "./PengamatanLanjut";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
 import { GambarProxy } from "@/komponen/GambarProxy";
@@ -176,7 +177,7 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
               </div>
             </div>
 
-            <SkemaBahaya teks={teksRekomendasi} level={g.level.angka} />
+            <SkemaBahaya teks={teksRekomendasi} level={g.level.angka} puncak={g.titik} nama={g.nama} />
           </div>
         </div>
       </section>
@@ -336,78 +337,57 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
   );
 }
 
-/* ───────────── Skema radius & sektor ───────────── */
-
-const PUSAT = { x: 250, y: 200 };
-const R_MAKS = 171;
-
-/** Titik di lingkaran: 0° = utara, searah jarum jam. */
-const titik = (sudut: number, r: number) => {
-  const rad = ((sudut - 90) * Math.PI) / 180;
-  return { x: PUSAT.x + r * Math.cos(rad), y: PUSAT.y + r * Math.sin(rad) };
-};
-
-function irisan(s: Sektor, skala: number) {
-  const r = s.km * skala;
-  const a = titik(s.dari, r);
-  const b = titik(s.ke, r);
-  const besar = s.ke - s.dari > 180 ? 1 : 0;
-  return `M${PUSAT.x},${PUSAT.y} L${a.x.toFixed(1)},${a.y.toFixed(1)} A${r},${r} 0 ${besar} 1 ${b.x.toFixed(1)},${b.y.toFixed(1)} Z`;
-}
+/* ───────────── Peta radius & sektor ───────────── */
 
 /**
- * Skema radius dan sektor bahaya yang dibaca dari teks rekomendasi. Bukan peta kawasan rawan
- * bencana resmi: hanya menggambar jarak dan arah yang disebut PVMBG, tanpa garis pantai atau desa.
+ * Peta bahaya di sekitar puncak: zona KRB resmi PVMBG di atas peta OpenStreetMap, ditambah cincin jarak
+ * dan sektor yang dibaca dari teks rekomendasi. Cincin dan sektor bukan batas resmi: bahaya nyata mengikuti
+ * lembah dan alur sungai, jadi yang berlaku adalah zona KRB, teks rekomendasi, dan arahan petugas.
  */
-function SkemaBahaya({ teks, level }: { teks: string[]; level: number }) {
+function SkemaBahaya({
+  teks,
+  level,
+  puncak,
+  nama,
+}: {
+  teks: string[];
+  level: number;
+  puncak: Titik;
+  nama: string;
+}) {
   const jarak = [...new Set(teks.flatMap(jarakKm))].sort((a, b) => b - a).slice(0, 5);
   const sektor = teks.flatMap(sektorDari);
-  const terjauh = jarak[0] ?? 0;
-  const skala = terjauh ? R_MAKS / terjauh : 0;
-  const ringkasan = jarak.length
-    ? `Jarak yang disebut rekomendasi: ${[...jarak].reverse().map((k) => `${k.toLocaleString("id-ID")} km`).join(", ")}.`
-    : "";
 
   return (
     <figure className={css.skema} data-level={level}>
       <figcaption className={css.skemaKepala}>
         <span className={css.labelKuat}>Radius &amp; sektor bahaya</span>
-        <span className={css.mono}>Skematik · bukan peta resmi</span>
+        <span className={css.mono}>Zona KRB resmi · cincin dari rekomendasi</span>
       </figcaption>
       <div className={css.kanvas}>
-        {jarak.length === 0 ? (
-          <p className={css.kanvasKosong}>Rekomendasi terakhir tidak menyebut radius atau jarak dalam kilometer.</p>
-        ) : (
-          <svg viewBox="0 0 500 400" role="img" aria-label={`Skema dari teks rekomendasi. ${ringkasan}`}>
-            {sektor.map((s, i) => (
-              <path key={i} d={irisan(s, skala)} className={css.sektor} />
-            ))}
-            {jarak.map((k) => {
-              const r = k * skala;
-              const label = titik(45, r);
-              return (
-                <g key={k}>
-                  <circle cx={PUSAT.x} cy={PUSAT.y} r={r} className={css.cincin} />
-                  <text x={label.x + 4} y={label.y - 4} className={css.labelCincin}>
-                    {k.toLocaleString("id-ID")} KM
-                  </text>
-                </g>
-              );
-            })}
-            <path d={`M${PUSAT.x},${PUSAT.y - 10} l11,18 h-22 Z`} className={css.puncak} />
-          </svg>
-        )}
+        <PetaBahaya puncak={puncak} nama={nama} jarak={jarak} sektor={sektor} level={level} />
       </div>
       <div className={css.legenda}>
+        <span>
+          <span className={css.legendaKrb} aria-hidden="true" /> Zona KRB resmi PVMBG
+        </span>
         {sektor.length > 0 && (
           <span>
-            <span className={css.legendaSektor} aria-hidden="true" /> Sektor bahaya aktif
+            <span className={css.legendaSektor} aria-hidden="true" /> Sektor bahaya dari rekomendasi
           </span>
         )}
-        <span>
-          <span className={css.legendaGaris} aria-hidden="true" /> Radius jarak dari puncak
-        </span>
+        {jarak.length > 0 && (
+          <span>
+            <span className={css.legendaGaris} aria-hidden="true" /> Jarak dari puncak di rekomendasi
+          </span>
+        )}
       </div>
+      <p className={css.ketPeta}>
+        {jarak.length === 0 ? "Rekomendasi terakhir tidak menyebut jarak dalam kilometer. " : ""}
+        Cincin dan sektor digambar dari teks rekomendasi, bukan batas resmi. Bahaya mengikuti lembah dan alur
+        sungai; ikuti zona KRB, teks rekomendasi di bawah, dan arahan petugas. Zona: MAGMA Indonesia, PVMBG ·
+        peta dasar © OpenStreetMap.
+      </p>
     </figure>
   );
 }
