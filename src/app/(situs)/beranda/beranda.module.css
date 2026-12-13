@@ -1380,3 +1380,6 @@
 .daftarCentang { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; }
 .daftarCentang li { font-size: 0.9375rem; line-height: 1.4; }
 @media (max-width: 479px) { .daftarCentang { grid-template-columns: 1fr; } }
+
+/* Polish HP (Des 2026): "Lihat semua" jangan patah dua baris; ikon panah tetap menempel. */
+.tautanKecil { flex: none; white-space: nowrap; }

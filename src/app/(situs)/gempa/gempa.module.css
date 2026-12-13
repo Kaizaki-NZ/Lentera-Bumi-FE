@@ -814,3 +814,7 @@
     transform: none;
   }
 }
+
+/* Polish HP (Des 2026): waktu yang terbungkus dua baris; ikon jam sejajar baris pertama. */
+.utamaWaktu { align-items: flex-start; }
+.utamaWaktu > svg { flex: none; margin-top: 2px; }

@@ -801,3 +801,7 @@
   --brand-accent: var(--text-accent);
   --surface-ink: var(--surface-card);
 }
+
+/* Polish HP (Des 2026): status tanggapan yang terbungkus dua baris; ikon sejajar baris pertama. */
+.status { align-items: flex-start; }
+.status > svg { flex: none; margin-top: 4px; }

@@ -514,3 +514,20 @@
   .chipBaris { flex: 1 1 100%; }
   .pilih { flex: 1 1 auto; }
 }
+
+/* Polish HP (Des 2026): di 375px kotak dua kolom terlalu sempit untuk pil "Level II · Waspada" sehingga
+   pil keluar dari kotak. Di HP tiap level menjadi satu baris: angka, pil, meter rata kanan. */
+@media (max-width: 639px) {
+  .statistik { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .statistik > li,
+  .statistik > li:nth-child(n),
+  .statistik > li:first-child {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  .statistikAtas { display: contents; }
+  .statistikAngka { min-width: 1.5ch; font-size: 1.5rem; }
+  .statistik .meter { order: 3; margin-left: auto; }
+}
