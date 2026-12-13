@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ChevronDown, Database } from "lucide-react";
-import { TautanMagma } from "@/komponen/Atribusi";
+import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { TanggapanGerakanTanah } from "@/kontrak";
 import { api } from "@/klien/api";
 import { hurufJudul } from "@/klien/format";
@@ -182,7 +182,7 @@ export function DaftarGerakanTanah() {
               resmi PVMBG.
               <TautanMagma href={meta.tautanSumber} />
             </p>
-            {meta.basi && <span className={tata.chipGaris}>Data lama</span>}
+            {meta.basi && <span className={tata.chipGaris}>{LABEL_ARSIP}</span>}
           </div>
         )}
       </div>

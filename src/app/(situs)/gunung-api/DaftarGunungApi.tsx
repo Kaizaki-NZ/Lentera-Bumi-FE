@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, Clock, Database, List, Map as IkonPeta, Search } from "lucide-react";
-import { TautanMagma } from "@/komponen/Atribusi";
+import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { GunungApiRingkas, Level } from "@/kontrak";
 import { hurufJudul, ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
@@ -330,7 +330,7 @@ export function DaftarGunungApi() {
                 resmi PVMBG.
                 <TautanMagma href={meta.tautanSumber} />
               </p>
-              {meta.basi && <span className={css.chipGaris}>Data lama</span>}
+              {meta.basi && <span className={css.chipGaris}>{LABEL_ARSIP}</span>}
             </div>
           )}
         </div>

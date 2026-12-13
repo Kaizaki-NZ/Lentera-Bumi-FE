@@ -24,6 +24,7 @@ import { sekali } from "@/klien/sekali";
 import { uraiJson, useSimpanan } from "@/klien/simpanan";
 import { useData } from "@/klien/useData";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
+import { LABEL_ARSIP } from "@/komponen/Atribusi";
 import css from "./rumah.module.css";
 
 const formatTanggal = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
@@ -279,7 +280,7 @@ function KabarGerakanTanah({ rumah }: { rumah: Rumah }) {
       )}
       <p className={css.kabarSumber}>
         {MODE_TIRUAN && <span className={css.chipKecil}>Data tiruan</span>}
-        {meta.basi && <span className={css.chipKecil}>Data lama</span>}
+        {meta.basi && <span className={css.chipKecil}>{LABEL_ARSIP}</span>}
         Sumber: {meta.sumber}
         {(waktuBaca(meta.diperbaruiSumber) ?? waktuBaca(meta.diambil)) && (
           <> · diperbarui {waktuBaca(meta.diperbaruiSumber) ?? waktuBaca(meta.diambil)}</>

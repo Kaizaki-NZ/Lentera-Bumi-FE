@@ -51,6 +51,14 @@ export function TautanMagma({ href }: { href: string | null | undefined }) {
 }
 
 /**
+ * Label data basi. Setelah API key MAGMA dinonaktifkan (arahan panitia 13 Des 2026), backend menyajikan
+ * arsip data resmi terakhir dengan `meta.basi: true`; label ini membuatnya jelas bukan data terkini.
+ */
+export const LABEL_ARSIP = "Data lama · Arsip snapshot";
+export const KETERANGAN_ARSIP =
+  "Menampilkan arsip data resmi terakhir karena koneksi ke API MAGMA terbatas. Bukan kondisi terkini.";
+
+/**
  * Atribusi wajib di setiap tampilan data (PRD R2): sumber, waktu, label "Data lama",
  * dan pernyataan bukan kanal resmi. Pakai di dalam komponen klien agar zona waktu
  * mengikuti perangkat warga. `ringkas` hanya menulis sumber dan waktu, untuk bagian di dalam
@@ -74,6 +82,7 @@ export function Atribusi({
           Sumber: {meta.sumber}
           {waktu && <> · diperbarui {waktu}</>}. Lentera Bumi bukan kanal
           peringatan resmi PVMBG.{" "}
+          {meta.basi && <>{KETERANGAN_ARSIP} </>}
           {tautan && (
             <a
               className={css.tautan}
@@ -91,7 +100,11 @@ export function Atribusi({
           </Link>
         </p>
         {MODE_TIRUAN && <span className={css.chip}>Data tiruan</span>}
-        {meta.basi && <span className={css.chip}>Data lama</span>}
+        {meta.basi && (
+          <span className={css.chip} title={KETERANGAN_ARSIP}>
+            {LABEL_ARSIP}
+          </span>
+        )}
       </footer>
     );
   }
@@ -99,7 +112,11 @@ export function Atribusi({
     <footer className={css.atribusi}>
       <p className={css.baris}>
         {MODE_TIRUAN && <span className={css.tiruan}>Data tiruan</span>}
-        {meta.basi && <span className={css.lama}>Data lama</span>}
+        {meta.basi && (
+          <span className={css.lama} title={KETERANGAN_ARSIP}>
+            {LABEL_ARSIP}
+          </span>
+        )}
         <span>
           Sumber: {meta.sumber}
           {waktu && <> · diperbarui {waktu}</>}

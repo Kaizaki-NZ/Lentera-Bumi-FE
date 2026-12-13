@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowRight, Database, Info, Shield } from "lucide-react";
-import { TautanMagma } from "@/komponen/Atribusi";
+import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { Gempa } from "@/kontrak";
 import { api } from "@/klien/api";
 import { butirRekomendasi } from "@/klien/rekomendasi";
@@ -220,7 +220,7 @@ export function DaftarGempa() {
               dirasakan atau M ≥ 5; info gempa seketika dari BMKG. Lentera Bumi bukan kanal peringatan resmi PVMBG.
               <TautanMagma href={meta.tautanSumber} />
             </p>
-            {meta.basi && <span className={tata.chipGaris}>Data lama</span>}
+            {meta.basi && <span className={tata.chipGaris}>{LABEL_ARSIP}</span>}
           </div>
         </div>
       </section>
