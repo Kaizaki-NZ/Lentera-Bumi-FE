@@ -553,6 +553,11 @@
   padding: 0;
 }
 
+/* Peta Risiko tampil setinggi layar seperti aplikasi peta, tanpa footer situs di bawahnya. */
+.isi:has(> [data-tanpa-kaki]:not([style*="display: none"])) ~ .kaki {
+  display: none;
+}
+
 /* ---------- Footer ---------- */
 
 .kaki {

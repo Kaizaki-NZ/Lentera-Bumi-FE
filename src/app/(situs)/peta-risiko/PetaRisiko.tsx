@@ -258,6 +258,7 @@ export function PetaRisiko() {
       data-panel={panelBuka ? "buka" : undefined}
       data-panel-lebar={panelLebarTutup ? "tutup" : "buka"}
       data-penuh
+      data-tanpa-kaki
     >
       <button
         type="button"

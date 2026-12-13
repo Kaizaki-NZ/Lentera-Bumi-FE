@@ -701,7 +701,8 @@
 @media (max-width: 899px) {
   .tata[data-tampilan="daftar"] .kanvas { min-height: 0; }
   .tata[data-tampilan="daftar"] .daftarKanvas { position: static; padding: 136px 12px 16px; }
-  .tata[data-tampilan="daftar"] .bawah { position: static; padding: 0 12px 20px; }
+  /* Ruang bawah 80px + safe-area agar bar sumber PVMBG tidak tertutup navigasi bawah (64px) saat footer tidak tampil. */
+  .tata[data-tampilan="daftar"] .bawah { position: static; padding: 0 12px calc(80px + env(safe-area-inset-bottom)); }
   .tata[data-tampilan="daftar"] .sumberLipat { width: 100%; }
 }
 
@@ -962,7 +963,7 @@
 .tirai { display: none; }
 
 @media (max-width: 899px) {
-  .kanvas { min-height: calc(100dvh - var(--tinggi-pita) - var(--tinggi-kepala) - 64px); }
+  .kanvas { min-height: calc(100dvh - 32px - var(--tinggi-kepala) - 64px - env(safe-area-inset-bottom)); }
 
   .cariMengambang {
     position: absolute;
@@ -1101,7 +1102,7 @@
     position: relative;
     isolation: isolate;
     display: block;
-    height: max(480px, calc(100dvh - var(--tinggi-pita) - var(--tinggi-kepala)));
+    height: max(480px, calc(100dvh - 32px - var(--tinggi-kepala)));
     --geser: 24px;
   }
   .tata[data-panel-lebar="buka"] { --geser: 428px; }
