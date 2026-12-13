@@ -34,7 +34,7 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 - Tidak ada SDK proprietary. Backend memakai Supabase hanya sebagai PostgreSQL lewat driver `pg` standar, dan bisa dipindah ke PostgreSQL self-host (`postgres:16-alpine`) tanpa mengubah kode.
 - Tidak ada komponen GPL atau AGPL, tidak ada layanan AI/LLM saat aplikasi berjalan, dan tidak ada SDK Firebase/FCM. Push memakai Web Push VAPID standar.
 - `npm audit --omit=dev` frontend: 0 kerentanan (diverifikasi ulang 13 Des 2026, setelah penambahan `motion`).
-- Backend v0.6.1 (commit `f5502ec`): `npm audit` (produksi dan pengembangan) 0 kerentanan, `npm run typecheck` dan `npm run build` lulus, 9 suite / 42 tes Vitest lolos (laporan tim backend, 13 Des 2026). 177 paket produksi (langsung dan transitif) berlisensi open source permisif atau lemah (MIT, BSD-2/3-Clause, Apache-2.0, ISC, Zlib, BlueOak-1.0.0, MPL-2.0 tanpa modifikasi).
+- Backend v0.6.3 (commit `8233796`): `npm audit` (produksi dan pengembangan) 0 kerentanan, `npm run typecheck` dan `npm run build` lulus, 10 suite / 45 tes Vitest lolos (laporan tim backend, 13 Des 2026). 177 paket produksi (langsung dan transitif) berlisensi open source permisif atau lemah (MIT, BSD-2/3-Clause, Apache-2.0, ISC, Zlib, BlueOak-1.0.0, MPL-2.0 tanpa modifikasi).
 
 ## 3. Frontend
 

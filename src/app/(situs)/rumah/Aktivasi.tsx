@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, BadgeCheck, Bell, Flag, Loader2, Mountain, ShieldCheck } from "lucide-react";
 import type { HasilCekTitik, HasilCekWilayah, HasilTitikAman, LokasiLangganan, Meta, TitikAmanKandidat } from "@/kontrak";
 import { api } from "@/klien/api";
-import { bacaLangganan, cekDukungan } from "@/klien/push";
+import { bacaSemuaLangganan, cekDukungan, MAKS_LANGGANAN } from "@/klien/push";
 import { Atribusi } from "@/komponen/Atribusi";
 import { LembarPantau } from "@/komponen/LembarPantau";
 import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
@@ -114,17 +114,22 @@ function Langkah({ ke }: { ke: 1 | 2 | 3 }) {
 
 function LangkahNotif({ bahan, tambah, onSelesai }: { bahan: BahanNotif; tambah: boolean; onSelesai: () => void }) {
   const [buka, setBuka] = useState(false);
-  const [tersimpan, setTersimpan] = useState(bacaLangganan);
+  const [daftar, setDaftar] = useState(bacaSemuaLangganan);
   const [dukungan] = useState(cekDukungan);
+  const tersimpan = daftar[0] ?? null;
+  const sudahAdaIni = daftar.some(
+    (x) => x.wilayah.toLowerCase() === bahan.namaWilayah.toLowerCase(),
+  );
+  const bisaTambah = !sudahAdaIni && daftar.length < MAKS_LANGGANAN;
   return (
     <div className={css.langkahIsi}>
       <header className={css.aktivasiKepala}>
         <h1 className={css.judulBesar}>
-          {tambah && tersimpan ? "Rumah ditambahkan" : "Kabari saya saat level berubah"}
+          {tambah && !bisaTambah ? "Rumah ditambahkan" : "Kabari saya saat level berubah"}
         </h1>
         <p className={css.lead}>
-          Rumah sudah tersimpan. {tambah && tersimpan ? "Notifikasi tetap untuk rumah yang dipilih sebelumnya; untuk rumah lain" : "Notifikasi"} dikirim saat PVMBG mengubah level {bahan.gunung ?? "gunung api"} di sekitar rumah. Isinya status
-          resmi apa adanya, lalu membuka tab Rumah.
+          Rumah sudah tersimpan. Notifikasi dikirim saat PVMBG mengubah level {bahan.gunung ?? "gunung api"} di sekitar rumah
+          (mendukung hingga {MAKS_LANGGANAN} rumah per perangkat). Isinya status resmi apa adanya, lalu membuka tab Rumah.
         </p>
       </header>
       <p className={css.catatanPrivasi}>
@@ -137,18 +142,13 @@ function LangkahNotif({ bahan, tambah, onSelesai }: { bahan: BahanNotif; tambah:
           ikonnya untuk menyalakan notifikasi.
         </p>
       )}
-      {tersimpan ? (
+      {daftar.length > 0 ? (
         <p className={css.tanda}>
-          <BadgeCheck size={14} aria-hidden="true" /> Notifikasi aktif untuk {tersimpan.wilayah}
+          <BadgeCheck size={14} aria-hidden="true" /> Notifikasi aktif ({daftar.length}/{MAKS_LANGGANAN}):{" "}
+          {daftar.map((x) => x.wilayah).join(", ")}
         </p>
       ) : null}
-      {tersimpan && tambah ? (
-        <p className={css.ket}>
-          Satu HP menerima notifikasi untuk satu rumah saja. Rumah ini tetap bisa dibuka di tab Rumah, dan modenya
-          mengikuti level resmi setiap kali dibuka.
-        </p>
-      ) : null}
-      {tersimpan ? null : (
+      {bisaTambah ? (
         <button
           type="button"
           className={css.tombolUtamaLebar}
@@ -156,14 +156,15 @@ function LangkahNotif({ bahan, tambah, onSelesai }: { bahan: BahanNotif; tambah:
           aria-haspopup="dialog"
           disabled={dukungan === "tidak-didukung"}
         >
-          <Bell size={18} aria-hidden="true" /> Nyalakan notifikasi
+          <Bell size={18} aria-hidden="true" />{" "}
+          {daftar.length > 0 ? "Nyalakan notifikasi untuk rumah ini" : "Nyalakan notifikasi"}
         </button>
-      )}
+      ) : null}
       {dukungan === "tidak-didukung" && (
         <p className={css.ket}>Peramban ini belum mendukung notifikasi. Buka tab Rumah secara berkala.</p>
       )}
-      <button type="button" className={tersimpan ? css.tombolUtamaLebar : css.tombolKedua} onClick={onSelesai}>
-        {tersimpan ? "Buka tab Rumah" : "Nanti saja"}
+      <button type="button" className={!bisaTambah ? css.tombolUtamaLebar : css.tombolKedua} onClick={onSelesai}>
+        {!bisaTambah ? "Buka tab Rumah" : "Nanti saja"}
       </button>
       <SumberTetap />
       <LembarPantau
@@ -174,7 +175,7 @@ function LangkahNotif({ bahan, tambah, onSelesai }: { bahan: BahanNotif; tambah:
         kabupaten={bahan.kabupaten}
         gunung={bahan.gunung}
         tersimpan={tersimpan}
-        onBerubah={setTersimpan}
+        onBerubah={() => setDaftar(bacaSemuaLangganan())}
       />
     </div>
   );
