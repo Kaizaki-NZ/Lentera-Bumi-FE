@@ -982,3 +982,42 @@
 @media (max-width: 359px) {
   .aksiDua { grid-template-columns: 1fr; }
 }
+
+/* Beberapa rumah tersimpan: pilihan rumah di atas baris rumah aktif. */
+.kepalaRumah {
+  display: grid;
+  gap: var(--space-2);
+}
+.pilihRumah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pilihRumah .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.kepalaRumah[data-gelap] .chip:not([aria-pressed="true"]) {
+  border-color: color-mix(in oklab, var(--text-on-dark) 35%, transparent);
+  background: transparent;
+  color: var(--text-on-dark);
+}
+.kepalaRumah[data-gelap] .chip[aria-pressed="true"] {
+  border-color: var(--text-on-dark);
+  background: var(--text-on-dark);
+  color: var(--surface-ink);
+}
+.pilihNama {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pilihNama legend {
+  margin-bottom: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}

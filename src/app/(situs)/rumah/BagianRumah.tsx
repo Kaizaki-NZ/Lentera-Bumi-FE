@@ -523,14 +523,15 @@ export function LatihanEvakuasi({ rumah }: { rumah: Rumah }) {
 
 /* ───────────── Status notifikasi ───────────── */
 
-export function StatusNotifikasi({ onUbah }: { onUbah: () => void }) {
+export function StatusNotifikasi({ onUbah, beberapaRumah }: { onUbah: () => void; beberapaRumah?: boolean }) {
   // Dibaca setelah hidrasi: komponen ini hanya tampil di klien setelah rumah dimuat.
   const [langganan] = useState(bacaLangganan);
   return (
     <div className={css.baris}>
       {langganan ? <Bell size={18} aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />}
       <p className={css.barisIsi}>
-        {langganan ? `Notifikasi aktif untuk ${langganan.wilayah}` : "Notifikasi belum aktif"}
+        {langganan ? `Notifikasi aktif untuk ${langganan.wilayah}.` : "Notifikasi belum aktif."}
+        {beberapaRumah && <span className={css.ket}> Satu HP menerima notifikasi untuk satu rumah saja.</span>}
       </p>
       {!langganan && (
         <button type="button" className={css.tautanUbah} onClick={onUbah}>

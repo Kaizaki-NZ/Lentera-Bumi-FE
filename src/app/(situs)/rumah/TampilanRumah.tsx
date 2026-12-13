@@ -16,6 +16,7 @@ import {
   Mountain,
   Navigation,
   Phone,
+  Plus,
   WifiOff,
   Waves,
 } from "lucide-react";
@@ -23,7 +24,18 @@ import type { GunungApiDetail, Meta } from "@/kontrak";
 import { api } from "@/klien/api";
 import { ROMAWI, jarak } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
-import { MODE, hapusRumah, tautanArah, teksKabari, type Mode, type Rumah } from "@/klien/rumah";
+import {
+  MAKS_RUMAH,
+  MODE,
+  hapusRumah,
+  namaRumah,
+  pilihRumah,
+  tautanArah,
+  teksKabari,
+  type DaftarRumah,
+  type Mode,
+  type Rumah,
+} from "@/klien/rumah";
 import { useTasSiaga } from "@/klien/tas-siaga";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
@@ -54,7 +66,21 @@ function jam(iso: string | null) {
 type Data = { gunung: GunungApiDetail[]; meta: Meta | null };
 
 /** Tampilan Rumah: satu kartu mode mengikuti level resmi, lalu isi yang berbeda per mode (Figma R10–R40). */
-export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => void }) {
+export function TampilanRumah({
+  rumah,
+  daftar,
+  onUbah,
+  onTambah,
+}: {
+  rumah: Rumah;
+  daftar: DaftarRumah;
+  onUbah: () => void;
+  onTambah: () => void;
+}) {
+  const nama = namaRumah(rumah, daftar.aktif);
+  const baris = (gelap?: boolean) => (
+    <BarisRumah rumah={rumah} nama={nama} daftar={daftar} onUbah={onUbah} onTambah={onTambah} gelap={gelap} />
+  );
   const kunci = rumah.gunung.map((g) => g.kode).join(",");
   const data = useData<Data>(async () => {
     const hasil = await Promise.all(rumah.gunung.map((g) => api.gunungApi.detail(g.kode)));
@@ -66,7 +92,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
   if (data.status === "memuat") {
     return (
       <div className={css.rumah} data-penuh>
-        <BarisRumah rumah={rumah} onUbah={onUbah} />
+        {baris()}
         <div className={css.kerangkaKartu} aria-busy="true">
           <p className={css.ket}>Membaca status resmi PVMBG…</p>
         </div>
@@ -76,7 +102,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
   if (data.status === "gagal") {
     return (
       <div className={css.rumah} data-penuh>
-        <BarisRumah rumah={rumah} onUbah={onUbah} />
+        {baris()}
         <div className={css.gagal} role="alert">
           <p>{data.galat.message}</p>
           <p className={css.ket}>Mode tidak ditampilkan tanpa status resmi terbaru. Cek langsung di MAGMA Indonesia.</p>
@@ -110,7 +136,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
     return (
       <div className={css.darurat} data-penuh>
         <div className={css.daruratIsi}>
-          <BarisRumah rumah={rumah} onUbah={onUbah} gelap />
+          {baris(true)}
           <ModeKepala mode={4} gunung={utama?.nama ?? null} waktu={waktu} simulasi={simulasi} gelap>
             <KalimatMode {...isi} />
           </ModeKepala>
@@ -127,7 +153,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
 
   return (
     <div className={css.rumah} data-penuh>
-      <BarisRumah rumah={rumah} onUbah={onUbah} />
+      {baris()}
       <div className={css.rumahGrid}>
         <div className={css.kolom}>
           <ModeKepala mode={mode} gunung={utama?.nama ?? null} waktu={waktu} simulasi={simulasi}>
@@ -150,7 +176,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
           )}
           <KabarSekitar rumah={rumah} />
           <ZonaRumah rumah={rumah} />
-          <StatusNotifikasi onUbah={onUbah} />
+          <StatusNotifikasi onUbah={onUbah} beberapaRumah={daftar.daftar.length > 1} />
           <p className={css.catatan}>
             <Info size={16} aria-hidden="true" />
             Mode berubah otomatis bila PVMBG mengubah level {utama?.nama ?? "gunung api"}. Gempa dan gerakan tanah
@@ -169,10 +195,10 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
         type="button"
         className={css.tombolTeksKecil}
         onClick={() => {
-          if (window.confirm("Hapus rumah tersimpan dari HP ini?")) hapusRumah();
+          if (window.confirm(`Hapus ${nama} dari HP ini?`)) hapusRumah();
         }}
       >
-        Hapus rumah dari HP ini
+        Hapus {nama} dari HP ini
       </button>
     </div>
   );
@@ -187,14 +213,54 @@ type Isi = {
   kabari: string;
 };
 
-function BarisRumah({ rumah, onUbah, gelap }: { rumah: Rumah; onUbah: () => void; gelap?: boolean }) {
+function BarisRumah({
+  rumah,
+  nama,
+  daftar,
+  onUbah,
+  onTambah,
+  gelap,
+}: {
+  rumah: Rumah;
+  nama: string;
+  daftar: DaftarRumah;
+  onUbah: () => void;
+  onTambah: () => void;
+  gelap?: boolean;
+}) {
+  const bisaTambah = daftar.daftar.length < MAKS_RUMAH;
   return (
-    <div className={css.barisRumah} data-gelap={gelap || undefined}>
-      <House size={18} aria-hidden="true" />
-      <p>Rumah · {rumah.wilayah}</p>
-      <button type="button" className={css.tautanUbah} onClick={onUbah}>
-        Ubah<span className="sr-only"> lokasi rumah</span>
-      </button>
+    <div className={css.kepalaRumah} data-gelap={gelap || undefined}>
+      {(daftar.daftar.length > 1 || bisaTambah) && (
+        <div className={css.pilihRumah} role="group" aria-label="Rumah tersimpan">
+          {daftar.daftar.length > 1 &&
+            daftar.daftar.map((r, i) => (
+              <button
+                key={i}
+                type="button"
+                className={css.chip}
+                aria-pressed={i === daftar.aktif}
+                onClick={() => pilihRumah(i)}
+              >
+                {namaRumah(r, i)}
+              </button>
+            ))}
+          {bisaTambah && (
+            <button type="button" className={css.chip} data-kembali onClick={onTambah}>
+              <Plus size={16} aria-hidden="true" /> Tambah rumah lain
+            </button>
+          )}
+        </div>
+      )}
+      <div className={css.barisRumah} data-gelap={gelap || undefined}>
+        <House size={18} aria-hidden="true" />
+        <p>
+          {nama} · {rumah.wilayah}
+        </p>
+        <button type="button" className={css.tautanUbah} onClick={onUbah}>
+          Ubah<span className="sr-only"> lokasi {nama}</span>
+        </button>
+      </div>
     </div>
   );
 }

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, BadgeCheck, Bell, Flag, Loader2, Mountain, ShieldCheck } from "lucide-react";
-import type { HasilCekTitik, HasilCekWilayah, HasilTitikAman, LokasiLangganan, TitikAmanKandidat } from "@/kontrak";
+import type { HasilCekTitik, HasilCekWilayah, HasilTitikAman, LokasiLangganan, Meta, TitikAmanKandidat } from "@/kontrak";
 import { api } from "@/klien/api";
 import { bacaLangganan, cekDukungan } from "@/klien/push";
+import { Atribusi } from "@/komponen/Atribusi";
 import { LembarPantau } from "@/komponen/LembarPantau";
 import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
 import {
@@ -13,7 +14,10 @@ import {
   jadiTitikKumpul,
   rumahDariTitik,
   rumahDariWilayah,
+  MAKS_RUMAH,
+  NAMA_RUMAH,
   simpanRumah,
+  useRumah,
   type TitipanLokasi,
 } from "@/klien/rumah";
 import { useData } from "@/klien/useData";
@@ -22,6 +26,10 @@ import { Lintasan } from "./ModeKepala";
 import css from "./rumah.module.css";
 
 type Props = {
+  /** Menambah rumah baru (mis. rumah orang tua) alih-alih mengganti rumah yang aktif. */
+  tambah?: boolean;
+  /** Jumlah rumah yang sudah tersimpan, untuk nama bawaan rumah baru. */
+  jumlahRumah?: number;
   /** Ada bila rumah lama tersimpan: kembali ke tampilan mode tanpa mengubah apa pun. */
   onBatal?: () => void;
   /** Dipanggil tepat sebelum rumah disimpan, supaya langkah notifikasi tetap tampil. */
@@ -37,7 +45,13 @@ export type BahanNotif = { lokasi: LokasiLangganan; namaWilayah: string; kabupat
  * lalu tawarkan notifikasi. Koordinat rumah hanya hidup di state komponen ini dan dikirim di body POST;
  * yang disimpan di HP hanya ringkasannya. Server membulatkan titik langganan ke 0,05° (±5 km).
  */
-export function Aktivasi({ onBatal, onTersimpan, onSelesai }: Props) {
+export function Aktivasi({ tambah = false, jumlahRumah = 0, onBatal, onTersimpan, onSelesai }: Props) {
+  const aktif = useRumah();
+  // Nama bawaan: rumah pertama "Rumah saya", rumah tambahan "Rumah orang tua", ganti lokasi memakai nama lama.
+  const namaAwal = tambah
+    ? (NAMA_RUMAH[Math.min(jumlahRumah, NAMA_RUMAH.length - 1)] ?? NAMA_RUMAH[1])
+    : (aktif?.nama ?? NAMA_RUMAH[0]);
+  const [nama, setNama] = useState<string>(namaAwal);
   const [pilihan, setPilihan] = useState<TitipanLokasi | null>(bacaTitipan);
   const [notif, setNotif] = useState<BahanNotif | null>(null);
   useEffect(() => buangTitipan(), []);
@@ -51,7 +65,7 @@ export function Aktivasi({ onBatal, onTersimpan, onSelesai }: Props) {
     return (
       <div className={css.aktivasi} data-penuh>
         <Langkah ke={3} />
-        <LangkahNotif bahan={notif} onSelesai={onSelesai} />
+        <LangkahNotif bahan={notif} tambah={tambah} onSelesai={onSelesai} />
       </div>
     );
   }
@@ -64,13 +78,14 @@ export function Aktivasi({ onBatal, onTersimpan, onSelesai }: Props) {
           pilihan={pilihan}
           onKembali={() => setPilihan(null)}
           onSelesai={tersimpan}
+          simpan={{ nama, setNama, tambah }}
         />
       ) : (
         <PemilihLokasi
           onTitik={(titik) => setPilihan({ jenis: "titik", titik, dariPeta: false })}
           onTitikPeta={(titik) => setPilihan({ jenis: "titik", titik, dariPeta: true })}
           onKecamatan={(id) => setPilihan({ jenis: "wilayah", id })}
-          kepala={<KepalaAktivasi onBatal={onBatal} />}
+          kepala={<KepalaAktivasi onBatal={onBatal} tambah={tambah} />}
         />
       )}
     </div>
@@ -96,16 +111,18 @@ function Langkah({ ke }: { ke: 1 | 2 | 3 }) {
 
 /* ───────────── Langkah 3 (Figma R03) ───────────── */
 
-function LangkahNotif({ bahan, onSelesai }: { bahan: BahanNotif; onSelesai: () => void }) {
+function LangkahNotif({ bahan, tambah, onSelesai }: { bahan: BahanNotif; tambah: boolean; onSelesai: () => void }) {
   const [buka, setBuka] = useState(false);
   const [tersimpan, setTersimpan] = useState(bacaLangganan);
   const [dukungan] = useState(cekDukungan);
   return (
     <div className={css.langkahIsi}>
       <header className={css.aktivasiKepala}>
-        <h1 className={css.judulBesar}>Kabari saya saat level berubah</h1>
+        <h1 className={css.judulBesar}>
+          {tambah && tersimpan ? "Rumah ditambahkan" : "Kabari saya saat level berubah"}
+        </h1>
         <p className={css.lead}>
-          Rumah sudah tersimpan. Notifikasi dikirim saat PVMBG mengubah level {bahan.gunung ?? "gunung api"} di sekitar rumah. Isinya status
+          Rumah sudah tersimpan. {tambah && tersimpan ? "Notifikasi tetap untuk rumah yang dipilih sebelumnya; untuk rumah lain" : "Notifikasi"} dikirim saat PVMBG mengubah level {bahan.gunung ?? "gunung api"} di sekitar rumah. Isinya status
           resmi apa adanya, lalu membuka tab Rumah.
         </p>
       </header>
@@ -123,7 +140,14 @@ function LangkahNotif({ bahan, onSelesai }: { bahan: BahanNotif; onSelesai: () =
         <p className={css.tanda}>
           <BadgeCheck size={14} aria-hidden="true" /> Notifikasi aktif untuk {tersimpan.wilayah}
         </p>
-      ) : (
+      ) : null}
+      {tersimpan && tambah ? (
+        <p className={css.ket}>
+          Satu HP menerima notifikasi untuk satu rumah saja. Rumah ini tetap bisa dibuka di tab Rumah, dan modenya
+          mengikuti level resmi setiap kali dibuka.
+        </p>
+      ) : null}
+      {tersimpan ? null : (
         <button
           type="button"
           className={css.tombolUtamaLebar}
@@ -140,6 +164,7 @@ function LangkahNotif({ bahan, onSelesai }: { bahan: BahanNotif; onSelesai: () =
       <button type="button" className={tersimpan ? css.tombolUtamaLebar : css.tombolKedua} onClick={onSelesai}>
         {tersimpan ? "Buka tab Rumah" : "Nanti saja"}
       </button>
+      <SumberTetap />
       <LembarPantau
         buka={buka}
         onTutup={() => setBuka(false)}
@@ -154,7 +179,7 @@ function LangkahNotif({ bahan, onSelesai }: { bahan: BahanNotif; onSelesai: () =
   );
 }
 
-function KepalaAktivasi({ onBatal }: { onBatal?: () => void }) {
+function KepalaAktivasi({ onBatal, tambah }: { onBatal?: () => void; tambah?: boolean }) {
   return (
     <header className={css.aktivasiKepala}>
       {onBatal && (
@@ -162,10 +187,11 @@ function KepalaAktivasi({ onBatal }: { onBatal?: () => void }) {
           <ArrowLeft size={18} aria-hidden="true" /> Kembali ke rumah tersimpan
         </button>
       )}
-      <h1 className={css.judulBesar}>Pilih lokasi rumah Anda</h1>
+      <h1 className={css.judulBesar}>{tambah ? "Tambah rumah lain" : "Pilih lokasi rumah Anda"}</h1>
       <p className={css.lead}>
-        Lentera Bumi memantau status resmi PVMBG untuk gunung api di sekitar rumah ini, lalu mengubah tampilan
-        Rumah sesuai levelnya.
+        {tambah
+          ? "Misalnya rumah orang tua atau keluarga. Rumah ini mendapat tampilan mode sendiri, mengikuti level resmi PVMBG untuk gunung api di sekitarnya."
+          : "Lentera Bumi memantau status resmi PVMBG untuk gunung api di sekitar rumah ini, lalu mengubah tampilan Rumah sesuai levelnya."}
       </p>
       <div className={css.panelPenjelas}>
         <p className={css.panelPenjelasJudul}>Empat mode, mengikuti level resmi</p>
@@ -178,22 +204,28 @@ function KepalaAktivasi({ onBatal }: { onBatal?: () => void }) {
       <p className={css.catatanPrivasi}>
         <ShieldCheck size={18} aria-hidden="true" />
         Disimpan di HP ini saja: wilayah, zona, jarak ke puncak yang dibulatkan, arah, dan titik kumpul pilihan.
-        Koordinat tepat rumah tidak disimpan.
+        Koordinat tepat rumah tidak disimpan. Bisa menyimpan sampai {MAKS_RUMAH} rumah, misalnya rumah orang tua;
+        notifikasi hanya untuk satu rumah.
       </p>
+      <SumberTetap />
     </header>
   );
 }
 
 /* ───────────── Langkah 2 ───────────── */
 
+type Simpan = { nama: string; setNama: (n: string) => void; tambah: boolean };
+
 function LangkahZona({
   pilihan,
   onKembali,
   onSelesai,
+  simpan,
 }: {
   pilihan: TitipanLokasi;
   onKembali: () => void;
   onSelesai: (bahan: BahanNotif) => void;
+  simpan: Simpan;
 }) {
   return (
     <div className={css.langkahIsi}>
@@ -201,9 +233,9 @@ function LangkahZona({
         <ArrowLeft size={18} aria-hidden="true" /> Pilih lokasi lain
       </button>
       {pilihan.jenis === "titik" ? (
-        <ZonaTitik pilihan={pilihan} onSelesai={onSelesai} />
+        <ZonaTitik pilihan={pilihan} onSelesai={onSelesai} simpan={simpan} />
       ) : (
-        <ZonaWilayah id={pilihan.id} onSelesai={onSelesai} />
+        <ZonaWilayah id={pilihan.id} onSelesai={onSelesai} simpan={simpan} />
       )}
     </div>
   );
@@ -231,19 +263,21 @@ function Gagal({ pesan, ulangi }: { pesan: string; ulangi: () => void }) {
 function ZonaTitik({
   pilihan,
   onSelesai,
+  simpan: opsi,
 }: {
   pilihan: Extract<TitipanLokasi, { jenis: "titik" }>;
   onSelesai: (bahan: BahanNotif) => void;
+  simpan: Simpan;
 }) {
   const { titik } = pilihan;
-  const data = useData<{ cek: HasilCekTitik; aman: HasilTitikAman | null }>(
+  const data = useData<{ cek: HasilCekTitik; meta: Meta; aman: HasilTitikAman | null }>(
     async () => {
       const [cek, aman] = await Promise.all([
         api.cekLokasi.titik(titik),
         // Titik kumpul boleh gagal; rumah tetap bisa disimpan tanpa titik kumpul.
         api.evakuasi.titikAman({ ...titik, mode: "jalan-kaki" }).catch(() => null),
       ]);
-      return { cek: cek.data, aman: aman?.data ?? null };
+      return { cek: cek.data, meta: cek.meta, aman: aman?.data ?? null };
     },
     `${titik.lat},${titik.lng}`,
   );
@@ -252,20 +286,20 @@ function ZonaTitik({
   if (data.status === "memuat") return <Memuat teks="Mencocokkan rumah dengan peta zonasi PVMBG dan mencari titik kumpul…" />;
   if (data.status === "gagal") return <Gagal pesan={data.galat.message} ulangi={data.ulangi} />;
 
-  const { cek, aman } = data.hasil;
+  const { cek, meta, aman } = data.hasil;
   const kandidat: TitikAmanKandidat[] = aman ? [aman.tujuanUtama, ...aman.alternatif] : [];
   const gunung = cek.krb?.gunung ?? cek.gunungTerdekat[0] ?? null;
 
   function simpan() {
     const k = kandidat[dipilih];
-    const rumah = rumahDariTitik(cek, titik, k ? jadiTitikKumpul(k) : null);
+    const rumah = { ...rumahDariTitik(cek, titik, k ? jadiTitikKumpul(k) : null), nama: opsi.nama };
     onSelesai({
       lokasi: { jenis: "titik", ...titik },
       namaWilayah: rumah.kabupaten,
       kabupaten: rumah.kabupaten,
       gunung: gunung?.nama ?? null,
     });
-    simpanRumah(rumah);
+    simpanRumah(rumah, { tambah: opsi.tambah });
   }
 
   return (
@@ -352,9 +386,11 @@ function ZonaTitik({
         )}
       </section>
 
+      <PilihNama nama={opsi.nama} setNama={opsi.setNama} />
       <button type="button" className={css.tombolUtamaLebar} onClick={simpan}>
         Simpan rumah
       </button>
+      <Atribusi meta={meta} />
     </>
   );
 }
@@ -372,13 +408,24 @@ export function namaJenis(jenis: string) {
   return NAMA_JENIS[jenis] ?? "Tempat umum";
 }
 
-function ZonaWilayah({ id, onSelesai }: { id: string; onSelesai: (bahan: BahanNotif) => void }) {
-  const data = useData<HasilCekWilayah>(async () => (await api.cekLokasi.kecamatan(id)).data, `wilayah:${id}`);
+function ZonaWilayah({
+  id,
+  onSelesai,
+  simpan: opsi,
+}: {
+  id: string;
+  onSelesai: (bahan: BahanNotif) => void;
+  simpan: Simpan;
+}) {
+  const data = useData<{ hasil: HasilCekWilayah; meta: Meta }>(async () => {
+    const r = await api.cekLokasi.kecamatan(id);
+    return { hasil: r.data, meta: r.meta };
+  }, `wilayah:${id}`);
 
   if (data.status === "memuat") return <Memuat teks="Memuat ringkasan wilayah…" />;
   if (data.status === "gagal") return <Gagal pesan={data.galat.message} ulangi={data.ulangi} />;
 
-  const hasil = data.hasil;
+  const { hasil, meta } = data.hasil;
   const gunung = hasil.gunungApi.filter((g) => g.kode);
 
   return (
@@ -410,22 +457,47 @@ function ZonaWilayah({ id, onSelesai }: { id: string; onSelesai: (bahan: BahanNo
           ))
         )}
       </ul>
+      <PilihNama nama={opsi.nama} setNama={opsi.setNama} />
       <button
         type="button"
         className={css.tombolUtamaLebar}
         onClick={() => {
-          const rumah = rumahDariWilayah(hasil, id);
+          const rumah = { ...rumahDariWilayah(hasil, id), nama: opsi.nama };
           onSelesai({
             lokasi: { jenis: "kecamatan", idKecamatan: id },
             namaWilayah: rumah.wilayah,
             kabupaten: rumah.kabupaten,
             gunung: gunung[0]?.nama ?? null,
           });
-          simpanRumah(rumah);
+          simpanRumah(rumah, { tambah: opsi.tambah });
         }}
       >
         Simpan rumah
       </button>
+      <Atribusi meta={meta} />
     </>
+  );
+}
+
+/** Nama pendek rumah, supaya rumah sendiri dan rumah orang tua mudah dibedakan. */
+function PilihNama({ nama, setNama }: { nama: string; setNama: (n: string) => void }) {
+  return (
+    <fieldset className={css.pilihNama}>
+      <legend>Nama rumah ini</legend>
+      <div className={css.pilihRumah}>
+        {NAMA_RUMAH.map((n) => (
+          <button key={n} type="button" className={css.chip} aria-pressed={nama === n} onClick={() => setNama(n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Untuk langkah yang belum memuat data MAGMA: sumber dan pernyataan bukan kanal resmi tetap tampil (Ketentuan 8). */
+function SumberTetap() {
+  return (
+    <p className={css.ket}>Sumber: MAGMA Indonesia, PVMBG. Lentera Bumi bukan kanal peringatan resmi PVMBG.</p>
   );
 }

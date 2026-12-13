@@ -1,32 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { bacaTitipan, useRumah } from "@/klien/rumah";
+import { bacaTitipan, useDaftarRumah } from "@/klien/rumah";
 import { Aktivasi } from "./Aktivasi";
 import { TampilanRumah } from "./TampilanRumah";
 import css from "./rumah.module.css";
 
 /**
- * Siaga Rumah. Tanpa rumah tersimpan → aktivasi; dengan rumah → tampilan mode.
+ * Siaga Rumah. Tanpa rumah tersimpan → aktivasi; dengan rumah → tampilan mode rumah yang aktif.
+ * Bisa menyimpan beberapa rumah (mis. rumah orang tua); notifikasi tetap untuk satu rumah.
  * Rumah dibaca dari perangkat setelah hidrasi, jadi render server hanya menampilkan kerangka.
  */
 export function Rumah() {
-  const rumah = useRumah();
+  const daftar = useDaftarRumah();
   // "Jadikan rumah saya" dari Cek Lokasi membuka aktivasi walau rumah lama sudah ada.
-  const [ubah, setUbah] = useState(() => bacaTitipan() !== null);
+  const [aksi, setAksi] = useState<"ubah" | "tambah" | null>(() => (bacaTitipan() !== null ? "ubah" : null));
 
-  if (rumah === undefined) {
+  if (daftar === undefined) {
     return <div className={css.kerangka} aria-busy="true" />;
   }
-  if (!rumah || ubah) {
+  const rumah = daftar.daftar[daftar.aktif] ?? null;
+  if (!rumah || aksi) {
     return (
       <Aktivasi
-        onBatal={rumah && ubah ? () => setUbah(false) : undefined}
+        tambah={aksi === "tambah" && rumah !== null}
+        jumlahRumah={daftar.daftar.length}
+        onBatal={rumah && aksi ? () => setAksi(null) : undefined}
         // Rumah baru tersimpan sebelum langkah notifikasi; tahan aktivasi tetap tampil sampai warga selesai.
-        onTersimpan={() => setUbah(true)}
-        onSelesai={() => setUbah(false)}
+        onTersimpan={() => setAksi((a) => a ?? "ubah")}
+        onSelesai={() => setAksi(null)}
       />
     );
   }
-  return <TampilanRumah rumah={rumah} onUbah={() => setUbah(true)} />;
+  return (
+    <TampilanRumah
+      key={daftar.aktif}
+      rumah={rumah}
+      daftar={daftar}
+      onUbah={() => setAksi("ubah")}
+      onTambah={() => setAksi("tambah")}
+    />
+  );
 }

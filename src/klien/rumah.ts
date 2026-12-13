@@ -11,6 +11,10 @@ import { hurufJudul } from "./format";
  * dibulatkan ke 1 km, arah kompas, dan titik kumpul pilihan (tempat umum).
  */
 const KUNCI = "lentera:rumah";
+/** Daftar beberapa rumah (mis. rumah sendiri dan rumah orang tua). Rumah lama di `KUNCI` dibaca sebagai daftar berisi satu. */
+const KUNCI_DAFTAR = "lentera:rumah-daftar";
+export const MAKS_RUMAH = 3;
+export const NAMA_RUMAH = ["Rumah saya", "Rumah orang tua", "Rumah keluarga"] as const;
 
 const GunungRumahSchema = z.object({ kode: z.string(), nama: z.string() });
 
@@ -28,6 +32,8 @@ export type TitikKumpul = z.infer<typeof TitikKumpulSchema>;
 
 export const RumahSchema = z.object({
   versi: z.literal(1),
+  /** Nama pendek pilihan warga, mis. "Rumah orang tua". Opsional: rumah yang disimpan sebelum 13 Des belum punya. */
+  nama: z.string().max(40).optional(),
   jenis: z.enum(["titik", "wilayah"]),
   /** Untuk judul, mis. "Kab. Sleman, DI Yogyakarta" atau "Kec. Cangkringan, Kab. Sleman". */
   wilayah: z.string(),
@@ -65,24 +71,46 @@ function langganan(ubah: () => void) {
   };
 }
 
-function bacaMentah() {
+const DaftarSchema = z.object({
+  aktif: z.number().int().min(0),
+  daftar: z.array(RumahSchema).max(MAKS_RUMAH),
+});
+export type DaftarRumah = z.infer<typeof DaftarSchema>;
+
+function bacaKunci(k: string) {
   try {
-    return localStorage.getItem(KUNCI);
+    return localStorage.getItem(k);
   } catch {
     return null;
   }
 }
 
-const cacheUrai = new Map<string, Rumah | null>();
-function urai(mentah: string | null): Rumah | null {
-  if (!mentah) return null;
-  if (cacheUrai.has(mentah)) return cacheUrai.get(mentah) ?? null;
-  let hasil: Rumah | null = null;
+/** Satu string untuk useSyncExternalStore: daftar baru, atau rumah tunggal lama bila belum dimigrasi. */
+function bacaMentah() {
+  const daftar = bacaKunci(KUNCI_DAFTAR);
+  return daftar !== null ? `d${daftar}` : `l${bacaKunci(KUNCI) ?? ""}`;
+}
+
+const cacheUrai = new Map<string, DaftarRumah>();
+const KOSONG: DaftarRumah = { aktif: 0, daftar: [] };
+
+function urai(mentah: string): DaftarRumah {
+  const tersimpan = cacheUrai.get(mentah);
+  if (tersimpan) return tersimpan;
+  let hasil = KOSONG;
+  const isi = mentah.slice(1);
   try {
-    const v = RumahSchema.safeParse(JSON.parse(mentah));
-    hasil = v.success ? v.data : null;
+    if (mentah.startsWith("d")) {
+      const v = DaftarSchema.safeParse(JSON.parse(isi));
+      if (v.success && v.data.daftar.length > 0) {
+        hasil = { ...v.data, aktif: Math.min(v.data.aktif, v.data.daftar.length - 1) };
+      }
+    } else if (isi) {
+      const v = RumahSchema.safeParse(JSON.parse(isi));
+      if (v.success) hasil = { aktif: 0, daftar: [v.data] };
+    }
   } catch {
-    hasil = null;
+    hasil = KOSONG;
   }
   cacheUrai.set(mentah, hasil);
   return hasil;
@@ -92,28 +120,64 @@ function kabari() {
   pendengar.forEach((p) => p());
 }
 
-export function simpanRumah(rumah: Rumah) {
+function tulis(d: DaftarRumah) {
   try {
-    localStorage.setItem(KUNCI, JSON.stringify(RumahSchema.parse(rumah)));
+    if (d.daftar.length === 0) localStorage.removeItem(KUNCI_DAFTAR);
+    else localStorage.setItem(KUNCI_DAFTAR, JSON.stringify(DaftarSchema.parse(d)));
+    localStorage.removeItem(KUNCI);
   } catch {
     // Penyimpanan diblokir; halaman tetap jalan selama tab terbuka tidak dijamin.
   }
   kabari();
 }
 
-export function hapusRumah() {
-  try {
-    localStorage.removeItem(KUNCI);
-  } catch {
-    // abaikan
-  }
-  kabari();
+function sekarang() {
+  return urai(bacaMentah());
 }
 
-/** `undefined` selama render server dan hidrasi pertama; `null` bila belum ada rumah. */
-export function useRumah(): Rumah | null | undefined {
+/**
+ * Simpan rumah. `tambah` menambah rumah baru (maksimal MAKS_RUMAH) dan menjadikannya aktif;
+ * tanpa `tambah`, rumah yang sedang aktif diganti.
+ */
+export function simpanRumah(rumah: Rumah, opsi: { tambah?: boolean } = {}) {
+  const { aktif, daftar } = sekarang();
+  if (opsi.tambah && daftar.length < MAKS_RUMAH) {
+    tulis({ aktif: daftar.length, daftar: [...daftar, rumah] });
+    return;
+  }
+  if (daftar.length === 0) {
+    tulis({ aktif: 0, daftar: [rumah] });
+    return;
+  }
+  tulis({ aktif, daftar: daftar.map((r, i) => (i === aktif ? rumah : r)) });
+}
+
+export function pilihRumah(indeks: number) {
+  const d = sekarang();
+  if (indeks >= 0 && indeks < d.daftar.length && indeks !== d.aktif) tulis({ ...d, aktif: indeks });
+}
+
+/** Hapus rumah yang sedang aktif; rumah pertama yang tersisa menjadi aktif. */
+export function hapusRumah() {
+  const { aktif, daftar } = sekarang();
+  tulis({ aktif: 0, daftar: daftar.filter((_, i) => i !== aktif) });
+}
+
+/** Nama yang ditampilkan: nama pilihan warga, atau "Rumah saya" untuk rumah pertama yang belum punya nama. */
+export function namaRumah(rumah: Rumah, indeks: number) {
+  return rumah.nama ?? (indeks === 0 ? NAMA_RUMAH[0] : `Rumah ${indeks + 1}`);
+}
+
+/** `undefined` selama render server dan hidrasi pertama. */
+export function useDaftarRumah(): DaftarRumah | undefined {
   const mentah = useSyncExternalStore(langganan, bacaMentah, () => undefined);
   return mentah === undefined ? undefined : urai(mentah);
+}
+
+/** Rumah yang sedang aktif. `undefined` selama render server dan hidrasi pertama; `null` bila belum ada rumah. */
+export function useRumah(): Rumah | null | undefined {
+  const d = useDaftarRumah();
+  return d === undefined ? undefined : (d.daftar[d.aktif] ?? null);
 }
 
 /* ───────────── Titipan dari Cek Lokasi (hanya di memori) ───────────── */
