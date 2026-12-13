@@ -4,7 +4,14 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Activity, BellRing, Loader2, Mountain, Plus, Share, ShieldCheck, Wind } from "lucide-react";
 import type { JenisKabar, LokasiLangganan } from "@/kontrak";
 import { GalatApi } from "@/klien/api";
-import { berhenti, berlangganan, cekDukungan, type LanggananTersimpan } from "@/klien/push";
+import {
+  bacaSemuaLangganan,
+  berhenti,
+  berlangganan,
+  cekDukungan,
+  MAKS_LANGGANAN,
+  type LanggananTersimpan,
+} from "@/klien/push";
 import { IkonLongsor } from "./IkonLongsor";
 import css from "./LembarPantau.module.css";
 
@@ -72,12 +79,20 @@ export function LembarPantau(props: Props) {
     }
   };
 
+  const daftarAktif = bacaSemuaLangganan();
+  const cocokWilayah = daftarAktif.find(
+    (x) => x.wilayah.toLowerCase() === namaWilayah.toLowerCase(),
+  );
+  const penuh = daftarAktif.length >= MAKS_LANGGANAN && !cocokWilayah;
+  const targetHenti = cocokWilayah ?? (penuh ? tersimpan ?? daftarAktif[0] ?? null : null);
+
   const hentikan = async () => {
-    if (!tersimpan) return;
+    if (!targetHenti) return;
     setTahap({ t: "memproses" });
     try {
-      await berhenti(tersimpan.id);
-      onBerubah(null);
+      await berhenti(targetHenti.id);
+      const sisa = bacaSemuaLangganan();
+      onBerubah(sisa[0] ?? null);
       setTahap({ t: "pilih" });
     } catch (e) {
       setTahap({ t: "gagal", pesan: e instanceof GalatApi ? e.message : "Gagal berhenti memantau. Coba lagi." });
@@ -105,16 +120,23 @@ export function LembarPantau(props: Props) {
         <button type="button" className={css.utama} onClick={tutup}>Selesai</button>
       </>
     );
-  else if (tersimpan && tahap.t !== "memproses")
+  else if (targetHenti && tahap.t !== "memproses")
     isi = (
       <>
-        <h2 id={judulId} className={css.judul}>Anda sedang memantau {tersimpan.wilayah}</h2>
+        <h2 id={judulId} className={css.judul}>
+          {penuh
+            ? `Sudah memantau ${MAKS_LANGGANAN} dari ${MAKS_LANGGANAN} lokasi`
+            : `Anda sedang memantau ${targetHenti.wilayah}`}
+        </h2>
         <p className={css.ket}>
-          Satu perangkat memantau satu lokasi. Berhenti dulu untuk memantau lokasi ini; data langganan Anda langsung
-          dihapus dari server.
+          {penuh
+            ? `Satu perangkat mendukung hingga ${MAKS_LANGGANAN} rumah. Hentikan salah satu (${targetHenti.wilayah}) dulu bila ingin menambah lokasi baru; data langganan langsung dihapus dari server.`
+            : `Notifikasi untuk ${targetHenti.wilayah} sudah aktif di perangkat ini. Anda bisa menghentikannya kapan saja; data langganan langsung dihapus dari server.`}
         </p>
         {tahap.t === "gagal" && <p className={css.galat} role="alert">{tahap.pesan}</p>}
-        <button type="button" className={css.utama} onClick={hentikan}>Berhenti memantau</button>
+        <button type="button" className={css.utama} onClick={hentikan}>
+          Berhenti memantau {targetHenti.wilayah}
+        </button>
         <button type="button" className={css.teks} onClick={tutup}>Tutup</button>
       </>
     );
@@ -122,7 +144,11 @@ export function LembarPantau(props: Props) {
     isi = (
       <>
         <h2 id={judulId} className={css.judul}>Kabari saya bila ada perubahan di {namaWilayah}</h2>
-        <p className={css.ket}>Pilih jenis kabar. Kami hanya mengirim yang terkait lokasi ini.</p>
+        <p className={css.ket}>
+          {daftarAktif.length > 0
+            ? `Perangkat ini sudah memantau ${daftarAktif.length}/${MAKS_LANGGANAN} lokasi. Lokasi ini akan ditambahkan ke daftar pantauan Anda.`
+            : "Pilih jenis kabar. Kami hanya mengirim yang terkait lokasi ini."}
+        </p>
         <fieldset className={css.daftar} disabled={tahap.t === "memproses"}>
           <legend className="sr-only">Jenis kabar</legend>
           <Saklar ikon={<Mountain />} judul="Gunung api" ket={gunung ? `Level ${gunung} naik atau turun` : `Level gunung api di sekitar ${kabupaten} berubah`}

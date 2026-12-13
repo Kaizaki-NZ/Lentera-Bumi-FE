@@ -8,6 +8,8 @@ import type { JenisKabar, Langganan, LokasiLangganan } from "@/kontrak";
 import { api, GalatApi } from "./api";
 
 const KUNCI_SIMPAN = "lentera:langganan";
+const KUNCI_DAFTAR = "lentera:langganan-daftar";
+export const MAKS_LANGGANAN = 3;
 
 export type Dukungan = "didukung" | "perlu-pasang-ios" | "tidak-didukung";
 
@@ -22,13 +24,50 @@ export function cekDukungan(): Dukungan {
 
 export type LanggananTersimpan = { id: string; wilayah: string };
 
-export function bacaLangganan(): LanggananTersimpan | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) ?? "null");
-    return v && typeof v.id === "string" && typeof v.wilayah === "string" ? v : null;
-  } catch {
-    return null;
+function simpanDaftar(daftar: LanggananTersimpan[]) {
+  const unik: LanggananTersimpan[] = [];
+  for (const item of daftar) {
+    if (!item || typeof item.id !== "string" || typeof item.wilayah !== "string") continue;
+    if (unik.some((x) => x.id === item.id)) continue;
+    unik.push({ id: item.id, wilayah: item.wilayah });
+    if (unik.length >= MAKS_LANGGANAN) break;
   }
+  if (unik.length === 0) {
+    localStorage.removeItem(KUNCI_DAFTAR);
+    localStorage.removeItem(KUNCI_SIMPAN);
+  } else {
+    localStorage.setItem(KUNCI_DAFTAR, JSON.stringify(unik));
+    localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(unik[0]));
+  }
+}
+
+export function bacaSemuaLangganan(): LanggananTersimpan[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const mentahDaftar = localStorage.getItem(KUNCI_DAFTAR);
+    if (mentahDaftar) {
+      const parsed = JSON.parse(mentahDaftar);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter(
+            (v): v is LanggananTersimpan =>
+              Boolean(v && typeof v.id === "string" && typeof v.wilayah === "string"),
+          )
+          .slice(0, MAKS_LANGGANAN);
+      }
+    }
+    const v = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) ?? "null");
+    if (v && typeof v.id === "string" && typeof v.wilayah === "string") {
+      return [{ id: v.id, wilayah: v.wilayah }];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+export function bacaLangganan(): LanggananTersimpan | null {
+  return bacaSemuaLangganan()[0] ?? null;
 }
 
 function kunciKeByte(base64url: string) {
@@ -80,11 +119,12 @@ export async function berlangganan(lokasi: LokasiLangganan, jenis: JenisKabar[])
     lokasi,
     jenis,
   });
-  localStorage.setItem(KUNCI_SIMPAN, JSON.stringify({ id: data.id, wilayah: data.wilayah } satisfies LanggananTersimpan));
+  const lama = bacaSemuaLangganan().filter((x) => x.id !== data.id);
+  simpanDaftar([...lama, { id: data.id, wilayah: data.wilayah }]);
   return data;
 }
 
-/** Hapus langganan di backend dan di perangkat. */
+/** Hapus satu langganan di backend; lepas langganan push browser hanya bila tidak ada rumah tersisa. */
 export async function berhenti(id: string) {
   // Langganan yang sudah tidak ada di server (mis. dihapus karena kedaluwarsa) tetap dianggap berhasil
   // dihapus, supaya warga tidak terjebak di status "berlangganan" yang tidak bisa dimatikan.
@@ -93,11 +133,32 @@ export async function berhenti(id: string) {
   } catch (e) {
     if (!(e instanceof GalatApi && e.kode === "TIDAK_DITEMUKAN")) throw e;
   }
-  // Langganan di browser dan catatan lokal selalu dibersihkan, apa pun hasil langkah lain.
+  const sisa = bacaSemuaLangganan().filter((x) => x.id !== id);
   try {
-    const reg = await navigator.serviceWorker.getRegistration("/");
-    await (await reg?.pushManager.getSubscription())?.unsubscribe();
+    if (sisa.length === 0) {
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      await (await reg?.pushManager.getSubscription())?.unsubscribe();
+    }
   } finally {
-    localStorage.removeItem(KUNCI_SIMPAN);
+    simpanDaftar(sisa);
   }
+}
+
+/** Tampilkan 1 notifikasi uji lokal via Service Worker untuk memastikan izin & tampilan perangkat bekerja. */
+export async function ujiNotifikasiLokal(wilayah?: string): Promise<void> {
+  if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator)) {
+    throw new GalatPush("Browser ini belum mendukung notifikasi.");
+  }
+  const izin = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+  if (izin !== "granted") {
+    throw new GalatPush("Izin notifikasi belum aktif di browser ini.");
+  }
+  const reg = (await navigator.serviceWorker.getRegistration("/")) ?? (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
+  await navigator.serviceWorker.ready;
+  await reg.showNotification(`Uji Notifikasi · Lentera Bumi`, {
+    body: `Notifikasi aktif${wilayah ? ` untuk ${wilayah}` : ""}. Ini pesan uji lokal di perangkat Anda. Bukan kanal peringatan resmi PVMBG.`,
+    icon: "/icon-192.png",
+    tag: `uji-lokal-${Date.now()}`,
+    data: { tautan: "/rumah" },
+  });
 }

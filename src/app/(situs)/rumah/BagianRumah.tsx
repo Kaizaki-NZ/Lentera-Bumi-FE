@@ -18,7 +18,13 @@ import {
 } from "lucide-react";
 import type { KontakLembaga, MetaBmkg, PeringatanCuaca } from "@/kontrak";
 import { api, MODE_TIRUAN } from "@/klien/api";
-import { bacaLangganan, berhenti } from "@/klien/push";
+import {
+  bacaSemuaLangganan,
+  berhenti,
+  MAKS_LANGGANAN,
+  ujiNotifikasiLokal,
+  type LanggananTersimpan,
+} from "@/klien/push";
 import type { Rumah } from "@/klien/rumah";
 import { sekali } from "@/klien/sekali";
 import { uraiJson, useSimpanan } from "@/klien/simpanan";
@@ -535,41 +541,92 @@ export function LatihanEvakuasi({ rumah }: { rumah: Rumah }) {
 
 export function StatusNotifikasi({ onUbah, beberapaRumah }: { onUbah: () => void; beberapaRumah?: boolean }) {
   // Dibaca setelah hidrasi: komponen ini hanya tampil di klien setelah rumah dimuat.
-  const [langganan, setLangganan] = useState(bacaLangganan);
-  const [memproses, setMemproses] = useState(false);
-  const [galat, setGalat] = useState<string | null>(null);
+  const [daftar, setDaftar] = useState<LanggananTersimpan[]>(bacaSemuaLangganan);
+  const [memprosesId, setMemprosesId] = useState<string | null>(null);
+  const [menguji, setMenguji] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
 
-  // DELETE /api/push/langganan/:id lalu lepas langganan push browser (src/klien/push.ts).
-  const matikan = async () => {
-    if (!langganan || !window.confirm(`Matikan notifikasi untuk ${langganan.wilayah}?`)) return;
-    setMemproses(true);
-    setGalat(null);
+  const matikan = async (item: LanggananTersimpan) => {
+    if (!window.confirm(`Matikan notifikasi untuk ${item.wilayah}?`)) return;
+    setMemprosesId(item.id);
+    setInfo(null);
     try {
-      await berhenti(langganan.id);
-      setLangganan(null);
+      await berhenti(item.id);
+      setDaftar(bacaSemuaLangganan());
     } catch {
-      setGalat("Notifikasi belum bisa dimatikan. Periksa koneksi lalu coba lagi.");
+      setInfo("Notifikasi belum bisa dimatikan. Periksa koneksi lalu coba lagi.");
     } finally {
-      setMemproses(false);
+      setMemprosesId(null);
+    }
+  };
+
+  const uji = async () => {
+    setMenguji(true);
+    setInfo(null);
+    try {
+      await ujiNotifikasiLokal(daftar[0]?.wilayah);
+      setInfo("Notifikasi uji dikirim ke perangkat ini.");
+    } catch (e) {
+      setInfo(e instanceof Error ? e.message : "Gagal menampilkan notifikasi uji.");
+    } finally {
+      setMenguji(false);
     }
   };
 
   return (
     <div className={css.baris}>
-      {langganan ? <Bell size={18} aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />}
-      <p className={css.barisIsi} aria-live="polite">
-        {langganan ? `Notifikasi aktif untuk ${langganan.wilayah}.` : "Notifikasi belum aktif."}
-        {beberapaRumah && <span className={css.ket}> Satu HP menerima notifikasi untuk satu rumah saja.</span>}
-        {galat && <span className={css.ket}> {galat}</span>}
-      </p>
-      {langganan ? (
-        <button type="button" className={css.tautanUbah} onClick={matikan} disabled={memproses}>
-          {memproses ? "Mematikan…" : "Matikan"}
+      {daftar.length > 0 ? <Bell size={18} aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />}
+      <div className={css.barisIsi} aria-live="polite">
+        <p>
+          {daftar.length === 0
+            ? "Notifikasi belum aktif."
+            : daftar.length === 1
+              ? `Notifikasi aktif untuk ${daftar[0].wilayah}.`
+              : `Notifikasi aktif (${daftar.length}/${MAKS_LANGGANAN} rumah): ${daftar.map((x) => x.wilayah).join(", ")}.`}
+          {beberapaRumah && daftar.length < MAKS_LANGGANAN && (
+            <span className={css.ket}> Mendukung hingga {MAKS_LANGGANAN} rumah per perangkat.</span>
+          )}
+          {info && <span className={css.ket}> {info}</span>}
+        </p>
+        {daftar.length > 1 && (
+          <p className={css.ket}>
+            {daftar.map((item, idx) => (
+              <span key={item.id}>
+                {idx > 0 ? " · " : ""}
+                <button
+                  type="button"
+                  className={css.tautanUbah}
+                  onClick={() => matikan(item)}
+                  disabled={memprosesId === item.id}
+                >
+                  {memprosesId === item.id ? `Mematikan ${item.wilayah}…` : `Matikan ${item.wilayah}`}
+                </button>
+              </span>
+            ))}
+          </p>
+        )}
+      </div>
+      {daftar.length > 0 && (
+        <button type="button" className={css.tautanUbah} onClick={uji} disabled={menguji}>
+          {menguji ? "Menguji…" : "Uji"}
+          <span className="sr-only"> notifikasi di perangkat ini</span>
+        </button>
+      )}
+      {daftar.length === 1 && (
+        <button
+          type="button"
+          className={css.tautanUbah}
+          onClick={() => matikan(daftar[0])}
+          disabled={memprosesId === daftar[0].id}
+        >
+          {memprosesId === daftar[0].id ? "Mematikan…" : "Matikan"}
           <span className="sr-only"> notifikasi</span>
         </button>
-      ) : (
+      )}
+      {daftar.length < MAKS_LANGGANAN && (
         <button type="button" className={css.tautanUbah} onClick={onUbah}>
-          Nyalakan<span className="sr-only"> notifikasi lewat pengaturan rumah</span>
+          {daftar.length === 0 ? "Nyalakan" : "Tambah"}
+          <span className="sr-only"> notifikasi lewat pengaturan rumah</span>
         </button>
       )}
     </div>
