@@ -278,8 +278,8 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
-  border-left: 3px solid var(--brand-primary);
-  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
   background: var(--surface-card);
   max-width: 70ch;
 }

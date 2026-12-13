@@ -7,16 +7,10 @@
 
 /* ---------- Teks dan tombol dasar ---------- */
 
-.alis {
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-accent);
-}
 
 .judulBesar {
-  font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.5rem);
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  line-height: 1.04;
 }
 
 .lead {
@@ -132,9 +126,22 @@
 
 /* ---------- Aktivasi ---------- */
 
+/* /rumah memakai bingkai halaman yang sama dengan halaman lain (lebar 1440, tepi 80). */
+.aktivasi,
+.rumah {
+  width: 100%;
+  max-width: var(--lebar-bingkai);
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 56px) var(--tepi) 72px;
+}
+
 .aktivasi {
   display: grid;
   gap: var(--space-5);
+}
+
+/* Aktivasi tetap satu kolom sempit agar mudah diikuti. */
+.aktivasi > * {
   max-width: 44rem;
 }
 
@@ -890,14 +897,14 @@
   gap: var(--space-2);
   padding: var(--space-4);
   border: 1px solid var(--border-default);
-  border-left: 4px solid var(--brand-secondary);
   border-radius: var(--radius-m);
   background: var(--surface-card);
 }
 
 /* BMKG dibedakan warnanya supaya tidak terbaca sebagai data PVMBG. */
 .kartuKabar[data-bmkg] {
-  border-left-color: #2f6f9f;
+  border-color: color-mix(in oklab, #2f6f9f 35%, var(--border-default));
+  background: color-mix(in oklab, #2f6f9f 5%, var(--surface-card));
 }
 
 .kabarAlis {

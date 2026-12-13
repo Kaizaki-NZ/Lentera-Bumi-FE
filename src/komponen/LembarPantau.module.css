@@ -188,8 +188,8 @@
 
 .galat {
   padding: var(--space-3);
-  border-left: 3px solid var(--status-awas);
-  background: var(--surface-sand);
+  border: 1px solid color-mix(in oklab, var(--status-awas) 40%, var(--border-default));
+  background: color-mix(in oklab, var(--status-awas) 7%, var(--surface-card));
   border-radius: var(--radius-s);
   font-size: 0.875rem;
 }

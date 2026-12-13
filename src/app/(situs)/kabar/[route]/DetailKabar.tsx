@@ -105,7 +105,6 @@ function Isi({ l, meta }: { l: LaporanKhusus; meta: Meta }) {
       </nav>
 
       <header className={css.kepalaBaca}>
-        <p className={css.alisAksen}>Kabar bencana · Rilis resmi PVMBG</p>
         <JudulPerKata as="h1" saatMuat className={css.judulBaca}>
           {judulLaporan(l)}
         </JudulPerKata>

@@ -8,7 +8,6 @@ import { JudulPerKata } from "@/komponen/JudulPerKata";
 export function KepalaPemilih() {
   return (
     <header className={css.pemilihKepala}>
-      <p className={css.alis}>Cek lokasi</p>
       <JudulPerKata as="h1" saatMuat>
         {"Apa saja bahaya geologi di sekitar Anda?"}
       </JudulPerKata>

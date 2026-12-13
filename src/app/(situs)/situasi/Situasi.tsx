@@ -26,13 +26,17 @@ export function Situasi() {
   const [dipilih, setDipilih] = useState<string | null>(null);
 
   return (
-    <div className={css.halaman}>
+    <div className={css.halaman} data-penuh>
       <header className={css.kepala} data-tanpa-cetak>
-        <p className={css.alis}>Untuk RT/RW, perangkat desa, dan relawan</p>
+        <nav aria-label="Lokasi halaman" className={css.remah}>
+          <Link href="/">Beranda</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Ringkasan situasi wilayah</span>
+        </nav>
         <h1 className={css.judul}>Ringkasan situasi wilayah</h1>
         <p className={css.lead}>
-          Status gunung api dan tanggapan gerakan tanah PVMBG untuk satu kabupaten, di satu halaman. Cetak untuk papan
-          pengumuman atau salin ke grup WhatsApp warga.
+          Untuk RT/RW, perangkat desa, dan relawan: status gunung api dan tanggapan gerakan tanah PVMBG untuk satu
+          kabupaten, di satu halaman. Cetak untuk papan pengumuman atau salin ke grup WhatsApp warga.
         </p>
       </header>
 
@@ -152,12 +156,11 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
   return (
     <article className={css.lembar} aria-labelledby="judul-lembar">
       <header className={css.lembarKepala}>
-        <p className={css.alis}>Ringkasan situasi · disusun {dibuat}</p>
         <h2 id="judul-lembar" className={css.lembarJudul}>
           {kab}, {prov}
         </h2>
         <p className={css.ket}>
-          Disusun dari data resmi MAGMA Indonesia (PVMBG) tanpa diubah. Bukan kanal peringatan resmi; ikuti arahan BPBD
+          Ringkasan situasi, disusun {dibuat} dari data resmi MAGMA Indonesia (PVMBG) tanpa diubah. Bukan kanal peringatan resmi; ikuti arahan BPBD
           dan petugas setempat.
         </p>
       </header>

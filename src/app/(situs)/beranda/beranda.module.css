@@ -228,6 +228,10 @@
   font-size: 0.9375rem;
   color: var(--text-secondary);
 }
+/* Label di barisnya sendiri, agar tautan terakhir tidak turun sendirian di bawah label. */
+.pintasan > span {
+  flex-basis: 100%;
+}
 .pintasan a {
   display: inline-flex;
   align-items: center;

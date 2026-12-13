@@ -53,7 +53,6 @@ export default async function HalamanBacaArtikel({
       </nav>
 
       <header className={css.kepalaBaca}>
-        <p className={css.alisAksen}>{a.kategori}</p>
         <JudulPerKata as="h1" saatMuat className={css.judulBaca}>
           {a.judul}
         </JudulPerKata>

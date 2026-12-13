@@ -1,23 +1,48 @@
 .halaman {
+  --lebar-kolom: 52rem;
   display: grid;
   gap: var(--space-6);
-  max-width: 52rem;
 }
+
+/* Bingkai halaman sama dengan halaman lain (lebar 1440, tepi 80); isi tetap satu kolom sempit. */
+.halaman {
+  max-width: var(--lebar-bingkai);
+  margin-inline: auto;
+  padding: clamp(48px, 5vw, 72px) var(--tepi) 72px;
+}
+
+.halaman > * {
+  max-width: var(--lebar-kolom);
+}
+
+.remah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.remah a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.remah [aria-current] {
+  color: var(--text-primary);
+}
+
 
 .kepala {
   display: grid;
   gap: var(--space-3);
 }
 
-.alis {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text-accent);
-}
 
 .judul {
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  line-height: 1.04;
 }
 
 .lead {
@@ -192,6 +217,11 @@
   }
 
   .halaman {
+    max-width: none;
+    padding: 0;
+  }
+
+  .halaman > * {
     max-width: none;
   }
 

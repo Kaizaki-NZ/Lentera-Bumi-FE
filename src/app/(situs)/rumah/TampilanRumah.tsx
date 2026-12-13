@@ -65,7 +65,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
 
   if (data.status === "memuat") {
     return (
-      <div className={css.rumah}>
+      <div className={css.rumah} data-penuh>
         <BarisRumah rumah={rumah} onUbah={onUbah} />
         <div className={css.kerangkaKartu} aria-busy="true">
           <p className={css.ket}>Membaca status resmi PVMBG…</p>
@@ -75,7 +75,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
   }
   if (data.status === "gagal") {
     return (
-      <div className={css.rumah}>
+      <div className={css.rumah} data-penuh>
         <BarisRumah rumah={rumah} onUbah={onUbah} />
         <div className={css.gagal} role="alert">
           <p>{data.galat.message}</p>
@@ -126,7 +126,7 @@ export function TampilanRumah({ rumah, onUbah }: { rumah: Rumah; onUbah: () => v
   }
 
   return (
-    <div className={css.rumah}>
+    <div className={css.rumah} data-penuh>
       <BarisRumah rumah={rumah} onUbah={onUbah} />
       <div className={css.rumahGrid}>
         <div className={css.kolom}>

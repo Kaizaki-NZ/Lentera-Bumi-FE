@@ -225,3 +225,17 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Cetak: kartu dan kata judul yang belum sempat muncul (animasi masuk-layar Motion) tetap tercetak utuh. */
+@media print {
+  [data-kartu-grup] > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-kata] {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}

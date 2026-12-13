@@ -1,22 +1,48 @@
 .halaman {
+  --lebar-kolom: 44rem;
   display: grid;
   gap: var(--space-6);
-  max-width: 44rem;
 }
+
+/* Bingkai halaman sama dengan halaman lain (lebar 1440, tepi 80); isi tetap satu kolom sempit. */
+.halaman {
+  max-width: var(--lebar-bingkai);
+  margin-inline: auto;
+  padding: clamp(48px, 5vw, 72px) var(--tepi) 72px;
+}
+
+.halaman > * {
+  max-width: var(--lebar-kolom);
+}
+
+.remah {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.remah a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.remah [aria-current] {
+  color: var(--text-primary);
+}
+
 
 .kepala {
   display: grid;
   gap: var(--space-3);
 }
 
-.alis {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-accent);
-}
 
 .judul {
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  line-height: 1.04;
 }
 
 .lead {
@@ -130,24 +156,25 @@
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1px solid var(--border-default);
-  border-left: 4px solid var(--border-default);
+  /* Warna hasil lewat bingkai penuh dan latar tipis; status tetap ditulis dengan ikon dan teks. */
+  --warna-hasil: var(--border-default);
+  border: 1px solid color-mix(in oklab, var(--warna-hasil) 45%, var(--border-default));
   border-radius: var(--radius-m);
-  background: var(--surface-card);
+  background: color-mix(in oklab, var(--warna-hasil) 6%, var(--surface-card));
   line-height: 1.5;
 }
 
 .kartu[data-hasil="sama"] {
-  border-left-color: var(--status-normal);
+  --warna-hasil: var(--status-normal);
 }
 
 .kartu[data-hasil="berbeda"] {
-  border-left-color: var(--status-awas);
+  --warna-hasil: var(--status-awas);
 }
 
 .kartu[data-hasil="tanpa-level"],
 .kartu[data-hasil="belum-ada"] {
-  border-left-color: var(--status-waspada);
+  --warna-hasil: var(--status-waspada);
 }
 
 .status {

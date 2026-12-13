@@ -11,8 +11,10 @@
   gap: var(--space-3);
 }
 
+/* Skala judul halaman sama dengan halaman lain (60px di 1440). */
 .pemilihKepala h1 {
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  line-height: 1.04;
 }
 
 .alis,
@@ -27,9 +29,6 @@
   font-weight: 500;
 }
 
-.alis {
-  color: var(--text-accent);
-}
 
 .lead {
   color: var(--text-secondary);

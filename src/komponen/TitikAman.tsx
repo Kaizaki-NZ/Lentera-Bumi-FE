@@ -101,10 +101,10 @@ export function TitikAman({ titik, onHasil, ringkas = false, langsung = false }:
   return (
     <section className={css.panel} data-ringkas={ringkas || undefined} aria-labelledby="judul-titik-aman">
       <div className={css.kepala}>
-        <p className={css.alis}>Alat bantu · bukan jalur evakuasi resmi</p>
         <h2 id="judul-titik-aman" className={css.judul}>
           <Route size={20} aria-hidden="true" /> Jalur ke titik aman
         </h2>
+        <p className={css.alis}>Alat bantu · bukan jalur evakuasi resmi</p>
       </div>
 
       <div className={css.mode} role="group" aria-label="Cara bepergian">

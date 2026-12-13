@@ -6,12 +6,6 @@
   padding: var(--space-6) 0;
 }
 
-.alis {
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  color: var(--text-accent);
-}
 
 .judul {
   font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);

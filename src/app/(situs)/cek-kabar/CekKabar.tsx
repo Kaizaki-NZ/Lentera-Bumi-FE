@@ -42,13 +42,17 @@ export function CekKabar() {
   };
 
   return (
-    <div className={css.halaman}>
+    <div className={css.halaman} data-penuh>
       <header className={css.kepala}>
-        <p className={css.alis}>Tanpa AI · dicocokkan di HP Anda</p>
+        <nav aria-label="Lokasi halaman" className={css.remah}>
+          <Link href="/">Beranda</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Cek kabar berantai</span>
+        </nav>
         <h1 className={css.judul}>Cek kabar berantai</h1>
         <p className={css.lead}>
           Tempel pesan WhatsApp tentang gunung api atau gempa. Nama gunung, level, dan magnitudo di dalamnya dicocokkan
-          dengan data resmi PVMBG saat ini.
+          dengan data resmi PVMBG saat ini, langsung di HP Anda dan tanpa AI.
         </p>
       </header>
 

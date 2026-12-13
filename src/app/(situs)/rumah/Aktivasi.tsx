@@ -49,7 +49,7 @@ export function Aktivasi({ onBatal, onTersimpan, onSelesai }: Props) {
 
   if (notif) {
     return (
-      <div className={css.aktivasi}>
+      <div className={css.aktivasi} data-penuh>
         <Langkah ke={3} />
         <LangkahNotif bahan={notif} onSelesai={onSelesai} />
       </div>
@@ -57,7 +57,7 @@ export function Aktivasi({ onBatal, onTersimpan, onSelesai }: Props) {
   }
 
   return (
-    <div className={css.aktivasi}>
+    <div className={css.aktivasi} data-penuh>
       <Langkah ke={pilihan ? 2 : 1} />
       {pilihan ? (
         <LangkahZona
@@ -103,10 +103,9 @@ function LangkahNotif({ bahan, onSelesai }: { bahan: BahanNotif; onSelesai: () =
   return (
     <div className={css.langkahIsi}>
       <header className={css.aktivasiKepala}>
-        <p className={css.alis}>Rumah tersimpan</p>
         <h1 className={css.judulBesar}>Kabari saya saat level berubah</h1>
         <p className={css.lead}>
-          Notifikasi dikirim saat PVMBG mengubah level {bahan.gunung ?? "gunung api"} di sekitar rumah. Isinya status
+          Rumah sudah tersimpan. Notifikasi dikirim saat PVMBG mengubah level {bahan.gunung ?? "gunung api"} di sekitar rumah. Isinya status
           resmi apa adanya, lalu membuka tab Rumah.
         </p>
       </header>
@@ -163,7 +162,6 @@ function KepalaAktivasi({ onBatal }: { onBatal?: () => void }) {
           <ArrowLeft size={18} aria-hidden="true" /> Kembali ke rumah tersimpan
         </button>
       )}
-      <p className={css.alis}>Siaga Rumah</p>
       <h1 className={css.judulBesar}>Pilih lokasi rumah Anda</h1>
       <p className={css.lead}>
         Lentera Bumi memantau status resmi PVMBG untuk gunung api di sekitar rumah ini, lalu mengubah tampilan
@@ -273,10 +271,9 @@ function ZonaTitik({
   return (
     <>
       <header className={css.aktivasiKepala}>
-        <p className={css.alis}>{pilihan.dariPeta ? "Titik di peta" : "Lokasi GPS"}</p>
         <h1 className={css.judulBesar}>Zona di rumah Anda</h1>
         <p className={css.lead}>
-          {hurufJudul(cek.kabupaten)}, {hurufJudul(cek.provinsi)}
+          {hurufJudul(cek.kabupaten)}, {hurufJudul(cek.provinsi)} · {pilihan.dariPeta ? "titik di peta" : "lokasi GPS"}
         </p>
       </header>
 
@@ -387,7 +384,6 @@ function ZonaWilayah({ id, onSelesai }: { id: string; onSelesai: (bahan: BahanNo
   return (
     <>
       <header className={css.aktivasiKepala}>
-        <p className={css.alis}>Pilihan kecamatan</p>
         <h1 className={css.judulBesar}>
           Kec. {hurufJudul(hasil.kecamatan)}, {hurufJudul(hasil.kabupaten)}
         </h1>

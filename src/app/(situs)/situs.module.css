@@ -715,7 +715,8 @@
   padding: 0 var(--tepi) var(--space-6);
   overflow: hidden;
   color: var(--text-on-dark);
-  font-size: clamp(4rem, 14.2vw, 12.75rem);
+  /* Lebar tulisan sekitar 5,8 em: ukuran dihitung dari ruang isi agar tidak terpotong di HP. */
+  font-size: clamp(2.5rem, calc((100vw - 2 * var(--tepi)) / 5.9), 12.75rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.045em;
