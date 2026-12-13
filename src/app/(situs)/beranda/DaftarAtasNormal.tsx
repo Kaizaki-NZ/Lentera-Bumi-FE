@@ -25,9 +25,12 @@ export function DaftarAtasNormal() {
       <ul>
         {daftar.slice(0, 4).map((g) => (
           <li key={g.kode ?? g.nama}>
+            {/* Nama dan provinsi bertumpuk, pil level di kanan: tidak ada teks yang terpotong di kartu sempit. */}
+            <span className={css.siagaTeks}>
+              <span className={css.siagaNama}>{g.nama}</span>
+              <span className={css.siagaProvinsi}>{hurufJudul(g.provinsi)}</span>
+            </span>
             <BadgeLevel level={g.level} />
-            <span className={css.siagaNama}>{g.nama}</span>
-            <span className={css.kecil}>{hurufJudul(g.provinsi)}</span>
           </li>
         ))}
       </ul>

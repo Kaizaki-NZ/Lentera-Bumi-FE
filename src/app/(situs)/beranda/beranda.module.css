@@ -1110,3 +1110,29 @@
     transform: none;
   }
 }
+
+/* Kartu Gunung Api · "Berstatus Siaga hari ini": nama dan provinsi bertumpuk, pil level di kanan. */
+.siagaSekarang li { flex-wrap: nowrap; justify-content: space-between; }
+.siagaTeks { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.siagaSekarang .siagaNama { flex: none; flex-basis: auto; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.siagaProvinsi { font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
+.siagaSekarang li > :last-child { flex: none; }
+/* Kata tambahan yang disembunyikan di HP sempit agar placeholder kolom lokasi tidak terpotong. */
+@media (max-width: 479px) {
+  .lebarSaja { display: none; }
+}
+
+/* HP: baris zona kartu contoh Cek Lokasi = ikon | teks, lalu pil di bawah teks (rata dengan teks). */
+@media (max-width: 599px) {
+  .kartuHasilBahaya li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 8px;
+  }
+  .kartuHasilBahaya li > :nth-child(n + 3) {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

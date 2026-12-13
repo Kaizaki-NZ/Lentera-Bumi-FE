@@ -275,3 +275,22 @@
     transform: none;
   }
 }
+
+/* Tampilan padat (Cek Lokasi): rincian dilipat. */
+.lipat {
+  border-top: 1px solid var(--border-default);
+  padding-top: var(--space-3);
+}
+.lipat > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lipatIsi {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+}

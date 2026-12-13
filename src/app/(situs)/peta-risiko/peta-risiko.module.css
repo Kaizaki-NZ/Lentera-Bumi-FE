@@ -836,3 +836,21 @@
 @media (max-width: 899px) {
   .kanvas { order: -1; }
 }
+
+/* Daftar: subjudul boleh dua baris (tidak dipotong "…"), ringkasan kanan dibatasi lebarnya. */
+.barisSub {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.barisRingkas {
+  max-width: 7.5rem;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.35;
+}
+.baris {
+  text-align: left;
+}

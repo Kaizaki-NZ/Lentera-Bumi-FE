@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Activity,
   Bell,
+  Check,
   House,
   LocateFixed,
   Map as IkonPeta,
@@ -122,14 +123,6 @@ export function Hasil({ pilihan, onGanti, onGps, onPeta }: Props) {
   );
 }
 
-/** Pastikan teks dari sumber diakhiri tanda baca sebelum disambung kalimat lain. */
-const kalimat = (t: string) => {
-  const bersih = t.trim();
-  // Huruf pertama dibesarkan karena kalimat ini berdiri sendiri; isinya tetap kutipan sumber.
-  const awal = bersih.charAt(0).toLocaleUpperCase("id-ID") + bersih.slice(1);
-  return /[.!?]$/.test(awal) ? awal : `${awal}.`;
-};
-
 /** Pindahkan fokus ke judul hasil agar pembaca layar langsung mendengar hasilnya. */
 function useFokusJudul() {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -159,6 +152,12 @@ function Alis({
 
 /* ───────────── Hasil dari titik GPS (R5a) ───────────── */
 
+/** "Kawasan Rawan Bencana Gempabumi Rendah" → "Rawan rendah". Tingkat resmi tetap utuh; bila pola tak dikenal, teks asli. */
+function gempaPendek(kelas: string) {
+  const m = /(sangat tinggi|tinggi|menengah|sedang|rendah)\s*$/i.exec(kelas.trim());
+  return m ? `Rawan ${m[1].toLowerCase()}` : kelas;
+}
+
 function HasilTitik({
   hasil,
   meta,
@@ -184,139 +183,89 @@ function HasilTitik({
     <>
       <section className={css.pahlawan} aria-labelledby="judul-hasil">
         <Alis onGanti={onGanti}>
-          {dariPeta ? "Titik pilihan" : "Lokasi Anda"} ·{" "}
-          {hurufJudul(hasil.kabupaten)}, {hurufJudul(hasil.provinsi)}
+          {dariPeta ? "Titik pilihan" : "Lokasi Anda"} · {hurufJudul(hasil.kabupaten)}, {hurufJudul(hasil.provinsi)}
         </Alis>
         <div className={css.pahlawanGrid}>
           <div className={css.pahlawanIsi}>
-            <h1
-              id="judul-hasil"
-              ref={judulRef}
-              tabIndex={-1}
-              className={css.judulHasil}
-            >
+            {/* Satu jawaban besar: zona gunung api di titik ini. Rincian lain ada di ubin. */}
+            <p className={css.alisStatus}>Zona gunung api di titik ini</p>
+            <h1 id="judul-hasil" ref={judulRef} tabIndex={-1} className={css.judulStatus}>
               {krb ? (
                 <>
-                  {subjek} masuk KRB {ROMAWI[krb.tingkat]}{" "}
-                  {gunung?.nama ?? "gunung api"}
-                  {gunung && (
-                    <>
-                      , yang sedang <em>{gunung.level.label}</em>
-                    </>
-                  )}
-                  .
+                  <span className="sr-only">{subjek} masuk </span>
+                  KRB {ROMAWI[krb.tingkat]} {gunung?.nama ?? "gunung api"}
                 </>
               ) : (
-                <>{subjek} di luar kawasan rawan gunung api yang dipetakan.</>
+                <>
+                  <span className="sr-only">{subjek} </span>Di luar KRB
+                </>
               )}
             </h1>
-            <p className={css.leadGelap}>
-              {krb ? (
+            <p className={css.statusBaris}>
+              {gunung ? (
                 <>
-                  {kalimat(krb.keterangan)}
-                  {krb.jarakKePuncakKm !== null && (
-                    <> Jarak ke puncak sekitar {jarak(krb.jarakKePuncakKm)}.</>
-                  )}
+                  <LabelLevel level={gunung.level} />
+                  {krb?.jarakKePuncakKm != null && <span>{jarak(krb.jarakKePuncakKm)} dari puncak</span>}
                 </>
               ) : terdekat ? (
                 <>
-                  Gunung api terdekat adalah {terdekat.nama}, sekitar{" "}
-                  {jarak(terdekat.jarakKm)}, saat ini {terdekat.level.teks}.
+                  <span>
+                    Terdekat: {terdekat.nama} · {jarak(terdekat.jarakKm)}
+                  </span>
+                  <LabelLevel level={terdekat.level} />
                 </>
               ) : (
-                <>Tidak ada gunung api yang dipantau di dekat titik ini.</>
+                <span>Tidak ada gunung api dipantau di dekat titik ini</span>
               )}
             </p>
             {titik && (
               <div className={css.aksi}>
+                <a href="#titik-aman" className={css.tombolTerang}>
+                  <Navigation size={18} aria-hidden="true" />
+                  Jalur ke titik aman
+                </a>
                 <TombolPantau
                   lokasi={{ jenis: "titik", ...titik }}
                   namaWilayah={hurufJudul(hasil.kabupaten)}
                   kabupaten={hurufJudul(hasil.kabupaten)}
                   gunung={gunung?.nama ?? terdekat?.nama ?? null}
                 />
-                <a href="#titik-aman" className={css.tombolTerang}>
-                  <Navigation size={18} aria-hidden="true" />
-                  Jalur ke titik aman
-                </a>
               </div>
             )}
             {titik && <TombolJadikanRumah titipan={{ jenis: "titik", titik, dariPeta }} />}
-            <p className={css.catatanGelap}>
-              Zona dihitung untuk titik ini saja, bukan seluruh wilayah
-              sekitarnya.
-            </p>
           </div>
 
-          <ul className={css.zona} aria-label="Zona bahaya di titik ini">
-            <BarisZona
-              ikon={<Mountain />}
-              alis="Gunung api"
-              judul={
-                krb
-                  ? `KRB ${ROMAWI[krb.tingkat]} ${gunung?.nama ?? ""}`.trim()
-                  : null
-              }
-              ket={
-                krb && gunung
-                  ? `${gunung.level.teks}${krb.jarakKePuncakKm !== null ? ` · ${jarak(krb.jarakKePuncakKm)} dari puncak` : ""}`
-                  : krb
-                    ? krb.keterangan
-                    : "Tidak masuk kawasan rawan bencana gunung api yang dipetakan"
-              }
-            />
-            <BarisZona
-              ikon={<Activity />}
-              alis="Gempa bumi"
-              judul={hasil.gempa?.kelas ?? null}
-              ket={
-                hasil.gempa?.keterangan ??
-                "Tidak masuk kawasan rawan gempa bumi yang dipetakan"
-              }
-            />
-            <BarisZona
-              ikon={<IkonLongsor />}
-              alis="Gerakan tanah"
-              judul={
-                hasil.gerakanTanah
-                  ? `Kerentanan ${hasil.gerakanTanah.tingkat.toLowerCase()}`
-                  : null
-              }
-              ket={
-                hasil.gerakanTanah?.keterangan ??
-                "Tidak masuk zona kerentanan gerakan tanah yang dipetakan"
-              }
-            />
-            <BarisZona
-              ikon={<Waves />}
-              alis="Tsunami"
-              judul={
-                hasil.tsunami
-                  ? `Rawan ${hasil.tsunami.tingkat.toLowerCase()}`
-                  : null
-              }
-              ket={
-                hasil.tsunami
-                  ? `${hasil.tsunami.wilayah} · peta tahun ${hasil.tsunami.tahun}`
-                  : "Tidak masuk zona rawan tsunami yang dipetakan"
-              }
-            />
-            {hasil.pemodelan && (
-              <BarisZona
-                ikon={<TriangleAlert />}
-                alis="Pemodelan · bukan KRB"
-                judul={hasil.pemodelan.nama}
-                ket={hasil.pemodelan.keterangan}
+          <div className={css.ubinWadah}>
+            <p className={css.alisStatus}>Semua zona resmi PVMBG · untuk titik ini saja</p>
+            <ul className={css.ubin} aria-label="Zona bahaya di titik ini">
+              <Ubin
+                ikon={<Mountain />}
+                label="Gunung api"
+                nilai={krb ? `KRB ${ROMAWI[krb.tingkat]}` : null}
               />
-            )}
-          </ul>
+              <Ubin ikon={<Activity />} label="Gempa bumi" nilai={hasil.gempa ? gempaPendek(hasil.gempa.kelas) : null} />
+              <Ubin
+                ikon={<IkonLongsor />}
+                label="Longsor"
+                nilai={hasil.gerakanTanah ? `Kerentanan ${hasil.gerakanTanah.tingkat.toLowerCase()}` : null}
+              />
+              <Ubin
+                ikon={<Waves />}
+                label="Tsunami"
+                nilai={hasil.tsunami ? `Rawan ${hasil.tsunami.tingkat.toLowerCase()}` : null}
+              />
+              {hasil.pemodelan && (
+                <Ubin ikon={<TriangleAlert />} label="Pemodelan · sementara" nilai={hasil.pemodelan.nama} lebar />
+              )}
+            </ul>
+          </div>
         </div>
       </section>
 
       <div className={css.bawah}>
         {titik && (
           <div id="titik-aman" className={css.evakuasi} data-ada-rute={titikAman ? "" : undefined}>
-            <TitikAman titik={titik} onHasil={setTitikAman} />
+            <TitikAman titik={titik} onHasil={setTitikAman} padat />
             {titikAman && <PetaRute asal={titik} hasil={titikAman} />}
           </div>
         )}
@@ -348,9 +297,8 @@ function HasilTitik({
               <JudulPerKata id="judul-rekomendasi" className={css.kartuJudul} ikon={<ShieldCheck size={20} aria-hidden="true" />}>
                 {"Rekomendasi PVMBG"}
               </JudulPerKata>
-              <p className={css.kartuKet}>
-                Dari laporan aktivitas terbaru{" "}
-                {gunung?.nama ?? "gunung api terkait"}, dikutip apa adanya.
+              <p className={css.alisKartu}>
+                Laporan terbaru {gunung?.nama ?? "gunung api terkait"} · dikutip apa adanya
               </p>
               <RekomendasiPvmbg html={hasil.rekomendasiHtml} />
             </section>
@@ -358,11 +306,9 @@ function HasilTitik({
           <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} provinsi={hurufJudul(hasil.provinsi)} />
           <KartuSiaga hasil={hasil} meta={meta} titikAman={titikAman} dariPeta={dariPeta} />
         </div>
-        <p className={css.privasi}>
-          <ShieldCheck size={18} aria-hidden="true" />
-          Koordinat dikirim sekali ke layanan zonasi PVMBG lewat server kami
-          untuk mencocokkan zona. Lentera Bumi tidak menyimpan lokasi atau
-          riwayatnya.
+        <p className={css.privasiPendek}>
+          <ShieldCheck size={16} aria-hidden="true" />
+          Koordinat hanya dipakai sekali untuk mencocokkan zona, tidak disimpan.
         </p>
         <Atribusi meta={meta} />
       </div>
@@ -371,7 +317,7 @@ function HasilTitik({
 }
 
 /** Rekomendasi sebagai daftar bernomor bila sumbernya bisa dipecah; bila tidak, HTML asli yang sudah disaring. */
-const BUTIR_AWAL = 3;
+const BUTIR_AWAL = 2;
 
 function RekomendasiPvmbg({ html }: { html: string }) {
   const butir = useMemo(() => butirRekomendasi(html), [html]);
@@ -400,29 +346,24 @@ function RekomendasiPvmbg({ html }: { html: string }) {
   );
 }
 
-function BarisZona({
-  ikon,
-  alis,
-  judul,
-  ket,
-}: {
-  ikon: ReactNode;
-  alis: string;
-  judul: string | null;
-  ket: string;
-}) {
+/** Ubin zona: ikon, jenis bahaya, dan nilai singkat. Di luar zona tampil redup dengan tanda centang. */
+function Ubin({ ikon, label, nilai, lebar }: { ikon: ReactNode; label: string; nilai: string | null; lebar?: boolean }) {
+  const masuk = nilai !== null;
   return (
-    <li className={css.barisZona} data-di-luar={judul === null || undefined}>
-      <span className={css.ikonZona} aria-hidden="true">
+    <li className={css.ubinItem} data-masuk={masuk || undefined} data-lebar={lebar || undefined}>
+      <span className={css.ubinIkon} aria-hidden="true">
         {ikon}
       </span>
-      <div>
-        <p className={css.alisZona}>{alis}</p>
-        <p className={css.judulZona}>
-          {judul ?? "Di luar zona yang dipetakan"}
-        </p>
-        <p className={css.ketZona}>{ket}</p>
-      </div>
+      <span className={css.ubinLabel}>{label}</span>
+      <span className={css.ubinNilai}>
+        {masuk ? (
+          nilai
+        ) : (
+          <>
+            <Check size={16} aria-hidden="true" /> Di luar zona
+          </>
+        )}
+      </span>
     </li>
   );
 }
@@ -459,11 +400,7 @@ function HasilWilayah({
           <JudulPerKata as="h1" saatMuat id="judul-hasil" ref={judulRef} tabIndex={-1} className={css.judulHasil}>
             {`Ringkasan wilayah ${kab}`}
           </JudulPerKata>
-          <p className={css.leadGelap}>
-            Ini ringkasan tingkat kabupaten. Zona bahaya dihitung per titik,
-            jadi untuk mengetahui zona di rumah Anda, pakai GPS dari lokasi itu
-            atau pilih titiknya di peta.
-          </p>
+          <p className={css.leadGelap}>Ringkasan kabupaten. Untuk zona rumah, cek per titik:</p>
           <div className={css.aksi}>
             <button
               type="button"
@@ -552,11 +489,11 @@ function HasilWilayah({
                       {hurufJudul(t.kelurahan)}, Kec. {hurufJudul(t.kecamatan)}
                     </p>
                     <h3 className={css.gtJudul}>{t.judul}</h3>
-                    <p>{t.deskripsi}</p>
-                    <p className={css.gtRekomendasi}>
-                      <strong>Rekomendasi: </strong>
-                      {t.rekomendasi ?? "Kajian lapangan berjalan."}
-                    </p>
+                    <p className={css.gtDeskripsi}>{t.deskripsi}</p>
+                    <details className={css.lipat}>
+                      <summary>Rekomendasi PVMBG</summary>
+                      <p>{t.rekomendasi ?? "Kajian lapangan berjalan."}</p>
+                    </details>
                   </li>
                 ))}
               </ul>

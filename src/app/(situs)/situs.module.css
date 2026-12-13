@@ -818,3 +818,10 @@
     transform: none;
   }
 }
+
+/* Halaman biasa memakai bingkai yang sama dengan kepala situs (lebar 90rem, tepi --tepi), supaya tepi kiri
+   isi selalu sejajar dengan logo di semua halaman. */
+.isi {
+  max-width: var(--lebar-bingkai);
+  padding: var(--space-5) var(--tepi) var(--space-7);
+}

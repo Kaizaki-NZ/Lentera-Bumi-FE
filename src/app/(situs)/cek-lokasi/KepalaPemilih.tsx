@@ -9,12 +9,9 @@ export function KepalaPemilih() {
   return (
     <header className={css.pemilihKepala}>
       <JudulPerKata as="h1" saatMuat>
-        {"Apa saja bahaya geologi di sekitar Anda?"}
+        {"Cek bahaya di lokasi Anda"}
       </JudulPerKata>
-      <p className={css.lead}>
-        Kami mencocokkan lokasi Anda dengan peta zonasi PVMBG: kawasan rawan gunung api, gempa bumi, gerakan tanah,
-        dan tsunami.
-      </p>
+      <p className={css.lead}>Gunung api, gempa, longsor, dan tsunami, dari peta resmi PVMBG.</p>
     </header>
   );
 }

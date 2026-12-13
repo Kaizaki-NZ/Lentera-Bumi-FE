@@ -759,3 +759,315 @@
     transform: none;
   }
 }
+
+/* ===================== Cek Lokasi ringkas (less is more) =====================
+   Pemilih: tiga pilihan berikon, satu baris keterangan; isi peta/kecamatan baru terbuka bila dipilih. */
+.pilihan {
+  display: grid;
+  gap: var(--space-3);
+}
+.opsi {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 76px;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-cepat) var(--ease-out), border-color var(--dur-cepat) var(--ease-out);
+}
+.opsi:active:not(:disabled) {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .opsi:not(:disabled):hover {
+    border-color: var(--brand-secondary);
+  }
+}
+.opsi[data-utama] {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}
+.opsi:disabled {
+  cursor: progress;
+}
+.opsiIkon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-sand);
+  color: var(--brand-primary);
+}
+.opsi[data-utama] .opsiIkon {
+  background: color-mix(in oklab, var(--text-on-dark) 16%, transparent);
+  color: var(--text-on-dark);
+}
+.opsiTeks {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.opsiJudul {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.opsiKet {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.opsi[data-utama] .opsiKet {
+  color: var(--text-on-dark-muted);
+}
+.opsiPanah {
+  flex: none;
+  color: var(--text-secondary);
+  transition: rotate var(--dur-sedang) var(--ease-out);
+}
+.opsi[aria-expanded="true"] .opsiPanah {
+  rotate: 180deg;
+}
+.opsi[aria-expanded="true"] {
+  border-color: var(--brand-primary);
+}
+.opsiIsi {
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+.opsiIsi[hidden] {
+  display: none;
+}
+.formKecamatan {
+  display: grid;
+  gap: var(--space-4);
+}
+.formKecamatan .tombolUtama {
+  justify-self: start;
+}
+.privasiPendek {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+.privasiPendek svg {
+  flex: none;
+}
+
+/* Hasil ringkas: satu jawaban besar, ubin zona, rincian dilipat. */
+.alisStatus {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.judulStatus {
+  font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.judulStatus:focus,
+.judulStatus:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.statusBaris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pahlawanIsi > .aksi {
+  margin-top: var(--space-2);
+}
+
+.ubinWadah {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.ubin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ubinItem {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-height: 112px;
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--surface-card) 55%, transparent);
+  color: var(--text-secondary);
+}
+.ubinItem[data-masuk] {
+  background: var(--surface-card);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgb(46 28 20 / 0.06), 0 4px 14px rgb(46 28 20 / 0.06);
+}
+.ubinItem[data-lebar] {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+.ubinIkon {
+  display: inline-flex;
+  color: var(--brand-secondary);
+}
+.ubinItem[data-masuk] .ubinIkon {
+  color: var(--brand-primary);
+}
+.ubinIkon svg {
+  width: 24px;
+  height: 24px;
+}
+.ubinLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.ubinNilai {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ubinItem:not([data-masuk]) .ubinNilai {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.alisKartu {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+/* Lipatan rincian (rekomendasi gerakan tanah, isi Kartu Siaga). */
+.lipat > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lipat > p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.gtDeskripsi {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ===================== Perataan (audit tata letak) ===================== */
+/* Baris lokasi + "Ganti lokasi": tombol selalu di kanan, teks lokasi membungkus di kolomnya sendiri. */
+.pahlawanAtas {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.pahlawanAtas > p {
+  flex: 1;
+  min-width: 0;
+  padding-top: 10px;
+  line-height: 1.45;
+}
+.pahlawanAtas > button {
+  flex: none;
+}
+.alisGelap svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+/* Jalur ke titik aman: peta setinggi panel di sebelahnya (desktop). */
+@media (min-width: 960px) {
+  .evakuasi[data-ada-rute] {
+    align-items: stretch;
+  }
+  .evakuasi[data-ada-rute] > :last-child {
+    grid-template-rows: minmax(320px, 1fr) auto;
+  }
+  .evakuasi[data-ada-rute] > :last-child > :first-child {
+    height: auto;
+    min-height: 320px;
+  }
+}
+
+/* Kartu Siaga selebar baris, supaya tidak ada kolom kosong di sebelahnya. */
+.kartuPenuh {
+  grid-column: 1 / -1;
+}
+
+/* HP: tombol aksi sama lebar, satu per baris, teks di tengah. */
+@media (max-width: 599px) {
+  .pahlawanIsi > .aksi,
+  .aksiSiaga {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .pahlawanIsi > .aksi > *,
+  .aksiSiaga > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Ubin zona: label dan nilai panjang membungkus di dalam ubin. */
+.ubinLabel,
+.ubinNilai {
+  overflow-wrap: anywhere;
+}
+.ubinNilai svg {
+  flex: none;
+}
+
+/* Grid kartu hasil: tepat tiga kolom di desktop, dua di tablet, satu di HP; tidak ada kolom kosong. */
+@media (min-width: 700px) {
+  .kartuGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .kartuGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .kartuGrid { grid-template-columns: minmax(0, 1fr); }
+  .kartuLebar { grid-column: auto; }
+}
+/* Tablet (2 kolom): kartu lebar satu baris penuh, celah diisi kartu berikutnya; kartu ganjil sebelum
+   Kartu Siaga melebar agar tidak ada kolom kosong. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .kartuGrid { grid-auto-flow: dense; }
+  .kartuLebar { grid-column: 1 / -1; }
+  .kartuGrid > :nth-last-child(2):nth-child(odd):has(+ .kartuPenuh) { grid-column: 1 / -1; }
+}
+/* Desktop ringkasan wilayah: gunung api, tanggapan gerakan tanah (2 kolom), dan kontak dalam satu baris. */
+@media (min-width: 1100px) {
+  .kartuGrid:has(.kartuLebar) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

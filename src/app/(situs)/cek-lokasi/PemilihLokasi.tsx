@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useId, useState, type ReactNode } from "react";
-import { LocateFixed, Loader2, Map as IkonPeta, ShieldCheck } from "lucide-react";
+import { ChevronDown, Landmark, LocateFixed, Loader2, Map as IkonPeta, ShieldCheck } from "lucide-react";
 import type { Titik, Wilayah } from "@/kontrak";
 import { api } from "@/klien/api";
 import { hurufJudul } from "@/klien/format";
@@ -21,12 +21,160 @@ const PilihTitikPeta = dynamic(() => import("./PilihTitikPeta").then((m) => m.Pi
 type Props = {
   onTitik: (t: Titik) => void;
   onTitikPeta: (t: Titik) => void;
-  onKecamatan: (id: string) => void; awalPeta?: boolean;
+  onKecamatan: (id: string) => void;
+  awalPeta?: boolean;
   /** Pengganti judul Cek Lokasi, mis. untuk aktivasi Siaga Rumah. */
   kepala?: ReactNode;
+  /**
+   * Tampilan ringkas (halaman Cek Lokasi): tiga pilihan berikon dengan satu baris keterangan; peta dan kolom
+   * kecamatan baru terbuka bila dipilih. Tanpa prop ini tampilan panel lengkap tetap dipakai (aktivasi Siaga Rumah).
+   */
+  padat?: boolean;
 };
 
-export function PemilihLokasi({ onTitik, onTitikPeta, onKecamatan, awalPeta = false, kepala }: Props) {
+export function PemilihLokasi(props: Props) {
+  return props.padat ? <PemilihPadat {...props} /> : <PemilihPanel {...props} />;
+}
+
+/* ───────────── Tampilan ringkas: tiga pilihan, sekali lihat ───────────── */
+
+type Buka = "peta" | "kecamatan" | null;
+
+function PemilihPadat({ onTitik, onTitikPeta, onKecamatan, awalPeta = false, kepala }: Props) {
+  const gps = useGps(onTitik);
+  const [buka, setBuka] = useState<Buka>(awalPeta ? "peta" : null);
+  const meminta = gps.status.tahap === "meminta";
+  const idPeta = useId();
+  const idKec = useId();
+  const alih = (b: Exclude<Buka, null>) => setBuka((x) => (x === b ? null : b));
+
+  return (
+    <div className={css.pemilih}>
+      {kepala ?? <KepalaPemilih />}
+
+      <div className={css.pilihan}>
+        {/* Utama: GPS. Satu ketukan langsung ke hasil. */}
+        <button
+          type="button"
+          className={css.opsi}
+          data-utama
+          onClick={gps.minta}
+          disabled={meminta}
+          aria-describedby="status-gps"
+        >
+          <span className={css.opsiIkon} aria-hidden="true">
+            {meminta ? <Loader2 size={24} className={css.putar} /> : <LocateFixed size={24} />}
+          </span>
+          <span className={css.opsiTeks}>
+            <span className={css.opsiJudul}>{meminta ? "Menentukan lokasi…" : "Lokasi saya sekarang"}</span>
+            <span className={css.opsiKet}>Pakai GPS · paling tepat</span>
+          </span>
+        </button>
+        <p id="status-gps" className={css.statusGps} role="status">
+          {gps.status.tahap === "gagal" ? gps.status.pesan : ""}
+        </p>
+
+        <button
+          type="button"
+          className={css.opsi}
+          aria-expanded={buka === "peta"}
+          aria-controls={idPeta}
+          onClick={() => alih("peta")}
+        >
+          <span className={css.opsiIkon} aria-hidden="true">
+            <IkonPeta size={24} />
+          </span>
+          <span className={css.opsiTeks}>
+            <span className={css.opsiJudul}>Pilih di peta</span>
+            <span className={css.opsiKet}>Untuk rumah keluarga atau tempat lain</span>
+          </span>
+          <ChevronDown size={20} className={css.opsiPanah} aria-hidden="true" />
+        </button>
+        <div id={idPeta} className={css.opsiIsi} hidden={buka !== "peta"}>
+          {buka === "peta" && <PilihTitikPeta onTitik={onTitikPeta} />}
+        </div>
+
+        <button
+          type="button"
+          className={css.opsi}
+          aria-expanded={buka === "kecamatan"}
+          aria-controls={idKec}
+          onClick={() => alih("kecamatan")}
+        >
+          <span className={css.opsiIkon} aria-hidden="true">
+            <Landmark size={24} />
+          </span>
+          <span className={css.opsiTeks}>
+            <span className={css.opsiJudul}>Pilih kecamatan</span>
+            <span className={css.opsiKet}>Ringkasan tingkat kabupaten</span>
+          </span>
+          <ChevronDown size={20} className={css.opsiPanah} aria-hidden="true" />
+        </button>
+        <div id={idKec} className={css.opsiIsi} hidden={buka !== "kecamatan"}>
+          {buka === "kecamatan" && <FormKecamatan onKecamatan={onKecamatan} />}
+        </div>
+      </div>
+
+      <p className={css.privasiPendek}>
+        <ShieldCheck size={16} aria-hidden="true" />
+        Lokasi hanya dipakai untuk mencocokkan zona, tidak disimpan.
+      </p>
+    </div>
+  );
+}
+
+function FormKecamatan({ onKecamatan }: { onKecamatan: (id: string) => void }) {
+  const [provinsi, setProvinsi] = useState("");
+  const [kabupaten, setKabupaten] = useState("");
+  const [kecamatan, setKecamatan] = useState("");
+  return (
+    <form
+      className={css.formKecamatan}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (kecamatan) onKecamatan(kecamatan);
+      }}
+    >
+      <div className={css.kolomWilayah}>
+        <PilihWilayah
+          label="Provinsi"
+          kunci="provinsi"
+          muat={api.wilayah.provinsi}
+          nilai={provinsi}
+          onUbah={(v) => {
+            setProvinsi(v);
+            setKabupaten("");
+            setKecamatan("");
+          }}
+        />
+        <PilihWilayah
+          label="Kabupaten/kota"
+          kunci={provinsi ? `kabupaten:${provinsi}` : null}
+          muat={() => api.wilayah.kabupaten(provinsi)}
+          nilai={kabupaten}
+          onUbah={(v) => {
+            setKabupaten(v);
+            setKecamatan("");
+          }}
+        />
+        <PilihWilayah
+          label="Kecamatan"
+          kunci={kabupaten ? `kecamatan:${kabupaten}` : null}
+          muat={() => api.wilayah.kecamatan(kabupaten)}
+          nilai={kecamatan}
+          onUbah={setKecamatan}
+        />
+      </div>
+      <button type="submit" className={css.tombolUtama} disabled={!kecamatan}>
+        Lihat ringkasan
+      </button>
+    </form>
+  );
+}
+
+/* ───────────── Tampilan panel lengkap (aktivasi Siaga Rumah) ───────────── */
+
+function PemilihPanel({ onTitik, onTitikPeta, onKecamatan, awalPeta = false, kepala }: Props) {
   const gps = useGps(onTitik);
   const [bukaPeta, setBukaPeta] = useState(awalPeta);
   const [provinsi, setProvinsi] = useState("");

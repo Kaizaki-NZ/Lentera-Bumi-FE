@@ -468,3 +468,17 @@
   .statistik p { display: none; }
   .statistikAngka { font-size: 2rem; }
 }
+
+/* Baris saringan: cari | chip level | (pengisi) | urutan | saklar Daftar/Peta dalam satu baris di desktop.
+   Bila tidak muat, urutan dan saklar turun bersama dan tetap rata kanan. */
+.kolomCari { flex: 1 1 220px; min-width: 200px; max-width: 320px; }
+.filter .pengisi { flex: 0 1 0; min-width: 0; }
+.pilih { flex: 0 0 auto; min-width: 190px; }
+.filter { row-gap: 12px; }
+.chipBaris { flex: 0 1 auto; }
+@media (max-width: 1099px) {
+  .filter .pengisi { display: none; }
+  .kolomCari { flex: 1 1 100%; }
+  .chipBaris { flex: 1 1 100%; }
+  .pilih { flex: 1 1 auto; }
+}

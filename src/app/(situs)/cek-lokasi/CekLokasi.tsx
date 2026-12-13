@@ -88,6 +88,7 @@ export function CekLokasi() {
       onTitikPeta={pilihTitikPeta}
       onKecamatan={pilihKecamatan}
       awalPeta={bukaPeta}
+      padat
     />
   );
 }
