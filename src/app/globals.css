@@ -239,3 +239,25 @@ button {
     translate: none !important;
   }
 }
+
+/* ---------- Ikon panah ikut bergeser saat tombol disorot ----------
+   Menunjukkan arah: panah kanan ke halaman berikut, panah kiri kembali, tautan luar ke atas-kanan.
+   Hanya untuk mouse dan bila gerak tidak dikurangi. Layar Darurat ([data-diam]) tetap diam. */
+:is(a, button) :is(.lucide-arrow-right, .lucide-chevron-right, .lucide-arrow-left, .lucide-external-link) {
+  transition: transform var(--dur-sedang) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):not([data-diam] *):hover .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  :is(a, button):not([data-diam] *):hover .lucide-chevron-right {
+    transform: translateX(2px);
+  }
+  :is(a, button):not([data-diam] *):hover .lucide-arrow-left {
+    transform: translateX(-3px);
+  }
+  :is(a, button):not([data-diam] *):hover .lucide-external-link {
+    transform: translate(2px, -2px);
+  }
+}

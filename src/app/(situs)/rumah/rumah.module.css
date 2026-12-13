@@ -1021,3 +1021,69 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+
+/* ---------- Hover dan tekan (seragam di semua halaman) ----------
+   Hover hanya untuk mouse agar tidak tersangkut di layar sentuh. Warna dari token tema; tanpa
+   pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
+.tombolIkon,
+.tombolDarurat,
+.chip,
+.kumpul,
+.kabarTautan,
+.meta,
+.tautanKecil,
+.tautanUbah,
+.tombolTeks,
+.tombolTeksKecil {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    text-decoration-color var(--dur-cepat) ease,
+    box-shadow var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tombolIkon:not(:disabled):hover {
+    border-color: var(--text-accent);
+    background-color: var(--surface-sand);
+  }
+  .tombolDarurat:not([data-utama]):not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--surface-card) 90%, var(--brand-accent));
+  }
+  /* Tombol merah Awas: sedikit lebih gelap saat hover, teks putih tetap kontras. */
+  .tombolDarurat[data-utama]:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--status-awas) 74%, black);
+  }
+  .chip:not([aria-pressed="true"]):not(:disabled):hover {
+    border-color: var(--text-accent);
+  }
+  .kumpul:not([data-dipilih]):hover {
+    border-color: var(--text-accent);
+  }
+  .kabarTautan:not(:disabled):hover,
+  .meta:not(:disabled):hover,
+  .tautanKecil:not(:disabled):hover,
+  .tautanUbah:not(:disabled):hover,
+  .tombolTeks:not(:disabled):hover,
+  .tombolTeksKecil:not(:disabled):hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+  .kepalaRumah[data-gelap] .chip:not([aria-pressed="true"]):not(:disabled):hover,
+  .contoh[data-gelap] .chip:not([aria-pressed="true"]):not(:disabled):hover {
+    border-color: var(--text-on-dark);
+  }
+}
+.tombolIkon:not(:disabled):active,
+.tombolDarurat:not(:disabled):active,
+.chip:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tombolIkon:not(:disabled):active,
+  .tombolDarurat:not(:disabled):active,
+  .chip:not(:disabled):active {
+    transform: none;
+  }
+}

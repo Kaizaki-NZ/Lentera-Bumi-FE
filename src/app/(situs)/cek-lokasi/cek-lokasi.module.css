@@ -698,3 +698,58 @@
   background: var(--brand-primary);
   color: var(--text-on-dark);
 }
+
+/* ---------- Hover dan tekan (seragam di semua halaman) ----------
+   Hover hanya untuk mouse agar tidak tersangkut di layar sentuh. Warna dari token tema; tanpa
+   pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
+.tombolUtama,
+.tombolTerang,
+.tombolGelap,
+.tombolGelapBesar,
+.tombolKedua,
+.tombolTeks {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    text-decoration-color var(--dur-cepat) ease,
+    box-shadow var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tombolUtama:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--brand-primary) 88%, white);
+  }
+  .tombolTerang:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--surface-main) 86%, var(--brand-accent));
+  }
+  .tombolGelap:not(:disabled):hover,
+  .tombolGelapBesar:not(:disabled):hover {
+    border-color: var(--text-on-dark);
+    background-color: color-mix(in oklab, var(--text-on-dark) 12%, transparent);
+  }
+  .tombolKedua:not(:disabled):hover {
+    border-color: var(--text-accent);
+    background-color: var(--surface-sand);
+  }
+  .tombolTeks:not(:disabled):hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+.tombolUtama:not(:disabled):active,
+.tombolTerang:not(:disabled):active,
+.tombolGelap:not(:disabled):active,
+.tombolGelapBesar:not(:disabled):active,
+.tombolKedua:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tombolUtama:not(:disabled):active,
+  .tombolTerang:not(:disabled):active,
+  .tombolGelap:not(:disabled):active,
+  .tombolGelapBesar:not(:disabled):active,
+  .tombolKedua:not(:disabled):active {
+    transform: none;
+  }
+}

@@ -43,3 +43,24 @@
   color: var(--text-primary);
   text-underline-offset: 3px;
 }
+
+/* ---------- Hover dan tekan (seragam di semua halaman) ----------
+   Hover hanya untuk mouse agar tidak tersangkut di layar sentuh. Warna dari token tema; tanpa
+   pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
+.tautan,
+.nomor {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    text-decoration-color var(--dur-cepat) ease,
+    box-shadow var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tautan:not(:disabled):hover,
+  .nomor:not(:disabled):hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+}

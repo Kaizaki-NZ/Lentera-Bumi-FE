@@ -71,3 +71,30 @@
 .langkah svg {
   vertical-align: -3px;
 }
+
+/* ---------- Hover dan tekan (seragam di semua halaman) ----------
+   Hover hanya untuk mouse agar tidak tersangkut di layar sentuh. Warna dari token tema; tanpa
+   pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
+.tombol {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    text-decoration-color var(--dur-cepat) ease,
+    box-shadow var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tombol:not(:disabled):hover {
+    border-color: var(--text-accent);
+    background-color: var(--surface-sand);
+  }
+}
+.tombol:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tombol:not(:disabled):active {
+    transform: none;
+  }
+}

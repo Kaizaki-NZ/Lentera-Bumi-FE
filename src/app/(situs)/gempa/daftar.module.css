@@ -194,3 +194,30 @@
 .kartuGelap { background: var(--surface-ink); color: var(--text-on-dark); }
 .kartuGelap .tautanPanah { color: var(--text-on-dark); }
 .kartuGelap .langkah { color: var(--text-on-dark-muted); }
+
+/* ---------- Hover dan tekan (seragam di semua halaman) ----------
+   Hover hanya untuk mouse agar tidak tersangkut di layar sentuh. Warna dari token tema; tanpa
+   pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
+.tombolSekunder {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    text-decoration-color var(--dur-cepat) ease,
+    box-shadow var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tombolSekunder:not(:disabled):hover {
+    border-color: var(--text-accent);
+    background-color: var(--surface-sand);
+  }
+}
+.tombolSekunder:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tombolSekunder:not(:disabled):active {
+    transform: none;
+  }
+}

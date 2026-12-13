@@ -237,3 +237,36 @@
   color: var(--text-accent);
   text-underline-offset: 3px;
 }
+
+/* ---------- Hover dan tekan (seragam di semua halaman) ----------
+   Hover hanya untuk mouse agar tidak tersangkut di layar sentuh. Warna dari token tema; tanpa
+   pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
+.tombolUtama,
+.tautan,
+.tombolTeks {
+  transition:
+    background-color var(--dur-cepat) ease,
+    border-color var(--dur-cepat) ease,
+    color var(--dur-cepat) ease,
+    text-decoration-color var(--dur-cepat) ease,
+    box-shadow var(--dur-cepat) ease,
+    transform var(--dur-cepat) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tombolUtama:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--brand-primary) 88%, white);
+  }
+  .tautan:not(:disabled):hover,
+  .tombolTeks:not(:disabled):hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+.tombolUtama:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tombolUtama:not(:disabled):active {
+    transform: none;
+  }
+}

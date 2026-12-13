@@ -134,7 +134,7 @@ export function TampilanRumah({
 
   if (mode === 4) {
     return (
-      <div className={css.darurat} data-penuh>
+      <div className={css.darurat} data-penuh data-diam>
         <div className={css.daruratIsi}>
           {baris(true)}
           <ModeKepala mode={4} gunung={utama?.nama ?? null} waktu={waktu} simulasi={simulasi} gelap>
