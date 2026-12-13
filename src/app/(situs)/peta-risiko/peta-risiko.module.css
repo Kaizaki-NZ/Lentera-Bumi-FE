@@ -1077,7 +1077,9 @@
 @media (min-width: 900px) {
   .tata {
     position: relative;
+    isolation: isolate;
     display: block;
+    height: max(480px, calc(100dvh - var(--tinggi-pita) - var(--tinggi-kepala)));
     --geser: 24px;
   }
   .tata[data-panel-lebar="buka"] { --geser: 428px; }
@@ -1088,7 +1090,8 @@
     top: 16px;
     left: 16px;
     bottom: 16px;
-    z-index: 1100;
+    /* Tetap di atas kontrol & kartu peta (1000–1001), di bawah navbar situs (.kepala 1100). */
+    z-index: 1050;
     width: 396px;
     padding: 24px;
     border: 0;
