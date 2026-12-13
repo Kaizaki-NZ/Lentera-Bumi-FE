@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { LABEL_ARSIP } from "@/komponen/Atribusi";
 import Link from "next/link";
 import { hurufJudul } from "@/klien/format";
 import { useData } from "@/klien/useData";
@@ -59,7 +60,7 @@ export function StatusHariIni({ className }: { className?: string }) {
         </h2>
         {waktu && (
           <span className={css.monoData} data-basi={meta.basi || undefined}>
-            {meta.basi ? `Data lama · ${waktu}` : waktu}
+            {meta.basi ? `${LABEL_ARSIP} · ${waktu}` : waktu}
           </span>
         )}
       </div>

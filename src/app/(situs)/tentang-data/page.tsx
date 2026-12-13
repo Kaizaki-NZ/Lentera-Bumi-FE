@@ -109,6 +109,7 @@ const JANJI = [
   "Teks rekomendasi resmi tidak diubah; penjelasan kami ditandai terpisah.",
   "Status tidak hanya ditunjukkan dengan warna, selalu ada angka level dan teksnya.",
   "Ringan untuk ponsel murah dan sinyal lemah. Saat offline, data terakhir tetap tampil berlabel “Data lama”.",
+  "Bila koneksi ke API MAGMA terbatas, aplikasi tetap berjalan dengan arsip data resmi terakhir dari server kami, berlabel “Data lama · Arsip snapshot” beserta waktu aslinya. Arsip ini bukan kondisi terkini.",
 ] as const;
 
 const BATASAN = [

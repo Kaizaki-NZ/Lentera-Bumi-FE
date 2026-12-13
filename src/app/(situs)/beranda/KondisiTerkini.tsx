@@ -4,7 +4,7 @@ import { ArrowRight, Database, Waves } from "lucide-react";
 import Link from "next/link";
 import { gabungMeta, metaDari } from "@/klien/meta";
 import { useData } from "@/klien/useData";
-import { TautanMagma } from "@/komponen/Atribusi";
+import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import { hari, jam, kedalaman, magnitudo, rapikanLokasi } from "../gempa/format-gempa";
 import { diAtasNormal, jamDiperbarui, muatGempa, muatGunung, waktuLengkap } from "./data";
 import { KartuGunungApi } from "./KartuGunungApi";
@@ -111,7 +111,7 @@ export function KondisiTerkini() {
           . Lentera Bumi bukan kanal peringatan resmi PVMBG.
           <TautanMagma href={metaGabung?.tautanSumber} />
         </p>
-        {metaGabung?.basi && <span className={css.chipGaris}>Data lama</span>}
+        {metaGabung?.basi && <span className={css.chipGaris}>{LABEL_ARSIP}</span>}
       </div>
     </>
   );

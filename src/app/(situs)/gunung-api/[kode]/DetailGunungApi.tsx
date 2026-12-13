@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, Check, CloudSun, Database, ExternalLink, FileText, Plane, Wind } from "lucide-react";
-import { TautanMagma } from "@/komponen/Atribusi";
+import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { GunungApiDetail, JumlahHarian, Meta, TrenGempa, Waktu } from "@/kontrak";
 import { api, GalatApi } from "@/klien/api";
 import { artinya, sektorDari, jarakKm, type Sektor } from "@/klien/artinya";
@@ -328,7 +328,7 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
               {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan resmi PVMBG.
               <TautanMagma href={meta.tautanSumber} />
             </p>
-            {meta.basi && <span className={css.chipGaris}>Data lama</span>}
+            {meta.basi && <span className={css.chipGaris}>{LABEL_ARSIP}</span>}
           </div>
         </div>
       </section>

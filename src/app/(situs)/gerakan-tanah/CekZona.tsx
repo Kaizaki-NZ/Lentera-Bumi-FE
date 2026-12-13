@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Loader2, LocateFixed, MapPin, Search } from "lucide-react";
+import { LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { Titik } from "@/kontrak";
 import { api } from "@/klien/api";
 import { hurufJudul } from "@/klien/format";
@@ -108,7 +109,7 @@ function Fakta({ diperbarui, basi }: { diperbarui?: string | null; basi?: boolea
           <dt>Dicek</dt>
           <dd>
             {diperbarui}
-            {basi && <> · Data lama</>}
+            {basi && <> · {LABEL_ARSIP}</>}
           </dd>
         </div>
       )}

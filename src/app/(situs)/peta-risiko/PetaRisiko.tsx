@@ -1,7 +1,7 @@
 "use client";
 
 import { Activity, ArrowRight, CloudRain, Database, Layers, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
-import { TautanMagma } from "@/komponen/Atribusi";
+import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { Map as PetaLeaflet } from "leaflet";
 import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -521,7 +521,7 @@ export function PetaRisiko() {
                 resmi PVMBG.
                 <TautanMagma href={meta.tautanSumber} />
               </p>
-              {meta.basi && <span className={css.chipGaris}>Data lama</span>}
+              {meta.basi && <span className={css.chipGaris}>{LABEL_ARSIP}</span>}
             </div>
           )}
         </div>
