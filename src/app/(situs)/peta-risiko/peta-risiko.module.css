@@ -65,6 +65,7 @@
 }
 
 .cari:focus-within { border-color: var(--brand-primary); }
+.cari input:focus-visible { box-shadow: none; }
 
 .cari input {
   flex: 1;
@@ -928,7 +929,7 @@
 .sumberIsi .atribusiZona { padding: 0; border: 0; background: none; }
 @media (max-width: 420px) {
   /* Di layar HP sempit (~360px), ringkasan tetap satu baris rapi tanpa kata "resmi" terpisah sendirian. */
-  .sumberLipat > summary { gap: 6px; padding: 6px 10px; font-size: 0.6875rem; }
+  .sumberLipat > summary { gap: 6px; padding: 6px 10px; font-size: 0.65625rem; letter-spacing: -0.02em; }
 }
 @media (prefers-reduced-motion: reduce) { .sumberPanah { transition: none; } }
 
@@ -998,6 +999,7 @@
     font-size: 1rem;
     outline: none;
   }
+  .cariMengambangKolom input:focus-visible { box-shadow: none; }
   .cariMengambang:focus-within { box-shadow: 0 0 0 2px var(--brand-primary), 0 8px 24px rgb(46 28 20 / 0.12); }
   .bukaSamping {
     display: grid;
@@ -1171,6 +1173,7 @@
     font-size: 0.9375rem;
     outline: none;
   }
+  .cariMengambangKolom input:focus-visible { box-shadow: none; }
   .cariMengambang:focus-within { box-shadow: 0 0 0 2px var(--brand-primary), 0 8px 24px rgb(46 28 20 / 0.12); }
   .bukaSamping {
     display: grid;
