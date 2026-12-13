@@ -21,6 +21,7 @@ import { api, MODE_TIRUAN } from "@/klien/api";
 import {
   bacaSemuaLangganan,
   berhenti,
+  dengarPushMasuk,
   MAKS_LANGGANAN,
   ujiNotifikasiLokal,
   type LanggananTersimpan,
@@ -545,6 +546,8 @@ export function StatusNotifikasi({ onUbah, beberapaRumah }: { onUbah: () => void
   const [memprosesId, setMemprosesId] = useState<string | null>(null);
   const [menguji, setMenguji] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => dengarPushMasuk(), []);
 
   const matikan = async (item: LanggananTersimpan) => {
     if (!window.confirm(`Matikan notifikasi untuk ${item.wilayah}?`)) return;

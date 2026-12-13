@@ -144,21 +144,107 @@ export async function berhenti(id: string) {
   }
 }
 
-/** Tampilkan 1 notifikasi uji lokal via Service Worker untuk memastikan izin & tampilan perangkat bekerja. */
+/** Putar nada peringatan singkat memakai Web Audio API (0 berkas eksternal, jalan saat tab terbuka). */
+export function bunyikanNadaPeringatan(mendesak = true): void {
+  if (typeof window === "undefined") return;
+  const Ctx =
+    window.AudioContext ??
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    const ctx = new Ctx();
+    const nada = mendesak ? [880, 660, 880] : [660, 880];
+    const mulai = ctx.currentTime + 0.02;
+    nada.forEach((frek, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t0 = mulai + idx * 0.2;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(frek, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.17);
+    });
+    window.setTimeout(() => {
+      void ctx.close().catch(() => undefined);
+    }, 900);
+  } catch {
+    // Abaikan bila kebijakan autoplay browser menahan audio.
+  }
+}
+
+/** Dengarkan sinyal push masuk dari Service Worker saat tab terbuka untuk memutar nada peringatan. */
+export function dengarPushMasuk(): () => void {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) return () => {};
+  const handler = (event: MessageEvent) => {
+    const data = event.data as { jenis?: string; mendesak?: boolean } | null;
+    if (data?.jenis === "lentera-push-masuk") {
+      bunyikanNadaPeringatan(Boolean(data.mendesak));
+    }
+  };
+  navigator.serviceWorker.addEventListener("message", handler);
+  return () => navigator.serviceWorker.removeEventListener("message", handler);
+}
+
+/** Tampilkan 1 notifikasi uji lokal (instan dengan timeout pengaman, ikon bahaya, & nada peringatan). */
 export async function ujiNotifikasiLokal(wilayah?: string): Promise<void> {
-  if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator)) {
+  if (typeof window === "undefined" || !("Notification" in window)) {
     throw new GalatPush("Browser ini belum mendukung notifikasi.");
   }
   const izin = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (izin !== "granted") {
     throw new GalatPush("Izin notifikasi belum aktif di browser ini.");
   }
-  const reg = (await navigator.serviceWorker.getRegistration("/")) ?? (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
-  await navigator.serviceWorker.ready;
-  await reg.showNotification(`Uji Notifikasi · Lentera Bumi`, {
-    body: `Notifikasi aktif${wilayah ? ` untuk ${wilayah}` : ""}. Ini pesan uji lokal di perangkat Anda. Bukan kanal peringatan resmi PVMBG.`,
-    icon: "/icon-192.png",
-    tag: `uji-lokal-${Date.now()}`,
-    data: { tautan: "/rumah" },
+
+  bunyikanNadaPeringatan(true);
+
+  const judul = "Uji Peringatan · Lentera Bumi";
+  const body = `Notifikasi aktif${wilayah ? ` untuk ${wilayah}` : ""}. Ini pesan uji lokal di perangkat Anda. Bukan kanal peringatan resmi PVMBG.`;
+  const tag = `uji-lokal-${Date.now()}`;
+
+  if ("serviceWorker" in navigator) {
+    try {
+      let reg = await navigator.serviceWorker.getRegistration("/");
+      if (!reg) {
+        reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      }
+      if (!reg.active) {
+        await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error("timeout")), 3_000)),
+        ]);
+      }
+      await reg.showNotification(judul, {
+        body,
+        tag,
+        lang: "id",
+        icon: "/ikon/ikon-bahaya-192.png",
+        badge: "/ikon/lencana-96.png",
+        requireInteraction: true,
+        silent: false,
+        data: { tautan: "/rumah" },
+        ...({
+          renotify: true,
+          vibrate: [300, 120, 300, 120, 500],
+          actions: [{ action: "buka", title: "Lihat arahan" }],
+        } as NotificationOptions),
+      });
+      return;
+    } catch {
+      // Fallback instan ke Notification API standar bila SW belum aktif / timeout 3 detik
+    }
+  }
+
+  new Notification(judul, {
+    body,
+    tag,
+    lang: "id",
+    icon: "/ikon/ikon-bahaya-192.png",
+    requireInteraction: true,
+    silent: false,
   });
 }

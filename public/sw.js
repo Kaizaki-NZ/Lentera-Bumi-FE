@@ -20,6 +20,7 @@ const SEMUA_CACHE = [CACHE_ASET, CACHE_HALAMAN, CACHE_API];
 
 const HALAMAN_OFFLINE = "/offline";
 const HALAMAN_AWAL = ["/", "/rumah", "/panduan-siaga", HALAMAN_OFFLINE];
+const IKON_AWAL = ["/ikon/ikon-192.png", "/ikon/ikon-siaga-192.png", "/ikon/ikon-bahaya-192.png", "/ikon/lencana-96.png"];
 const HALAMAN_CACHE_DULU = ["/panduan-siaga"];
 
 /* API yang tidak boleh disimpan: langganan push bersifat pribadi dan selalu harus segar. */
@@ -30,11 +31,15 @@ const BATAS_API = 80;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_HALAMAN)
-      // Satu halaman gagal tidak boleh menggagalkan pemasangan.
-      .then((c) => Promise.allSettled(HALAMAN_AWAL.map((u) => c.add(u))))
-      .then(() => self.skipWaiting()),
+    Promise.all([
+      caches
+        .open(CACHE_HALAMAN)
+        // Satu halaman gagal tidak boleh menggagalkan pemasangan.
+        .then((c) => Promise.allSettled(HALAMAN_AWAL.map((u) => c.add(u)))),
+      caches
+        .open(CACHE_ASET)
+        .then((c) => Promise.allSettled(IKON_AWAL.map((u) => c.add(u)))),
+    ]).then(() => self.skipWaiting()),
   );
 });
 
@@ -161,15 +166,40 @@ self.addEventListener("push", (event) => {
   if (!pesan || typeof pesan.judul !== "string") return;
 
   const tautan = typeof pesan.tautan === "string" && pesan.tautan.startsWith("/") ? pesan.tautan : "/";
+  const gabungan = `${pesan.judul} ${pesan.isi ?? ""} ${pesan.tag ?? ""}`;
+  const kritis = /\b(level\s*iv|awas|tsunami|red)\b/i.test(gabungan);
+  const siaga = !kritis && /\b(level\s*iii|siaga|orange|letusan|erupsi|uji)\b/i.test(gabungan);
+  const mendesak = kritis || siaga;
+  const icon = kritis
+    ? "/ikon/ikon-bahaya-192.png"
+    : siaga
+      ? "/ikon/ikon-siaga-192.png"
+      : "/ikon/ikon-192.png";
+
   event.waitUntil(
-    self.registration.showNotification(pesan.judul, {
-      body: String(pesan.isi ?? ""),
-      tag: String(pesan.tag ?? "lentera"),
-      lang: "id",
-      icon: "/ikon/ikon-192.png",
-      badge: "/ikon/lencana-96.png",
-      data: { tautan },
-    }),
+    Promise.all([
+      self.registration.showNotification(pesan.judul, {
+        body: String(pesan.isi ?? ""),
+        tag: String(pesan.tag ?? "lentera"),
+        lang: "id",
+        icon,
+        badge: "/ikon/lencana-96.png",
+        requireInteraction: mendesak,
+        renotify: true,
+        silent: false,
+        vibrate: mendesak ? [300, 120, 300, 120, 500] : [200, 100, 200],
+        actions: [{ action: "buka", title: "Lihat arahan" }],
+        data: { tautan },
+      }),
+      self.clients
+        .matchAll({ type: "window", includeUncontrolled: true })
+        .then((jendela) => {
+          for (const j of jendela) {
+            j.postMessage({ jenis: "lentera-push-masuk", mendesak, judul: pesan.judul });
+          }
+        })
+        .catch(() => undefined),
+    ]),
   );
 });
 
