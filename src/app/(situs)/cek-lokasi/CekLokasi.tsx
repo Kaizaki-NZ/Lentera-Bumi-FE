@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Titik } from "@/kontrak";
 import { PemilihLokasi } from "./PemilihLokasi";
@@ -23,6 +23,13 @@ export function CekLokasi() {
     dariPeta: boolean;
   } | null>(null);
   const [bukaPeta, setBukaPeta] = useState(false);
+  const modeTampilan = titik ? `titik:${titik.titik.lat},${titik.titik.lng}` : idKecamatan ? `kec:${idKecamatan}` : `pilih:${bukaPeta}`;
+
+  // Kembalikan guliran ke atas tiap beralih antara pemilih lokasi dan hasil pengecekan
+  // agar halaman tidak mendarat di footer saat tinggi konten berubah.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [modeTampilan]);
 
   const pilihTitik = useCallback(
     (t: Titik, dariPeta = false) => {

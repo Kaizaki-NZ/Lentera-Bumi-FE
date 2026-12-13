@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "@/klien/api";
 import { bacaTitipan, modeRumahDariPeta, useDaftarRumah, type Mode } from "@/klien/rumah";
 import { sekali } from "@/klien/sekali";
@@ -18,6 +18,13 @@ export function Rumah() {
   const daftar = useDaftarRumah();
   // "Jadikan rumah saya" dari Cek Lokasi membuka aktivasi walau rumah lama sudah ada.
   const [aksi, setAksi] = useState<"ubah" | "tambah" | null>(() => (bacaTitipan() !== null ? "ubah" : null));
+  const indeksAktif = daftar?.aktif ?? -1;
+
+  // Kembalikan guliran ke atas tiap berpindah antara tampilan rumah, aktivasi, atau ganti rumah aktif
+  // agar halaman pendek (mis. langkah aktivasi / spinner memuat) tidak mendarat di footer.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [aksi, indeksAktif]);
 
   // Muat level semua gunung sekali saat ada >1 rumah, supaya tanda mode di pemilih rumah
   // langsung terlihat dan tidak berkedip tiap warga berpindah antar-rumah.

@@ -55,7 +55,13 @@ export function Aktivasi({ tambah = false, jumlahRumah = 0, onBatal, onTersimpan
   const [nama, setNama] = useState<string>(namaAwal);
   const [pilihan, setPilihan] = useState<TitipanLokasi | null>(bacaTitipan);
   const [notif, setNotif] = useState<BahanNotif | null>(null);
+  const langkahKe: 1 | 2 | 3 = notif ? 3 : pilihan ? 2 : 1;
   useEffect(() => buangTitipan(), []);
+  // Kembalikan guliran ke atas tiap berpindah langkah aktivasi (1 -> 2 -> 3 atau kembali)
+  // supaya tidak terjatuh ke footer saat tinggi halaman menyusut ke spinner / langkah berikutnya.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [langkahKe]);
 
   const tersimpan = (bahan: BahanNotif) => {
     onTersimpan();
