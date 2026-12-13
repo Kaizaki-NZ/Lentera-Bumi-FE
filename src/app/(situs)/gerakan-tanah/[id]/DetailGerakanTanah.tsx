@@ -112,7 +112,7 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
             <JudulPerKata id="judul-kejadian" className={css.judulBagian}>
               {"Kejadian"}
             </JudulPerKata>
-            <p style={{ whiteSpace: "pre-line" }}>{g.deskripsi}</p>
+            <TeksTanggapan teks={g.deskripsi} />
             {g.deskripsi.trimEnd().endsWith("…") && (
               <p className={css.ket}>Ringkasan dari MAGMA dibatasi 300 karakter. Teks lengkapnya ada di MAGMA.</p>
             )}
@@ -127,9 +127,7 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
             </div>
             {g.rekomendasi ? (
               <>
-                <p className={css.bacaanBesar} style={{ whiteSpace: "pre-line" }}>
-                  {g.rekomendasi}
-                </p>
+                <TeksTanggapan teks={g.rekomendasi} besar />
                 <p className={css.ket}>Disalin dari tanggapan PVMBG tanpa diubah.</p>
               </>
             ) : (
@@ -159,6 +157,42 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
         </div>
       </div>
     </article>
+  );
+}
+
+/** Deteksi baris subjudul singkat pada teks polos laporan PVMBG (mis. "Morfologi", "Geologi"). */
+function adalahSubjudul(baris: string) {
+  return (
+    baris.length <= 65 &&
+    /^[A-Z]/.test(baris) &&
+    !/[.;?!,…]$/.test(baris) &&
+    !/^\d+[.)]\s/.test(baris)
+  );
+}
+
+/**
+ * Memecah teks laporan PVMBG per baris baru menjadi paragraf terpisah dan subjudul rapi
+ * tanpa mengubah satu kata pun dari teks sumber.
+ */
+function TeksTanggapan({ teks, besar }: { teks: string; besar?: boolean }) {
+  const baris = teks
+    .split(/\r?\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return (
+    <div className={besar ? `${css.paragrafDaftar} ${css.bacaanBesar}` : css.paragrafDaftar}>
+      {baris.map((b, i) =>
+        adalahSubjudul(b) ? (
+          <h3 key={i} className={css.subJudulBacaan}>
+            {b}
+          </h3>
+        ) : (
+          <p key={i} className={css.paragrafRata}>
+            {b}
+          </p>
+        ),
+      )}
+    </div>
   );
 }
 

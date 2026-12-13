@@ -612,6 +612,37 @@
   line-height: 1.7;
 }
 
+.paragrafDaftar {
+  display: grid;
+  gap: 14px;
+}
+
+.paragrafRata {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  text-wrap: wrap;
+}
+
+.subJudulBacaan {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-primary);
+  text-align: left;
+  hyphens: none;
+}
+
+.subJudulBacaan:first-child {
+  margin-top: 0;
+}
+
+.subJudulBacaan + .subJudulBacaan {
+  margin-top: -4px;
+  font-weight: 600;
+}
+
 .kartuRekomendasi {
   display: grid;
   gap: var(--space-3);
