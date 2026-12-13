@@ -397,6 +397,21 @@
 
 .daftarKanvas > * { max-width: 720px; margin-inline: auto; }
 
+/* Di tampilan Daftar penuh, daftar mengalir alami tanpa terkurung kotak gulir 28rem. */
+.daftarKanvas .daftar { max-height: none; overflow: visible; }
+.daftarKanvas .daftar > li + li {
+  border-top: 1px solid color-mix(in oklab, var(--border-default) 70%, transparent);
+}
+.daftarKanvas .alisBaris {
+  padding: 0 var(--space-3) 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-default);
+}
+.daftarKanvas .ket,
+.daftarKanvas .gagal {
+  padding: 12px var(--space-3);
+}
+
 /* Di layar sempit daftar di samping disembunyikan; daftarnya pindah ke kanvas lewat tombol Daftar. */
 @media (max-width: 899px) {
   .kelompokDaftar { display: none; }
@@ -681,11 +696,12 @@
   gap: 8px;
 }
 
-/* Layar sempit, tampilan Daftar: daftar mengalir biasa, tidak terkurung tinggi kanvas. */
+/* Layar sempit, tampilan Daftar: daftar mengalir biasa di bawah pil cari (12–64px) + sakelar Peta/Daftar (76–120px). */
 @media (max-width: 899px) {
   .tata[data-tampilan="daftar"] .kanvas { min-height: 0; }
-  .tata[data-tampilan="daftar"] .daftarKanvas { position: static; padding: 72px 16px 16px; }
-  .tata[data-tampilan="daftar"] .bawah { position: static; padding: 0 16px 16px; }
+  .tata[data-tampilan="daftar"] .daftarKanvas { position: static; padding: 136px 12px 16px; }
+  .tata[data-tampilan="daftar"] .bawah { position: static; padding: 0 12px 20px; }
+  .tata[data-tampilan="daftar"] .sumberLipat { width: 100%; }
 }
 
 /* ───── Zona resmi PVMBG (WMS, kontrak v0.4) ───── */
@@ -910,6 +926,10 @@
   padding: 0 12px 12px;
 }
 .sumberIsi .atribusiZona { padding: 0; border: 0; background: none; }
+@media (max-width: 420px) {
+  /* Di layar HP sempit (~360px), ringkasan tetap satu baris rapi tanpa kata "resmi" terpisah sendirian. */
+  .sumberLipat > summary { gap: 6px; padding: 6px 10px; font-size: 0.6875rem; }
+}
 @media (prefers-reduced-motion: reduce) { .sumberPanah { transition: none; } }
 
 /* Legenda lipat (Des 2026): judul jadi tombol; di HP tampil terlipat, bukan disembunyikan. */
@@ -1173,6 +1193,8 @@
   .bawah { left: var(--geser); transition: left 280ms var(--ease-out); }
   .pesanZona { left: calc(var(--geser) + (100% - var(--geser)) / 2); }
   .daftarKanvas { padding-left: var(--geser); }
+  /* Saat panel kiri ditutup, pil cari (16–68px) + sakelar Peta/Daftar (84–128px) butuh ruang atas 144px. */
+  .tata[data-panel-lebar="tutup"] .daftarKanvas { padding-top: 144px; }
   .pilihTampilan { box-shadow: 0 2px 8px rgb(46 28 20 / 0.1); }
   .kontrol button { box-shadow: 0 2px 8px rgb(46 28 20 / 0.1); }
 }

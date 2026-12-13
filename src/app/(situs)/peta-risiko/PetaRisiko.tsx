@@ -233,6 +233,24 @@ export function PetaRisiko() {
     </ul>
   );
 
+  const isiDaftar = (
+    <>
+      {data.status === "memuat" && <p className={css.ket}>Memuat data MAGMA…</p>}
+      {data.status === "gagal" && (
+        <div className={css.gagal} role="alert">
+          <p>{data.galat.message}</p>
+          <button type="button" className={css.tombolKedua} onClick={data.ulangi}>
+            Coba lagi
+          </button>
+        </div>
+      )}
+      {semua && diTampilan.length === 0 && (
+        <p className={css.ket}>Tidak ada penanda di bagian peta ini. Geser peta atau ubah lapisan dan pencarian.</p>
+      )}
+      {daftarBaris}
+    </>
+  );
+
   return (
     <div
       className={css.tata}
@@ -420,19 +438,7 @@ export function PetaRisiko() {
             <span>Di tampilan ini · {semua ? diTampilan.length : "…"}</span>
             <span>Urut: level</span>
           </h2>
-          {data.status === "memuat" && <p className={css.ket}>Memuat data MAGMA…</p>}
-          {data.status === "gagal" && (
-            <div className={css.gagal} role="alert">
-              <p>{data.galat.message}</p>
-              <button type="button" className={css.tombolKedua} onClick={data.ulangi}>
-                Coba lagi
-              </button>
-            </div>
-          )}
-          {semua && diTampilan.length === 0 && (
-            <p className={css.ket}>Tidak ada penanda di bagian peta ini. Geser peta atau ubah lapisan dan pencarian.</p>
-          )}
-          {daftarBaris}
+          {isiDaftar}
         </section>
 
         <p className={css.catatanZona}>
@@ -475,7 +481,7 @@ export function PetaRisiko() {
             <span>Di tampilan ini · {semua ? diTampilan.length : "…"}</span>
             <span>Urut: level</span>
           </p>
-          {daftarBaris}
+          {isiDaftar}
         </div>
 
         {/* HP: kotak cari mengambang ala aplikasi peta. Nilainya sama dengan kotak cari di panel. */}
