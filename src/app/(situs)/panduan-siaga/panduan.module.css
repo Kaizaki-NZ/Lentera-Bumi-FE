@@ -30,7 +30,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-on-dark-muted);
@@ -63,7 +63,7 @@
 }
 
 .judul {
-  font-size: clamp(2.75rem, 4.17vw, 3.75rem);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
   max-width: 640px;
@@ -233,7 +233,7 @@
 .ketTahap {
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--garis, var(--border-default));
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -264,7 +264,7 @@
 
 .nomorLangkah {
   padding-top: 0.15em;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--text-accent);
@@ -413,7 +413,7 @@
 }
 
 .alis {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -456,7 +456,7 @@
 }
 
 .angkaNomor {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-size: 1.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -559,3 +559,19 @@
     transform: none;
   }
 }
+
+/* 4.0 (desain Stitch, Des 2026): panel gelap dijadikan kartu putih. */
+.tahapGelap,
+.darurat {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  /* Token "di atas gelap" dipetakan ulang ke warna terang agar isi lama tetap terbaca. */
+  --text-on-dark: #2a211c;
+  --text-on-dark-muted: #6a5f55;
+  --border-on-dark: var(--border-default);
+  --brand-accent: var(--text-accent);
+  --surface-ink: var(--surface-card);
+}
+.tahapGelap { --garis: var(--border-default); }
+.darurat .nomor { border-top-color: var(--border-default); }

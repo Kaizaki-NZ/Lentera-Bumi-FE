@@ -9,7 +9,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -38,7 +38,7 @@
 }
 
 .judul {
-  font-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -165,7 +165,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-on-dark-muted);
@@ -193,7 +193,7 @@
 }
 
 .fakta dt {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: var(--text-on-dark-muted);
@@ -341,7 +341,7 @@
 }
 
 .chipJumlah {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   opacity: 0.75;
@@ -402,7 +402,7 @@
 
 .labelSel {
   min-width: 6.5rem;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: var(--text-secondary);
@@ -420,7 +420,7 @@
 }
 
 .barisWaktu {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
 }
@@ -446,7 +446,7 @@
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-s);
     background: var(--surface-sand);
-    font-family: var(--font-body);
+    font-family: var(--font-data);
     font-variant-numeric: tabular-nums;
     font-size: 0.6875rem;
     color: var(--text-accent);
@@ -559,7 +559,7 @@
 }
 
 .tindakanJudul {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -598,7 +598,7 @@
 }
 
 .panelKet {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: var(--text-accent);
@@ -787,4 +787,17 @@
   .tombolKedua:not(:disabled):active {
     transform: none;
   }
+}
+
+/* 4.0 (desain Stitch, Des 2026): panel gelap dijadikan kartu putih. */
+.kartuTindakan {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  /* Token "di atas gelap" dipetakan ulang ke warna terang agar isi lama tetap terbaca. */
+  --text-on-dark: #2a211c;
+  --text-on-dark-muted: #6a5f55;
+  --border-on-dark: var(--border-default);
+  --brand-accent: var(--text-accent);
+  --surface-ink: var(--surface-card);
 }

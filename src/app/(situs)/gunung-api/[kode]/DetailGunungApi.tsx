@@ -131,12 +131,15 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
 
           <div className={css.statusTata}>
             <div className={css.statusKiri}>
-              <span className={css.badgeBesar}>
-                <BadgeLevel level={g.level} />
-              </span>
-              <JudulPerKata as="h1" saatMuat id="judul-gunung" ref={judul} tabIndex={-1} className={css.nama}>
-                {g.nama}
-              </JudulPerKata>
+              {/* Desain Stitch: nama gunung dan lencana level di satu baris. */}
+              <div className={css.judulBaris}>
+                <JudulPerKata as="h1" saatMuat id="judul-gunung" ref={judul} tabIndex={-1} className={css.nama}>
+                  {g.nama}
+                </JudulPerKata>
+                <span className={css.badgeBesar}>
+                  <BadgeLevel level={g.level} />
+                </span>
+              </div>
               <p className={css.identitas}>
                 {hurufAwal(g.kabupaten)}, {hurufAwal(g.provinsi)} · {g.elevasi.toLocaleString("id-ID")} mdpl ·{" "}
                 {koordinat(g.titik.lat, g.titik.lng)}

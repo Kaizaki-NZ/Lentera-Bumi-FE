@@ -37,7 +37,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -83,7 +83,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -104,7 +104,7 @@
 .badgeBesar > span { gap: 10px; padding: 5px 15px 5px 5px; font-size: 1.015625rem; }
 .badgeBesar > span > span:first-child { width: 35px; height: 27.5px; font-size: 0.9375rem; }
 
-.identitas { margin: 0; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
+.identitas { margin: 0; font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
 
 .ringkas {
   max-width: 600px;
@@ -118,7 +118,7 @@
 
 .fakta { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 0; }
 .fakta div { display: flex; flex-direction: column; gap: 4px; }
-.fakta dt { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: var(--text-secondary); }
+.fakta dt { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: var(--text-secondary); }
 .fakta dd { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
 
 /* ---------- Skema radius & sektor ---------- */
@@ -146,7 +146,7 @@
 
 .sektor { fill: var(--warna); fill-opacity: 0.35; }
 .cincin { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; stroke-dasharray: 4 4; }
-.labelCincin { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; letter-spacing: 0.96px; fill: var(--text-secondary); }
+.labelCincin { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; letter-spacing: 0.96px; fill: var(--text-secondary); }
 .puncak { fill: var(--text-primary); }
 
 .legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.875rem; line-height: 1.55; }
@@ -177,7 +177,7 @@
 }
 .rekomendasi > li > p { margin: 0; font-size: 0.875rem; line-height: 1.55; }
 
-.nomor { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--text-accent); }
+.nomor { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; color: var(--text-accent); }
 
 .artinya { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border-default); }
 .artinya p { margin: 0; font-size: 0.875rem; font-weight: 500; line-height: 1.55; }
@@ -197,7 +197,7 @@
 
 .riwayatDaftar { margin: 0; padding: 0; list-style: none; }
 .riwayatDaftar li { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border-default); }
-.riwayatDaftar time { flex: none; width: 100px; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
+.riwayatDaftar time { flex: none; width: 100px; font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); }
 .riwayatDaftar li > span { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .riwayatDaftar li > span > span:last-child { font-size: 0.875rem; line-height: 1.55; color: var(--text-secondary); }
 
@@ -245,7 +245,7 @@
   position: absolute;
   right: calc(100% + 8px);
   top: -8px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -258,7 +258,7 @@
 
 .grafikCatatan {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -289,7 +289,7 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -362,4 +362,39 @@
   .tombolPrimer:not(:disabled):active {
     transform: none;
   }
+}
+
+/* ===================== Detail 4.0 (desain Stitch, Des 2026) =====================
+   Judul sedang dengan lencana di sampingnya, isi dalam kartu putih di atas krem. */
+.judulBaris { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.nama { font-size: clamp(2.25rem, 3.4vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; }
+.status { padding-top: clamp(20px, 2.4vw, 32px); padding-bottom: clamp(40px, 4vw, 56px); }
+.statusKiri { gap: 18px; }
+.statusTata { gap: 32px; }
+@media (min-width: 1150px) {
+  .statusTata { grid-template-columns: minmax(0, 1fr) 520px; gap: 32px; }
+}
+.ringkas {
+  padding: 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.judulL { font-size: clamp(1.5rem, 2.2vw, 1.875rem); line-height: 1.2; }
+.bagian { padding-block: clamp(40px, 4.4vw, 64px); }
+.pasir { background: var(--surface-main); border-top: 1px solid var(--border-default); }
+.rekomendasi > li,
+.rekomendasiUtuh { border: 1px solid var(--border-default); }
+.nomor {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--status-siaga) 14%, var(--surface-card));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }

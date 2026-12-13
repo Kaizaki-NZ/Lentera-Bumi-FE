@@ -19,7 +19,7 @@
   font-family: var(--font-display);
   font-weight: 600;
 }
-.judulXL { font-size: clamp(2.75rem, 4.17vw, 3.75rem); line-height: 1.04; letter-spacing: -0.02em; }
+.judulXL { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; }
 .judulM { font-size: clamp(1.625rem, 2.08vw, 1.875rem); line-height: 1.2; letter-spacing: -0.01em; }
 .judulS { font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.005em; }
 
@@ -29,7 +29,7 @@
 .fakta dt,
 .labelSel,
 .tabelKepala {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -258,7 +258,7 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -272,6 +272,19 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-l);
   background: var(--surface-card);
+}
+
+/* 4.0 (desain Stitch, Des 2026): panel gelap dijadikan kartu putih. */
+.hasil {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  /* Token "di atas gelap" dipetakan ulang ke warna terang agar isi lama tetap terbaca. */
+  --text-on-dark: #2a211c;
+  --text-on-dark-muted: #6a5f55;
+  --border-on-dark: var(--border-default);
+  --brand-accent: var(--text-accent);
+  --surface-ink: var(--surface-card);
 }
 
 /* HP sempit: contoh kecamatan dan kata "Pakai" disembunyikan agar placeholder tidak terpotong. */

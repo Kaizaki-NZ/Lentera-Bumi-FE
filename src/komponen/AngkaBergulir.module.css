@@ -1,0 +1,19 @@
+.angka { display: inline-block; }
+.baris { display: inline-flex; }
+.kolom {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+}
+.gulung {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gulung > span { height: 1em; line-height: 1; }
+/* Digit kanan bergulir sedikit lebih lambat, supaya gerakannya terbaca sebagai satu angka. */
+.kolom:nth-last-child(2) .gulung { transition-duration: 0.75s; }
+@media (prefers-reduced-motion: reduce) {
+  .gulung { transition: none; }
+}

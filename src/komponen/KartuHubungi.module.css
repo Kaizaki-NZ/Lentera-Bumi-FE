@@ -20,7 +20,7 @@
 .nomor {
   justify-self: start;
   min-height: 44px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 2rem;
   font-weight: 500;

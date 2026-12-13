@@ -9,6 +9,7 @@ import { hurufJudul, ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { SkalaLevel } from "@/komponen/SkalaLevel";
 import { ringkasRekomendasi } from "../beranda/KartuGunungApi";
 import { jamDiperbarui, muatDetail, muatGunung, waktuLengkap } from "../beranda/data";
 import { PetaGunungLeaflet } from "./PetaGunungLeaflet";
@@ -122,6 +123,13 @@ export function DaftarGunungApi() {
               </p>
             )}
           </div>
+
+          {/* Sebaran level dalam satu batang (arah desain 4.0). Jumlahnya tertulis di kartu di bawah. */}
+          {data.status === "berhasil" && (
+            <div className={css.skala}>
+              <SkalaLevel jumlah={[hitung(1), hitung(2), hitung(3), hitung(4)]} legenda={false} />
+            </div>
+          )}
 
           <ul className={css.statistik} aria-label="Jumlah gunung api per level">
             {ANGKA.map((n) => (

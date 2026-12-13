@@ -25,10 +25,11 @@ import type { CSSProperties } from "react";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
-import { ContohSiagaRumah } from "./beranda/ContohSiagaRumah";
 import { DaftarAtasNormal, PetaRingkas } from "./beranda/DaftarAtasNormal";
 import { KabarArtikel } from "./beranda/KabarArtikel";
 import { KondisiTerkini } from "./beranda/KondisiTerkini";
+import { RingkasHariIni } from "./beranda/RingkasHariIni";
+import { StatusHariIni } from "./beranda/StatusHariIni";
 import css from "./beranda/beranda.module.css";
 
 const CEK = [
@@ -144,39 +145,39 @@ export default function Beranda() {
           <div className={css.heroIsi}>
             <div className={css.heroKiri}>
               <JudulPerKata as="h1" id="judul-beranda" className={css.judulHero} saatMuat>
-                {"Tahu harus apa sebelum bencana datang."}
+                {"Tahu langkah keluarga Anda saat gunung api berubah status"}
               </JudulPerKata>
               <p className={css.lead}>
-                Pilih lokasi rumah sekali. Lentera Bumi membaca status gunung api, gempa bumi, dan gerakan tanah dari
-                MAGMA Indonesia, lalu menunjukkan langkah yang perlu keluarga Anda ambil.
+                Pantau tingkat aktivitas gunung api, gempa bumi terkini, dan laporan gerakan tanah dari data resmi MAGMA
+                Indonesia / PVMBG secara tenang dan terstruktur.
               </p>
-              <div className={css.heroForm}>
-                <BidangLokasi label="Lokasi rumah Anda" href="/rumah" />
+              <BidangLokasi label="Lokasi rumah Anda" href="/rumah" labelTersembunyi />
+              <div className={css.heroAksi}>
                 <Link href="/rumah" className={css.tombolPrimer}>
-                  Aktifkan Siaga Rumah <ArrowRight size={18} aria-hidden="true" />
+                  Aktifkan Siaga Rumah
                 </Link>
+                <span className={css.heroKeterangan}>Pengingat radius &amp; langkah kesiapsiagaan keluarga</span>
               </div>
               <p className={css.heroPrivasi}>
                 <Shield size={16} aria-hidden="true" /> Koordinat tepat tidak disimpan. Hanya zona dan jarak yang
                 dibulatkan, di HP Anda.
               </p>
-              <nav className={css.pintasan} aria-label="Pintasan">
-                <span>Atau langsung buka</span>
-                <Link href="/cek-lokasi">Cek lokasi</Link>
-                <Link href="/peta-risiko">Peta risiko</Link>
-                <Link href="/gunung-api">Gunung api</Link>
-                <Link href="/gempa">Gempa terbaru</Link>
-                <Link href="/panduan-siaga">Panduan siaga</Link>
-              </nav>
             </div>
 
-            {/* Contoh tampilan Siaga Rumah (data ilustrasi), gaya Mode/Kepala yang sama dengan /rumah. */}
-            <ContohSiagaRumah className={css.heroContoh} />
+            {/* Arah desain 4.0: status resmi gunung api hari ini, langsung dari cache server (bukan ilustrasi). */}
+            <StatusHariIni className={css.heroContoh} />
           </div>
         </div>
         <p className={css.kreditFoto}>
           <MapPin size={14} aria-hidden="true" /> Gunung Merapi · foto: Crisco 1492, CC BY-SA 3.0
         </p>
+      </section>
+
+      {/* ---------- Ringkas hari ini (desain Stitch): empat kartu tepat di bawah hero ---------- */}
+      <section className={css.ringkasBagian} aria-label="Ringkasan hari ini">
+        <div className={css.bingkai}>
+          <RingkasHariIni />
+        </div>
       </section>
 
       {/* ---------- Satu aplikasi, empat mode (Siaga Rumah) ---------- */}
@@ -445,15 +446,17 @@ function BidangLokasi({
   bantuan,
   gelap = false,
   href = "/cek-lokasi",
+  labelTersembunyi = false,
 }: {
   label: string;
+  labelTersembunyi?: boolean;
   bantuan?: string;
   gelap?: boolean;
   href?: string;
 }) {
   return (
     <div className={css.bidang} data-gelap={gelap || undefined}>
-      <span className={css.bidangLabel}>{label}</span>
+      <span className={labelTersembunyi ? "sr-only" : css.bidangLabel}>{label}</span>
       <Link href={href} className={css.bidangKolom}>
         <Search size={20} aria-hidden="true" />
         <span className={css.bidangTeks}>Ketik nama kecamatan</span>

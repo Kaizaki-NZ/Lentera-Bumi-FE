@@ -1,6 +1,8 @@
 .halaman {
   --lebar-kolom: 52rem;
   display: grid;
+  /* minmax(0, 1fr): kolom tidak melebar mengikuti isi (form pemilih sempat meluap ke 488px di HP 375). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 
@@ -41,7 +43,7 @@
 
 
 .judul {
-  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
   line-height: 1.04;
 }
 

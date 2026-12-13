@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 // Desain 2.0/3.0: satu huruf untuk seluruh situs.
 // next/font menyimpan berkas huruf di server kita saat build; tidak ada permintaan ke Google saat runtime.
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+// Huruf data (jam, level, magnitudo, sumber): monospace agar angka sejajar dan terbaca seperti alat ukur. Lisensi OFL.
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: { default: "Lentera Bumi", template: "%s · Lentera Bumi" },
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={jakarta.variable}>
+    <html lang="id" className={`${jakarta.variable} ${jetbrains.variable}`}>
       <body>{children}</body>
     </html>
   );

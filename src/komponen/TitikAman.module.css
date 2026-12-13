@@ -18,7 +18,7 @@
 
 .alis {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -155,7 +155,7 @@
 
 .kompasU {
   fill: var(--text-secondary);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 9px;
   font-weight: 600;

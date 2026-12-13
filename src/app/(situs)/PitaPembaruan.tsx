@@ -56,6 +56,7 @@ export function PitaPembaruan() {
             {g.nama} · Level {ROMAWI[g.level.angka]} {g.level.label}
           </p>
         ))}
+        {meta && <p className={css.pitaItem}>Sumber {meta.sumber}</p>}
       </div>
     </div>
   );

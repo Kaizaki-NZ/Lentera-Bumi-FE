@@ -99,7 +99,7 @@
 }
 
 .tanggalLini {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-size: 0.8125rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -130,7 +130,7 @@
 }
 
 .angkaJenis {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-size: 0.8125rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -168,7 +168,7 @@
   border-radius: var(--radius-s);
   background: var(--surface-ink);
   color: var(--text-on-dark);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   white-space: nowrap;
@@ -198,7 +198,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: calc(-1 * var(--space-2));
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -343,7 +343,7 @@
 }
 
 .waktuKamera {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--text-secondary);
@@ -503,7 +503,7 @@
 
 .mawarHuruf {
   fill: var(--text-secondary);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
@@ -528,7 +528,7 @@
 }
 
 .angkaArah {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
