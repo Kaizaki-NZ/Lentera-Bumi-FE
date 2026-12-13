@@ -290,6 +290,13 @@ export default function HalamanTentangData() {
         oleh Jakub Hałun, CC BY-SA 4.0. Keduanya hanya dipotong dan diperkecil.
       </p>
       <p className={css.ket}>
+        Peta Indonesia di Beranda: relief medan dan garis pantai{" "}
+        <a href="https://www.naturalearthdata.com" rel="noopener noreferrer">
+          Natural Earth
+        </a>{" "}
+        1:10m (domain publik), diwarnai ulang. Titik gunung api dari koordinat MAGMA Indonesia.
+      </p>
+      <p className={css.ket}>
         Kabar status gunung api juga tersedia sebagai{" "}
         <a href="/api/feed/kabar.xml" type="application/atom+xml">
           umpan Atom

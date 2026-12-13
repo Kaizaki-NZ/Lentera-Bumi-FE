@@ -331,8 +331,8 @@
 
 /* ---------- Peta/Indonesia + Map/Penanda ---------- */
 
-.peta { position: relative; width: 100%; aspect-ratio: 792.94 / 276.34; }
-.peta[data-nada="terang"] { aspect-ratio: 715.844 / 248.416; }
+.peta { position: relative; width: 100%; aspect-ratio: 1440 / 542; }
+.peta[data-nada="terang"] { aspect-ratio: 1440 / 542; }
 .petaDarat { display: block; width: 100%; height: 100%; }
 @media (max-width: 699px) {
   .heroPeta .peta { overflow: visible; }

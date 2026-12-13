@@ -19,11 +19,11 @@ export const diAtasNormal = (daftar: GunungApiRingkas[]) =>
   daftar.filter((g) => g.level.angka >= 2).sort((a, b) => b.level.angka - a.level.angka || a.nama.localeCompare(b.nama));
 
 /**
- * Proyeksi equirectangular yang sama dengan gambar daratan di desain (Peta/Indonesia):
- * 94,6–139,76° BT dan 6,38° LU–9,31° LS. Hasilnya persen terhadap lebar dan tinggi gambar.
+ * Proyeksi equirectangular yang sama dengan gambar /gambar/peta-indonesia.webp (relief dan garis pantai
+ * Natural Earth 1:10m): 94,6–141,4° BT dan 6,4° LU–11,2° LS. Hasilnya persen terhadap lebar dan tinggi gambar.
  */
 export function posisi(lat: number, lng: number) {
-  return { x: ((lng - 94.6) / 45.16) * 100, y: ((6.38 - lat) / 15.69) * 100 };
+  return { x: ((lng - 94.6) / 46.8) * 100, y: ((6.4 - lat) / 17.6) * 100 };
 }
 
 const formatJam = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
