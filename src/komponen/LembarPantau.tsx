@@ -130,9 +130,10 @@ export function LembarPantau(props: Props) {
           <Saklar ikon={<Activity />} judul="Gempa bumi"
             ket={lewatGps ? "Kajian gempa dalam 150 km dari titik Anda" : "Perlu GPS: jarak gempa dihitung dari titik Anda"}
             nyala={jenis.gempa} mati={!lewatGps} onUbah={(v) => setJenis({ ...jenis, gempa: v })} />
-          <Saklar ikon={<Wind />} judul="Abu vulkanik" ket={`Peringatan penerbangan (VONA)${gunung ? ` ${gunung}` : ""}`}
+          <Saklar ikon={<Wind />} judul="Abu vulkanik" ket={`Kabar abu (VONA) dan letusan${gunung ? ` ${gunung}` : ""}`}
             nyala={jenis["abu-vulkanik"]} onUbah={(v) => setJenis({ ...jenis, "abu-vulkanik": v })} />
-          <Saklar ikon={<IkonLongsor />} judul="Gerakan tanah" ket={`Tanggapan PVMBG di ${kabupaten}`}
+          <Saklar ikon={<IkonLongsor />} judul="Gerakan tanah"
+            ket={lewatGps ? `Tanggapan PVMBG di ${kabupaten} atau ≤ 25 km` : `Tanggapan PVMBG di ${kabupaten}`}
             nyala={jenis["gerakan-tanah"]} onUbah={(v) => setJenis({ ...jenis, "gerakan-tanah": v })} />
         </fieldset>
         <p className={css.privasi}>

@@ -20,6 +20,7 @@ import type { KontakLembaga, MetaBmkg, PeringatanCuaca } from "@/kontrak";
 import { api, MODE_TIRUAN } from "@/klien/api";
 import { bacaLangganan } from "@/klien/push";
 import type { Rumah } from "@/klien/rumah";
+import { sekali } from "@/klien/sekali";
 import { uraiJson, useSimpanan } from "@/klien/simpanan";
 import { useData } from "@/klien/useData";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
@@ -41,15 +42,21 @@ function waktuBaca(iso: string | null) {
 
 /* ───────────── Kontak darurat (backend v0.4.1) ───────────── */
 
+/** Berbagi satu permintaan kontak darurat antar komponen Rumah (KontakDarurat, TombolBpbdDarurat, Bacakan). */
+export function useKontakDarurat(rumah: Rumah) {
+  const kunci = `kontak:${rumah.kabupaten}:${rumah.provinsi ?? ""}`;
+  return useData(
+    async () => (await sekali(kunci, () => api.darurat.kontak({ kabupaten: rumah.kabupaten, provinsi: rumah.provinsi }))).data,
+    kunci,
+  );
+}
+
 /**
  * Nomor BPBD kabupaten dan provinsi dari direktori backend, plus nomor nasional. Bila endpoint gagal
  * (offline atau backend lama), tetap tampil nomor nasional supaya tombol telepon tidak hilang.
  */
 export function KontakDarurat({ rumah, gelap }: { rumah: Rumah; gelap?: boolean }) {
-  const data = useData(
-    async () => (await api.darurat.kontak({ kabupaten: rumah.kabupaten, provinsi: rumah.provinsi })).data,
-    `kontak:${rumah.kabupaten}:${rumah.provinsi ?? ""}`,
-  );
+  const data = useKontakDarurat(rumah);
   const hasil = data.status === "berhasil" ? data.hasil : null;
   const bpbd = [hasil?.bpbdKabupaten, hasil?.bpbdProvinsi].filter((k): k is KontakLembaga => Boolean(k));
 
@@ -135,10 +142,7 @@ function BarisKontak({ k }: { k: KontakLembaga }) {
 
 /** Satu tombol besar "Telepon BPBD" untuk layar Darurat; tidak tampil bila nomor kabupaten belum ada. */
 export function TombolBpbdDarurat({ rumah, className }: { rumah: Rumah; className: string }) {
-  const data = useData(
-    async () => (await api.darurat.kontak({ kabupaten: rumah.kabupaten, provinsi: rumah.provinsi })).data,
-    `kontak:${rumah.kabupaten}:${rumah.provinsi ?? ""}`,
-  );
+  const data = useKontakDarurat(rumah);
   const k = data.status === "berhasil" ? (data.hasil.bpbdKabupaten ?? data.hasil.bpbdProvinsi) : null;
   if (!k?.teleponTel) return null;
   return (

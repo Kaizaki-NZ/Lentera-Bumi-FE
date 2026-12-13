@@ -31,6 +31,7 @@ import {
   namaRumah,
   pilihRumah,
   tautanArah,
+  teksBacakan,
   teksKabari,
   type DaftarRumah,
   type Mode,
@@ -51,8 +52,11 @@ import {
   LatihanEvakuasi,
   StatusNotifikasi,
   TombolBpbdDarurat,
+  useKontakDarurat,
 } from "./BagianRumah";
+import { KompasKumpul } from "./KompasKumpul";
 import { ModeKepala } from "./ModeKepala";
+import { TombolBacakan } from "./TombolBacakan";
 import { TombolKabari } from "./TombolKabari";
 import css from "./rumah.module.css";
 
@@ -69,17 +73,28 @@ type Data = { gunung: GunungApiDetail[]; meta: Meta | null };
 export function TampilanRumah({
   rumah,
   daftar,
+  modeDaftar,
   onUbah,
   onTambah,
 }: {
   rumah: Rumah;
   daftar: DaftarRumah;
+  modeDaftar: (Mode | null)[];
   onUbah: () => void;
   onTambah: () => void;
 }) {
   const nama = namaRumah(rumah, daftar.aktif);
-  const baris = (gelap?: boolean) => (
-    <BarisRumah rumah={rumah} nama={nama} daftar={daftar} onUbah={onUbah} onTambah={onTambah} gelap={gelap} />
+  const baris = (gelap?: boolean, modeAktif?: Mode | null) => (
+    <BarisRumah
+      rumah={rumah}
+      nama={nama}
+      daftar={daftar}
+      modeDaftar={modeDaftar}
+      modeAktif={modeAktif}
+      onUbah={onUbah}
+      onTambah={onTambah}
+      gelap={gelap}
+    />
   );
   const kunci = rumah.gunung.map((g) => g.kode).join(",");
   const data = useData<Data>(async () => {
@@ -88,6 +103,9 @@ export function TampilanRumah({
   }, kunci);
   // "Lihat contoh mode" (keputusan E): selalu berlabel simulasi, tidak pernah tampil sebagai status asli.
   const [contoh, setContoh] = useState<Mode | null>(null);
+  const kontak = useKontakDarurat(rumah);
+  const bpbdUtama =
+    kontak.status === "berhasil" ? (kontak.hasil.bpbdKabupaten ?? kontak.hasil.bpbdProvinsi) : null;
 
   if (data.status === "memuat") {
     return (
@@ -102,7 +120,7 @@ export function TampilanRumah({
   if (data.status === "gagal") {
     return (
       <div className={css.rumah} data-penuh>
-        {baris()}
+        {baris(false, null)}
         <div className={css.gagal} role="alert">
           <p>{data.galat.message}</p>
           <p className={css.ket}>Mode tidak ditampilkan tanpa status resmi terbaru. Cek langsung di MAGMA Indonesia.</p>
@@ -122,6 +140,14 @@ export function TampilanRumah({
   const simulasi = contoh !== null;
   const waktu = jam(meta?.diperbaruiSumber ?? meta?.diambil ?? null);
   const kabari = teksKabari(rumah, mode ?? 1, simulasi ? null : (utama?.nama ?? null), simulasi ? null : (utama?.level.teks ?? null));
+  const bacakan = teksBacakan({
+    rumah,
+    mode: mode ?? 1,
+    gunung: utama?.nama ?? null,
+    simulasi,
+    bpbdNama: bpbdUtama?.nama,
+    bpbdTelepon: bpbdUtama?.telepon,
+  });
 
   const isi = {
     rumah,
@@ -130,13 +156,14 @@ export function TampilanRumah({
     simulasi,
     waktu,
     kabari,
+    bacakan,
   };
 
   if (mode === 4) {
     return (
       <div className={css.darurat} data-penuh data-diam>
         <div className={css.daruratIsi}>
-          {baris(true)}
+          {baris(true, modeAsli)}
           <ModeKepala mode={4} gunung={utama?.nama ?? null} waktu={waktu} simulasi={simulasi} gelap>
             <KalimatMode {...isi} />
           </ModeKepala>
@@ -153,7 +180,7 @@ export function TampilanRumah({
 
   return (
     <div className={css.rumah} data-penuh>
-      {baris()}
+      {baris(false, modeAsli)}
       <div className={css.rumahGrid}>
         <div className={css.kolom}>
           <ModeKepala mode={mode} gunung={utama?.nama ?? null} waktu={waktu} simulasi={simulasi}>
@@ -211,12 +238,15 @@ type Isi = {
   simulasi: boolean;
   waktu: string | null;
   kabari: string;
+  bacakan: string;
 };
 
 function BarisRumah({
   rumah,
   nama,
   daftar,
+  modeDaftar,
+  modeAktif,
   onUbah,
   onTambah,
   gelap,
@@ -224,6 +254,8 @@ function BarisRumah({
   rumah: Rumah;
   nama: string;
   daftar: DaftarRumah;
+  modeDaftar: (Mode | null)[];
+  modeAktif?: Mode | null;
   onUbah: () => void;
   onTambah: () => void;
   gelap?: boolean;
@@ -234,17 +266,28 @@ function BarisRumah({
       {(daftar.daftar.length > 1 || bisaTambah) && (
         <div className={css.pilihRumah} role="group" aria-label="Rumah tersimpan">
           {daftar.daftar.length > 1 &&
-            daftar.daftar.map((r, i) => (
-              <button
-                key={i}
-                type="button"
-                className={css.chip}
-                aria-pressed={i === daftar.aktif}
-                onClick={() => pilihRumah(i)}
-              >
-                {namaRumah(r, i)}
-              </button>
-            ))}
+            daftar.daftar.map((r, i) => {
+              const m = i === daftar.aktif && modeAktif !== undefined ? modeAktif : (modeDaftar[i] ?? null);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={css.chip}
+                  data-mode={m ?? undefined}
+                  aria-pressed={i === daftar.aktif}
+                  onClick={() => pilihRumah(i)}
+                >
+                  <span className={css.chipNama}>{namaRumah(r, i)}</span>
+                  {m && (
+                    <span className={css.chipMode} data-mode={m}>
+                      <span className={css.chipTitik} aria-hidden="true" />
+                      <span className="sr-only">, mode </span>
+                      {MODE[m].nama}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           {bisaTambah && (
             <button type="button" className={css.chip} data-kembali onClick={onTambah}>
               <Plus size={16} aria-hidden="true" /> Tambah rumah lain
@@ -285,7 +328,7 @@ function KalimatMode({ rumah, utama, mode }: Isi) {
   );
 }
 
-function AksiSiapMengungsi({ rumah, kabari }: Isi) {
+function AksiSiapMengungsi({ rumah, kabari, bacakan }: Isi) {
   return (
     <div className={css.aksiDua}>
       {rumah.titikKumpul ? (
@@ -299,11 +342,12 @@ function AksiSiapMengungsi({ rumah, kabari }: Isi) {
         </Link>
       )}
       <TombolKabari teks={kabari} className={css.tombolKedua} />
+      <TombolBacakan teks={bacakan} className={`${css.tombolKedua} ${css.aksiPenuh}`} />
     </div>
   );
 }
 
-function AksiDarurat({ rumah, kabari }: Isi) {
+function AksiDarurat({ rumah, kabari, bacakan }: Isi) {
   const t = rumah.titikKumpul;
   return (
     <section className={css.daruratAksi} aria-labelledby="judul-lakukan">
@@ -311,19 +355,22 @@ function AksiDarurat({ rumah, kabari }: Isi) {
         Lakukan sekarang
       </h2>
       {t ? (
-        <a className={css.tombolDarurat} data-utama href={tautanArah(t)} target="_blank" rel="noopener noreferrer">
-          <span className={css.tombolDaruratIkon}>
-            <Flag size={24} aria-hidden="true" />
-          </span>
-          <span className={css.tombolDaruratTeks}>
-            <span className={css.tombolDaruratJudul}>Ke titik kumpul</span>
-            <span>
-              {t.nama} · {jarak(t.jarakKm)} ke {t.arah}
+        <>
+          <a className={css.tombolDarurat} data-utama href={tautanArah(t)} target="_blank" rel="noopener noreferrer">
+            <span className={css.tombolDaruratIkon}>
+              <Flag size={24} aria-hidden="true" />
             </span>
-          </span>
-          <ChevronRight size={20} aria-hidden="true" />
-          <span className="sr-only">(membuka aplikasi peta)</span>
-        </a>
+            <span className={css.tombolDaruratTeks}>
+              <span className={css.tombolDaruratJudul}>Ke titik kumpul</span>
+              <span>
+                {t.nama} · {jarak(t.jarakKm)} ke {t.arah}
+              </span>
+            </span>
+            <ChevronRight size={20} aria-hidden="true" />
+            <span className="sr-only">(membuka aplikasi peta)</span>
+          </a>
+          <KompasKumpul titikKumpul={t} />
+        </>
       ) : (
         <Link className={css.tombolDarurat} data-utama href="/cek-lokasi">
           <span className={css.tombolDaruratIkon}>
@@ -357,6 +404,7 @@ function AksiDarurat({ rumah, kabari }: Isi) {
         </span>
         <ChevronRight size={20} aria-hidden="true" />
       </TombolKabari>
+      <TombolBacakan teks={bacakan} className={css.tombolDarurat} darurat />
       <p className={css.daruratOffline}>
         <WifiOff size={16} aria-hidden="true" /> Telepon 112 tetap bisa tanpa data internet.
       </p>

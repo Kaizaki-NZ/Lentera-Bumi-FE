@@ -2,9 +2,13 @@
 
 Aplikasi web dan PWA yang mengubah data resmi MAGMA Indonesia (PVMBG) menjadi panduan berbahasa sehari-hari sesuai lokasi warga. Dibuat untuk MAGMA API Hackathon 2026.
 
-**Coba langsung:** [lenterabumi.web.id](https://lenterabumi.web.id) · API backend: [api.lenterabumi.web.id](https://api.lenterabumi.web.id/api/kesehatan)
+**Coba langsung:** [lenterabumi.web.id](https://lenterabumi.web.id) · API backend: [api.lenterabumi.web.id](https://api.lenterabumi.web.id/api/kesehatan) · Umpan Atom: [`/api/feed/kabar.xml`](https://lenterabumi.web.id/api/feed/kabar.xml)
 
-Repo ini berisi **frontend**. Backend (proxy MAGMA, cache, PostgreSQL di Supabase, pengiriman push) ada di repo terpisah. Frontend tidak pernah memanggil MAGMA langsung dan tidak menyimpan kredensial apa pun.
+**Repositori:**
+- Frontend (repo ini): [github.com/Kaizaki-NZ/Lentera-Bumi-FE](https://github.com/Kaizaki-NZ/Lentera-Bumi-FE)
+- Backend (proxy MAGMA, cache, PostgreSQL di Supabase, pengiriman push): [github.com/masean24/Lentera-Bumi-BE](https://github.com/masean24/Lentera-Bumi-BE)
+
+Frontend tidak pernah memanggil MAGMA langsung dan tidak menyimpan kredensial apa pun.
 
 > Lentera Bumi **bukan kanal peringatan resmi PVMBG**. Status dan data ditampilkan sesuai sumber, tanpa ditafsir ulang atau diprakirakan. Saat bencana, ikuti arahan BPBD dan petugas setempat.
 
@@ -24,14 +28,17 @@ Lentera Bumi menjawab pertanyaan itu dari satu titik lokasi:
 
 | Halaman | Isi |
 | --- | --- |
-| **Beranda** | Ringkasan gunung api di atas Normal, gempa terbaru, tanggapan gerakan tanah, dan pintu masuk Cek Lokasi. |
-| **Cek Lokasi** | Tiga cara menentukan lokasi: GPS, pilih titik di peta, atau pilih kecamatan. Hasil per titik menampilkan zona KRB, gerakan tanah, gempa, dan tsunami, gunung terdekat, rekomendasi PVMBG, serta tombol "Pantau lokasi ini". Dari hasil itu warga bisa mencari **jalur ke titik aman** (kompas, rute jalan OpenStreetMap, titik tujuan yang dicek ulang ke MAGMA) dan menyalin atau membagikan **Kartu Siaga Keluarga** ke grup keluarga atau RT. |
+| **Siaga Rumah (`/rumah`)** | Fitur utama: warga memilih lokasi rumah sekali (bisa menyimpan sampai 3 rumah di HP, mis. rumah sendiri dan rumah orang tua, tanpa menyimpan koordinat), lalu tampilan berubah otomatis mengikuti level resmi PVMBG dalam 4 mode (*Bersiap*, *Periksa*, *Siap mengungsi*, *Darurat*). Tanda mode tiap rumah tampil langsung di tombol pemilih rumah. Dilengkapi pemilihan titik kumpul keluarga, kontak BPBD kabupaten/provinsi, latihan evakuasi keluarga, tombol **Bacakan arahan** (`Web Speech API`, suara tenang `id-ID`), **kompas arah titik kumpul** (`DeviceOrientationEvent` dengan cadangan arah statis terhadap Utara), kabar gerakan tanah dan kartu BMKG terpisah, serta simulasi mode berlabel jelas. |
+| **Beranda** | Ringkasan gunung api di atas Normal, gempa terbaru, tanggapan gerakan tanah, dan pintu masuk Siaga Rumah serta Cek Lokasi. |
+| **Cek Lokasi** | Tiga cara menentukan lokasi: GPS, pilih titik di peta, atau pilih kecamatan. Hasil per titik menampilkan zona KRB, gerakan tanah, gempa, dan tsunami, gunung terdekat, rekomendasi PVMBG, tautan "Jadikan rumah saya", serta tombol "Pantau lokasi ini". Dari hasil itu warga bisa mencari **jalur ke titik aman** (kompas, rute jalan OpenStreetMap, titik tujuan yang dicek ulang ke MAGMA) dan menyalin atau membagikan **Kartu Siaga Keluarga** ke grup keluarga atau RT. |
+| **Situasi (`/situasi`)** | Ringkasan kondisi gunung api, gempa, dan kontak darurat yang rapi dicetak (`@media print`) untuk papan informasi RT/posko. |
+| **Cek Kabar (`/cek-kabar`)** | Mencocokkan isi pesan berantai dengan status resmi PVMBG langsung di perangkat warga (teks pesan tidak pernah dikirim ke server). |
 | **Gunung Api** | Daftar per level dan halaman detail: level dan masa berlaku, rekomendasi, laporan aktivitas (VAR), VEN, VONA, foto visual, helicorder, kamera pengamatan, riwayat level, jumlah kejadian per hari, arah sebaran abu tercatat di VONA setahun terakhir (catatan sejarah, bukan prakiraan), dan laporan khusus. |
 | **Gempa Bumi** | Daftar kajian gempa PVMBG dan detail tiap kejadian dengan rekomendasinya. |
 | **Gerakan Tanah** | Cek kerentanan di lokasi saat ini, daftar tanggapan kejadian, dan detail tiap tanggapan. |
 | **Peta Risiko** | Peta OpenStreetMap dengan penanda gunung api (warna per level), gempa (ukuran per magnitudo), dan tanggapan gerakan tanah. Tujuh lapisan **zona resmi PVMBG** dari GeoServer WMS (KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, prakiraan gerakan tanah bulan berjalan, KRB gempa bumi, KRB dan potensi tsunami) dengan legenda resmi. Ketuk satu titik untuk membaca zonanya dan mencari jalur ke titik aman. Ada juga sakelar lapisan, filter level, pencarian, dan daftar penanda di bagian peta yang tampil. |
 | **Panduan Siaga** | Langkah sebelum, saat, dan sesudah erupsi, gempa, tsunami, dan longsor. Juga daftar periksa tas siaga dan nomor darurat. Bisa dibaca tanpa sinyal. |
-| **Kabar & artikel** | Empat artikel strategi warga dan edukasi, masing-masing dengan sumber. |
+| **Kabar & artikel** | Empat artikel strategi warga dan edukasi, masing-masing dengan sumber, ditambah umpan Atom `/api/feed/kabar.xml`. |
 | **Tentang Data** | Jenis data, alur data, jumlah laporan resmi PVMBG (VAR, VEN, VONA) tujuh hari terakhir, daftar sumber dan seberapa sering diperbarui, janji privasi, dan batasan data. |
 
 Berlaku di semua halaman:
@@ -65,6 +72,7 @@ Semua endpoint MAGMA dipanggil oleh **backend**, yang menyimpan kredensial, mene
 | `GET /public/geohazard/my-location` | Zona rawan di titik warga (Cek Lokasi, Gerakan Tanah, klik Peta Risiko) dan pengecekan ulang titik tujuan jalur aman | Tidak di-cache, karena berisi koordinat |
 | `GET /v2/volcano/vona/filter` | Arah sebaran abu tercatat setahun terakhir, dan arah abu terbaru untuk jalur aman | 24 jam |
 | `GET /v2/geohazard-dashboard/statistics` | Jumlah laporan VAR, VEN, VONA di Tentang Data | 1 jam |
+| Feed CAP publik `/api/public/cap/feed` (`/cap/vona`, `/cap/ven`) | Pemicu notifikasi abu vulkanik (VONA) dan informasi letusan (VEN) tanpa kuota `/api/v2` | Cek tiap 60 detik di Push Worker |
 | WMS publik `public/geohazard/map-layer/wms` (workspace `pmbgi`) | Ubin zona resmi di Peta Risiko dan peta rute; legenda lewat proxy backend | Ubin diambil langsung browser warga, tidak memakai kuota `/api/v2`; legenda 24 jam |
 
 Perkiraan pemakaian `/api/v2` paling banyak sekitar 3.600 permintaan per hari, di bawah kuota 5.000 per hari. Angka ini perkiraan batas atas, karena cache backend membuat banyak pengunjung berbagi satu permintaan ke MAGMA. Frontend tidak melakukan polling lebih cepat dari 3 detik; pembaruan data mengandalkan cache backend.
@@ -85,9 +93,12 @@ Rute `/api/*` yang dipanggil frontend:
 | `GET /api/kabar-terbaru`, `GET /api/laporan-khusus`, `GET /api/laporan-khusus/{route}` | Kabar letusan dan laporan khusus PVMBG |
 | `GET /api/statistik` | Jumlah laporan resmi dalam periode tertentu |
 | `GET /api/peta/layer`, `GET /api/peta/wms` | Daftar tujuh lapisan zona resmi dan gambar legendanya |
-| `POST /api/evakuasi/titik-aman` | Jalur ke titik aman (koordinat di body, tidak disimpan atau dicatat) |
+| `POST /api/evakuasi/titik-aman` | Jalur dan kandidat titik kumpul ke titik aman (koordinat di body, tidak disimpan atau dicatat) |
+| `GET /api/darurat/kontak` | Direktori nomor BPBD kabupaten/provinsi dan nomor darurat nasional |
+| `GET /api/bmkg/peringatan-cuaca`, `/api/bmkg/gempa-terkini` | Peringatan dini cuaca (CAP nowcast) dan gempa terkini BMKG, terpisah dari atribusi PVMBG |
+| `GET /api/feed/kabar.xml` | Umpan Atom kabar gunung api PVMBG |
 | `GET /api/gambar` | Proxy foto visual dan helicorder (alamatnya diberikan backend di respons) |
-| `GET /api/push/kunci-publik`, `POST /api/push/langganan`, `DELETE /api/push/langganan/{id}` | Langganan Web Push |
+| `GET /api/push/kunci-publik`, `POST /api/push/langganan`, `DELETE /api/push/langganan/{id}` | Langganan Web Push (4 jenis kabar: gunung api, gempa, abu vulkanik VONA/VEN, gerakan tanah) |
 
 ## Teknologi
 
@@ -98,8 +109,9 @@ Rute `/api/*` yang dipanggil frontend:
 | Peta | Leaflet dengan ubin OpenStreetMap dan lapisan WMS resmi PVMBG |
 | Rute jalur aman (di backend) | OSRM dan Overpass API di atas data OpenStreetMap; OSRM bisa di-host sendiri |
 | Ikon | Lucide, ditambah satu ikon gerakan tanah buatan sendiri |
-| Tampilan | CSS Modules dengan token warna, jarak, dan gerak di `globals.css` |
-| Offline dan push | Service worker tulisan sendiri (`public/sw.js`), Web App Manifest, Web Push API |
+| Tampilan dan gerak | CSS Modules dengan token warna, jarak, dan gerak di `globals.css`, ditambah Motion (`motion`) |
+| Aksesibilitas & sensor darurat | Web Speech API (`speechSynthesis`, `id-ID`) untuk Bacakan arahan dan `DeviceOrientationEvent` untuk kompas arah titik kumpul (Web Standard bawaan browser, 0 dependensi tambahan) |
+| Offline dan push | Service worker tulisan sendiri (`public/sw.js`), Web App Manifest, Web Push API (VAPID standar) |
 | Mutu | ESLint, pemeriksaan tipe `tsc`, build produksi |
 | Basis data (di backend) | PostgreSQL di Supabase, dipakai hanya sebagai PostgreSQL agar bisa dipindah ke Supabase self-host atau PostgreSQL biasa |
 
@@ -118,7 +130,7 @@ npm run dev
 Buka http://localhost:3000.
 
 - **Tanpa backend:** biarkan `NEXT_PUBLIC_API_TIRUAN=1`. Data diambil dari `mocks/`, yang bentuknya persis sama dengan kontrak.
-- **Dengan backend:** jalankan backend, isi `BACKEND_URL` (misalnya `http://localhost:4000`), lalu set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend oleh proxy di server Next.js (`src/app/api/[...path]/route.ts`), jadi tidak perlu CORS. Bila backend memakai rahasia proxy, isi juga `INTERNAL_PROXY_SECRET`.
+- **Dengan backend:** klon dan jalankan repo backend ([`masean24/Lentera-Bumi-BE`](https://github.com/masean24/Lentera-Bumi-BE): `npm install`, salin `.env.example` ke `.env`, isi kredensial MAGMA, `DATABASE_URL`, dan kunci VAPID, lalu `npm run dev` di port `4000`). Di repo frontend ini, isi `BACKEND_URL=http://localhost:4000` dan set `NEXT_PUBLIC_API_TIRUAN=0`. Semua permintaan `/api/*` diteruskan ke backend oleh proxy di server Next.js (`src/app/api/[...path]/route.ts`), jadi tidak perlu CORS. Bila backend memakai rahasia proxy, isi juga `INTERNAL_PROXY_SECRET`.
 
 Build produksi untuk demo:
 
@@ -175,7 +187,9 @@ Tim **bismillah kali ini menang**
 | Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) |
 | Peta zona resmi (tujuh lapisan WMS `pmbgi`) | MAGMA Indonesia, PVMBG (GeoServer publik) |
 | Peta dasar | © kontributor OpenStreetMap (ODbL) |
-| Jalan dan fasilitas umum untuk jalur aman | © kontributor OpenStreetMap (ODbL), lewat Overpass API dan OSRM |
+| Jalan dan fasilitas umum untuk jalur aman dan titik kumpul | © kontributor OpenStreetMap (ODbL), lewat Overpass API, Nominatim, Photon (Apache-2.0), dan OSRM |
+| Nomor BPBD kabupaten dan provinsi | Direktori publik situs resmi pemerintah daerah (`.go.id`) dan BNPB, dikelola backend (`GET /api/darurat/kontak`) |
+| Peringatan dini cuaca dan gempa terkini | BMKG (Badan Meteorologi, Klimatologi, dan Geofisika), tampil di kartu terpisah dari PVMBG |
 
 Data ditampilkan sesuai sumber resmi, tanpa ditafsir ulang atau diprakirakan. Data pemodelan (`volcano_advisory`) selalu ditandai sementara dan tidak disajikan sebagai KRB. Penggunaan API tidak memberi hak milik atas API, data, maupun sistem MAGMA.
 
@@ -212,7 +226,7 @@ Backend (repo terpisah):
 | `jimp` | 2.3.0 | MIT |
 | `fast-xml-parser` | 5.12.1 | MIT |
 
-Tidak ada komponen GPL atau AGPL dan tidak ada SDK proprietary. `npm audit --omit=dev` frontend dan backend: 0 kerentanan. Daftar lengkap dengan sumber, peran, dan alat uji ada di [`docs/ATRIBUSI-DAN-LISENSI.md`](docs/ATRIBUSI-DAN-LISENSI.md).
+Tidak ada komponen GPL atau AGPL dan tidak ada SDK proprietary. `npm audit --omit=dev` per **13 Des 2026** — frontend: **0 kerentanan** (termasuk setelah penambahan `motion`), backend: **0 kerentanan** (32/32 tes Vitest lolos). Daftar lengkap dengan sumber, peran, dan alat uji ada di [`docs/ATRIBUSI-DAN-LISENSI.md`](docs/ATRIBUSI-DAN-LISENSI.md).
 
 ### Karya sendiri
 
@@ -228,7 +242,7 @@ Dibuat tim untuk Lentera Bumi, tidak diambil dari template, kit UI, atau desain 
 | Asisten | Dipakai untuk |
 | --- | --- |
 | Claude (Anthropic), model Claude Opus 5.5, lewat Claude Code dan konektor Figma (desain dan frontend) | Menyusun PRD, arsitektur informasi, dan teks antarmuka. Membangun layar dan komponen di Figma. Menulis dan meninjau kode frontend. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dan kode dengan endpoint dan ketentuannya. Meninjau kepatuhan terhadap aturan atribusi, privasi, dan aksesibilitas. |
-| Google Antigravity (Gemini) (backend) | Merancang arsitektur backend dan kerangka TypeScript/Fastify. Menormalkan keanehan data MAGMA API v2. Memperkuat kontrol keamanan (anti-SSRF, sanitasi HTML, anti-XXE, RLS, redaksi log). Menyusun uji otomatis dan menulis dokumentasi teknis serta SBOM. |
+| Google Antigravity (Gemini) (backend dan finalisasi frontend) | Merancang arsitektur backend dan kerangka TypeScript/Fastify. Menormalkan keanehan data MAGMA API v2. Memperkuat kontrol keamanan (anti-SSRF, sanitasi HTML, anti-XXE, RLS, redaksi log). Menyusun uji otomatis (Vitest & Ajv) dan menulis dokumentasi teknis serta SBOM. Di tahap akhir frontend: menambahkan tanda mode pada pemilih multi-rumah, tombol Bacakan arahan (Web Speech API), kompas arah titik kumpul (`DeviceOrientationEvent`), dan sinkronisasi kepatuhan dokumentasi. |
 
 Lentera Bumi tidak memanggil layanan AI atau LLM apa pun saat berjalan. Data, status, rekomendasi, dan isi notifikasi berasal dari MAGMA Open API v2 tanpa perubahan makna, prakiraan, atau skor buatan.
 

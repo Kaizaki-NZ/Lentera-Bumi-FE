@@ -979,8 +979,103 @@
   white-space: nowrap;
   font-size: 0.9375rem;
 }
+.aksiPenuh {
+  grid-column: 1 / -1;
+}
 @media (max-width: 359px) {
   .aksiDua { grid-template-columns: 1fr; }
+}
+
+/* Kompas arah titik kumpul di layar Darurat (DeviceOrientationEvent + fallback statis). */
+.kompasKartu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-l);
+  background: color-mix(in oklab, var(--surface-ink) 82%, white);
+  color: var(--text-on-dark);
+}
+.kompasDial {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 2px solid color-mix(in oklab, var(--text-on-dark) 28%, transparent);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--surface-ink) 92%, black);
+  color: var(--brand-accent);
+}
+.kompasDial[data-lurus] {
+  border-color: var(--status-normal);
+  color: var(--status-normal);
+}
+.kompasUtara {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-on-dark-muted);
+}
+.kompasJarum {
+  width: 34px;
+  height: 34px;
+  transition: transform 120ms linear;
+}
+.kompasIsi {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.kompasAlis {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--brand-accent);
+}
+.kompasJudul {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-on-dark);
+}
+.kompasKet {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-on-dark-muted);
+}
+.kompasCatatan {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: color-mix(in oklab, var(--text-on-dark-muted) 80%, transparent);
+}
+.kompasTombol {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--brand-accent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-dark);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kompasJarum {
+    transition: none;
+  }
 }
 
 /* Beberapa rumah tersimpan: pilihan rumah di atas baris rumah aktif. */
@@ -996,17 +1091,74 @@
 .pilihRumah .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  max-width: 100%;
   min-height: 44px;
+}
+.pilihRumah .chip[data-mode] {
+  padding: 6px 8px 6px 14px;
+}
+.pilihRumah .chip[data-mode="4"]:not([aria-pressed="true"]) {
+  border-color: color-mix(in oklab, var(--status-awas) 55%, var(--border-default));
+}
+.chipNama {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chipMode {
+  --warna: var(--status-normal);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid color-mix(in oklab, var(--warna) 40%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--warna) 12%, var(--surface-card));
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.chipMode[data-mode="2"] { --warna: var(--status-waspada); }
+.chipMode[data-mode="3"] { --warna: var(--status-siaga); }
+.chipMode[data-mode="4"] { --warna: var(--status-awas); }
+.chipTitik {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--warna);
+}
+.pilihRumah .chip[aria-pressed="true"] .chipMode {
+  border-color: color-mix(in oklab, var(--warna) 55%, transparent);
+  background: color-mix(in oklab, var(--text-on-dark) 12%, transparent);
+  color: var(--text-on-dark);
 }
 .kepalaRumah[data-gelap] .chip:not([aria-pressed="true"]) {
   border-color: color-mix(in oklab, var(--text-on-dark) 35%, transparent);
   background: transparent;
   color: var(--text-on-dark);
 }
+.kepalaRumah[data-gelap] .chip[data-mode="4"]:not([aria-pressed="true"]) {
+  border-color: color-mix(in oklab, var(--status-awas) 75%, transparent);
+}
+.kepalaRumah[data-gelap] .chip:not([aria-pressed="true"]) .chipMode {
+  border-color: color-mix(in oklab, var(--warna) 55%, transparent);
+  background: color-mix(in oklab, var(--warna) 18%, transparent);
+  color: var(--text-on-dark);
+}
 .kepalaRumah[data-gelap] .chip[aria-pressed="true"] {
   border-color: var(--text-on-dark);
   background: var(--text-on-dark);
+  color: var(--surface-ink);
+}
+.kepalaRumah[data-gelap] .chip[aria-pressed="true"] .chipMode {
+  border-color: color-mix(in oklab, var(--warna) 45%, transparent);
+  background: color-mix(in oklab, var(--warna) 14%, var(--surface-card));
   color: var(--surface-ink);
 }
 .pilihNama {
@@ -1027,6 +1179,7 @@
    pantulan atau gerak dekoratif. Tekan: mengecil 3% sebagai tanda tombol menerima ketukan. */
 .tombolIkon,
 .tombolDarurat,
+.kompasTombol,
 .chip,
 .kumpul,
 .kabarTautan,
@@ -1074,15 +1227,24 @@
   .contoh[data-gelap] .chip:not([aria-pressed="true"]):not(:disabled):hover {
     border-color: var(--text-on-dark);
   }
+  .pilihRumah .chip[data-mode="4"]:not([aria-pressed="true"]):not(:disabled):hover,
+  .kepalaRumah[data-gelap] .chip[data-mode="4"]:not([aria-pressed="true"]):not(:disabled):hover {
+    border-color: var(--status-awas);
+  }
+  .kompasTombol:not(:disabled):hover {
+    background-color: color-mix(in oklab, var(--text-on-dark) 12%, transparent);
+  }
 }
 .tombolIkon:not(:disabled):active,
 .tombolDarurat:not(:disabled):active,
+.kompasTombol:not(:disabled):active,
 .chip:not(:disabled):active {
   transform: scale(0.97);
 }
 @media (prefers-reduced-motion: reduce) {
   .tombolIkon:not(:disabled):active,
   .tombolDarurat:not(:disabled):active,
+  .kompasTombol:not(:disabled):active,
   .chip:not(:disabled):active {
     transform: none;
   }

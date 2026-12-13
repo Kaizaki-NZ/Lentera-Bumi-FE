@@ -24,6 +24,8 @@ const TitikKumpulSchema = z.object({
   /** Garis lurus dari rumah, dibulatkan 0,1 km. */
   jarakKm: z.number(),
   arah: z.string(),
+  /** Derajat kompas (0–360, 0 = utara) dari rumah ke titik kumpul. Opsional untuk rumah yang disimpan sebelumnya. */
+  derajat: z.number().min(0).max(360).optional(),
   /** Koordinat tempat umum tujuan, untuk membuka arah di aplikasi peta. Bukan koordinat rumah. */
   tujuan: z.object({ lat: z.number(), lng: z.number() }),
   terverifikasi: z.boolean(),
@@ -217,6 +219,16 @@ export const MODE: Record<Mode, { nama: string; level: Level["label"]; ringkas: 
   4: { nama: "Darurat", level: "Awas", ringkas: "Ikuti arahan petugas dan menuju titik kumpul." },
 };
 
+/** Mode resmi sebuah rumah dari peta kode gunung (huruf besar) → level. Level tertinggi yang dipakai. */
+export function modeRumahDariPeta(rumah: Rumah, levelPerKode: ReadonlyMap<string, Mode>): Mode | null {
+  let tertinggi: Mode | null = null;
+  for (const g of rumah.gunung) {
+    const level = levelPerKode.get(g.kode.toUpperCase());
+    if (level && (tertinggi === null || level > tertinggi)) tertinggi = level;
+  }
+  return tertinggi;
+}
+
 /* ───────────── Membangun data rumah dari hasil cek lokasi ───────────── */
 
 const ARAH = ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"];
@@ -238,9 +250,29 @@ export function jadiTitikKumpul(k: TitikAmanKandidat): TitikKumpul {
     jenis: k.jenis,
     jarakKm: Math.round(k.jarakGarisLurusKm * 10) / 10,
     arah: k.arahKompas.toLowerCase(),
+    derajat: ((Math.round(k.derajatKompas) % 360) + 360) % 360,
     tujuan: { lat: Math.round(k.titik.lat * 1e5) / 1e5, lng: Math.round(k.titik.lng * 1e5) / 1e5 },
     terverifikasi: k.terverifikasiAmanMagma,
   };
+}
+
+const DERAJAT_ARAH: Record<string, number> = {
+  utara: 0,
+  "timur laut": 45,
+  timur: 90,
+  tenggara: 135,
+  selatan: 180,
+  "barat daya": 225,
+  barat: 270,
+  "barat laut": 315,
+};
+
+/** Derajat kompas (0–359, 0 = utara) ke titik kumpul; jatuh ke arah 8 mata angin bila data lama belum menyimpan derajat. */
+export function derajatTitikKumpul(t: TitikKumpul): number {
+  if (typeof t.derajat === "number" && Number.isFinite(t.derajat)) {
+    return ((Math.round(t.derajat) % 360) + 360) % 360;
+  }
+  return DERAJAT_ARAH[t.arah.toLowerCase().trim()] ?? 0;
 }
 
 /** Data rumah dari hasil per titik. Koordinat rumah hanya dipakai di sini untuk arah, lalu dibuang. */
@@ -311,4 +343,54 @@ export function teksKabari(rumah: Rumah, mode: Mode, gunung: string | null, leve
     "Sumber status: MAGMA Indonesia, PVMBG. Lentera Bumi bukan kanal peringatan resmi PVMBG.",
   );
   return baris.join("\n");
+}
+
+const LEVEL_UCAP: Record<Mode, string> = {
+  1: "Level satu Normal",
+  2: "Level dua Waspada",
+  3: "Level tiga Siaga",
+  4: "Level empat Awas",
+};
+
+/** Naskah untuk dibacakan oleh Web Speech API di mode Siap mengungsi & Darurat. Tidak pernah menyebut "aman". */
+export function teksBacakan(opsi: {
+  rumah: Rumah;
+  mode: Mode;
+  gunung: string | null;
+  simulasi: boolean;
+  bpbdNama?: string | null;
+  bpbdTelepon?: string | null;
+}) {
+  const { rumah, mode, gunung, simulasi, bpbdNama, bpbdTelepon } = opsi;
+  const kalimat: string[] = [];
+  if (simulasi) kalimat.push("Simulasi, bukan status sebenarnya.");
+  kalimat.push(`Mode rumah Anda: ${MODE[mode].nama}.`);
+  if (gunung) {
+    kalimat.push(
+      simulasi
+        ? `Contoh status ${gunung}: ${LEVEL_UCAP[mode]}.`
+        : `Status resmi ${gunung} dari PVMBG: ${LEVEL_UCAP[mode]}.`,
+    );
+  }
+  kalimat.push(MODE[mode].ringkas);
+  if (rumah.titikKumpul) {
+    const t = rumah.titikKumpul;
+    const jarakTeks = `${t.jarakKm.toLocaleString("id-ID")} kilometer`;
+    kalimat.push(
+      mode === 4
+        ? `Menuju titik kumpul ${t.nama}, sekitar ${jarakTeks} ke arah ${t.arah} dari rumah.`
+        : `Titik kumpul keluarga: ${t.nama}, sekitar ${jarakTeks} ke arah ${t.arah} dari rumah.`,
+    );
+  } else {
+    kalimat.push("Belum ada titik kumpul tersimpan. Ikuti arahan petugas dan BPBD di lapangan.");
+  }
+  if (bpbdNama && bpbdTelepon) {
+    kalimat.push(`Kontak ${bpbdNama}: ${bpbdTelepon}.`);
+  }
+  kalimat.push(
+    "Nomor darurat nasional: satu satu dua, bebas pulsa.",
+    "Ikuti arahan petugas di lapangan.",
+    "Sumber status: MAGMA Indonesia, PVMBG. Lentera Bumi bukan kanal peringatan resmi PVMBG.",
+  );
+  return kalimat.join(" ");
 }

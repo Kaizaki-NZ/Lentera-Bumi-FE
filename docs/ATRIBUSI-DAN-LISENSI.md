@@ -32,8 +32,8 @@ Isi Panduan Siaga dan artikel ditulis sendiri dengan merujuk buku saku BNPB "Tan
 - Semua komponen runtime, frontend dan backend, berlisensi open source dengan lisensi yang jelas.
 - Tidak ada SDK proprietary. Backend memakai Supabase hanya sebagai PostgreSQL lewat driver `pg` standar, dan bisa dipindah ke PostgreSQL self-host (`postgres:16-alpine`) tanpa mengubah kode.
 - Tidak ada komponen GPL atau AGPL, tidak ada layanan AI/LLM saat aplikasi berjalan, dan tidak ada SDK Firebase/FCM. Push memakai Web Push VAPID standar.
-- `npm audit --omit=dev` frontend: 0 kerentanan (11 Des 2026).
-- `npm audit --omit=dev` backend: 0 kerentanan (laporan tim backend).
+- `npm audit --omit=dev` frontend: 0 kerentanan (diverifikasi ulang 13 Des 2026, setelah penambahan `motion`).
+- `npm audit --omit=dev` backend: 0 kerentanan, 32/32 tes Vitest lolos (laporan tim backend, 13 Des 2026).
 
 ## 3. Frontend
 
@@ -113,7 +113,7 @@ Ilustrasi peta titik di desain Figma memakai garis pantai Natural Earth 1:110m (
 | Asisten | Bagian | Dipakai untuk |
 | --- | --- | --- |
 | Claude (Anthropic), model Claude Opus 5.5, lewat Claude Code dan konektor Figma | Desain dan frontend | Menyusun PRD, arsitektur informasi, dan teks antarmuka. Membangun layar dan komponen di Figma. Menulis dan meninjau kode frontend. Membaca dokumentasi API MAGMA dan peraturan lomba, lalu menyesuaikan desain dan kode dengan endpoint dan ketentuannya. Meninjau kepatuhan terhadap aturan atribusi, privasi, keamanan, dan aksesibilitas. |
-| Google Antigravity (Gemini) | Backend | Merancang arsitektur backend dan kerangka TypeScript/Fastify. Menormalkan keanehan data MAGMA API v2. Memperkuat kontrol keamanan (anti-SSRF, sanitasi HTML, anti-XXE, RLS, redaksi log). Menyusun uji Vitest dan Ajv. Menulis dokumentasi teknis dan SBOM. |
+| Google Antigravity (Gemini) | Backend dan finalisasi frontend | Merancang arsitektur backend dan kerangka TypeScript/Fastify. Menormalkan keanehan data MAGMA API v2. Memperkuat kontrol keamanan (anti-SSRF, sanitasi HTML, anti-XXE, RLS, redaksi log). Menyusun uji Vitest dan Ajv. Menulis dokumentasi teknis dan SBOM. Di tahap akhir frontend: menambahkan tanda mode pada pemilih multi-rumah, tombol Bacakan arahan (Web Speech API), kompas arah titik kumpul (`DeviceOrientationEvent`), dan sinkronisasi kepatuhan dokumentasi. |
 
 Lentera Bumi **tidak memanggil layanan AI atau LLM apa pun saat berjalan**. Data, status, rekomendasi, dan isi notifikasi berasal dari MAGMA Open API v2 secara deterministik, tanpa perubahan makna, prakiraan, atau skor buatan.
 

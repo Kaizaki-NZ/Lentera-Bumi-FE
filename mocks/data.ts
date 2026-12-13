@@ -312,6 +312,26 @@ export const gerakanTanahSleman = daftarGerakanTanah[0];
 
 export const cekWilayah = (idKecamatan: string): HasilCekWilayah => {
   const nama = Object.values(kecamatan).flat().find((k) => k.id === idKecamatan)?.nama ?? "TIDAK DIKENAL";
+  if (idKecamatan.startsWith("5306")) {
+    return {
+      jenis: "wilayah",
+      kecamatan: nama,
+      kabupaten: "Flores Timur",
+      provinsi: "Nusa Tenggara Timur",
+      gunungApi: [daftarGunungApi[0]],
+      gerakanTanahTerbaru: [],
+    };
+  }
+  if (idKecamatan.startsWith("3508")) {
+    return {
+      jenis: "wilayah",
+      kecamatan: nama,
+      kabupaten: "Lumajang",
+      provinsi: "Jawa Timur",
+      gunungApi: [daftarGunungApi[2]],
+      gerakanTanahTerbaru: [],
+    };
+  }
   const diSleman = idKecamatan.startsWith("3404");
   return {
     jenis: "wilayah",
