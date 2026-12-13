@@ -239,9 +239,9 @@ function HasilTitik({
                   <Navigation size={18} aria-hidden="true" />
                   Jalur ke titik aman
                 </a>
-                <TombolJadikanRumah titipan={{ jenis: "titik", titik, dariPeta }} />
               </div>
             )}
+            {titik && <TombolJadikanRumah titipan={{ jenis: "titik", titik, dariPeta }} />}
             <p className={css.catatanGelap}>
               Zona dihitung untuk titik ini saja, bukan seluruh wilayah
               sekitarnya.
@@ -495,8 +495,8 @@ function HasilWilayah({
                 gelap
               />
             )}
-            {idKecamatan && <TombolJadikanRumah titipan={{ jenis: "wilayah", id: idKecamatan }} />}
           </div>
+          {idKecamatan && <TombolJadikanRumah titipan={{ jenis: "wilayah", id: idKecamatan }} />}
           <p className={css.catatanGelap} role="status">
             {gps.status.tahap === "gagal" ? gps.status.pesan : ""}
           </p>
@@ -616,20 +616,23 @@ function TombolPantau({
 
 /* ───────────── "Jadikan rumah saya" (Siaga Rumah) ───────────── */
 
-/** Membuka aktivasi Siaga Rumah dengan lokasi ini. Titik dititipkan di memori, tidak lewat URL. */
+/**
+ * Membuka aktivasi Siaga Rumah dengan lokasi ini. Titik dititipkan di memori, tidak lewat URL.
+ * Tautan teks di bawah baris tombol, supaya baris tombol hasil tetap seperti semula.
+ */
 function TombolJadikanRumah({ titipan }: { titipan: TitipanLokasi }) {
   const router = useRouter();
   return (
     <button
       type="button"
-      className={css.tombolTerang}
+      className={css.tautanRumah}
       onClick={() => {
         titipLokasi(titipan);
         router.push("/rumah");
       }}
     >
-      <House size={18} aria-hidden="true" />
-      Jadikan rumah saya
+      <House size={16} aria-hidden="true" />
+      Jadikan rumah saya di Siaga Rumah
     </button>
   );
 }
