@@ -2,13 +2,17 @@ import type { GunungApiRingkas } from "@/kontrak";
 import { posisi } from "./data";
 import css from "./beranda.module.css";
 
+/**
+ * Peta Indonesia: relief medan dan garis pantai asli dari Natural Earth 1:10m (domain publik), diwarnai palet
+ * krem situs; laut transparan. Dibuat sekali menjadi gambar statis, jadi tidak ada permintaan ke server peta.
+ * Batasnya sama dengan posisi() di data.ts.
+ */
 const GAMBAR = {
-  gelap: { src: "/gambar/daratan-gelap.svg", w: 792.94, h: 276.34 },
-  terang: { src: "/gambar/daratan-terang.svg", w: 715.844, h: 248.416 },
+  terang: { src: "/gambar/peta-indonesia.webp", w: 1440, h: 542 },
 } as const;
 
 /**
- * Peta/Indonesia statis dari desain + Map/Penanda dari koordinat MAGMA.
+ * Peta/Indonesia statis + Map/Penanda dari koordinat MAGMA.
  * Ukuran penanda naik bersama level; level III–IV diberi halo yang berdenyut.
  * Hanya hiasan: informasi yang sama tertulis di kartu dan daftar sebelahnya.
  */
@@ -25,8 +29,16 @@ export function PetaTitik({
   const urut = [...gunung].sort((a, b) => a.level.angka - b.level.angka);
   return (
     <div className={css.peta} data-nada={nada}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- SVG statis dari desain */}
-      <img src={g.src} width={g.w} height={g.h} alt="" className={css.petaDarat} aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- gambar statis kecil (WebP) */}
+      <img
+        src={g.src}
+        width={g.w}
+        height={g.h}
+        alt=""
+        className={css.petaDarat}
+        aria-hidden="true"
+        decoding="async"
+      />
       {urut.map((v) => {
         const { x, y } = posisi(v.titik.lat, v.titik.lng);
         return (
