@@ -1,19 +1,19 @@
 "use client";
 
-import { ArrowRight, Database, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
-import { useRumah } from "@/klien/rumah";
 import css from "./situs.module.css";
 
 /** Tidak ada tautan "Beranda": logo Lentera Bumi di kiri pil sudah menuju Beranda, di desktop maupun HP. */
 const TAUTAN = [
+  { href: "/rumah", label: "Rumah", aktif: (p: string) => p.startsWith("/rumah") },
   { href: "/peta-risiko", label: "Peta Risiko", aktif: (p: string) => p.startsWith("/peta-risiko") },
   { href: "/gunung-api", label: "Gunung Api", aktif: (p: string) => p.startsWith("/gunung-api") },
-  { href: "/gempa", label: "Gempa Bumi", aktif: (p: string) => p.startsWith("/gempa") },
+  { href: "/gempa", label: "Gempa", aktif: (p: string) => p.startsWith("/gempa") },
   { href: "/gerakan-tanah", label: "Gerakan Tanah", aktif: (p: string) => p.startsWith("/gerakan-tanah") },
-  { href: "/panduan-siaga", label: "Panduan Siaga", aktif: (p: string) => p.startsWith("/panduan-siaga") },
+  { href: "/panduan-siaga", label: "Panduan", aktif: (p: string) => p.startsWith("/panduan-siaga") },
   { href: "/tentang-data", label: "Tentang Data", aktif: (p: string) => p.startsWith("/tentang-data") },
 ] as const;
 
@@ -38,7 +38,6 @@ const TAUTAN_LACI = [
  */
 export function NavUtama() {
   const [buka, setBuka] = useState(false);
-  const adaRumah = Boolean(useRumah());
   const idLaci = useId();
   const akar = useRef<HTMLElement>(null);
   const tombol = useRef<HTMLButtonElement>(null);
@@ -135,27 +134,8 @@ export function NavUtama() {
         <DaftarTautanAktif />
       </Suspense>
       <div className={css.aksi}>
-        <Link href="/tentang-data" className={css.tentangData}>
-          <Database size={16} aria-hidden="true" />
-          Tentang data
-        </Link>
-        {/* Siaga Rumah tidak punya menu sendiri agar nav tidak penuh: tombol ini berganti ke
-            "Rumah saya" begitu rumah tersimpan di HP. Server dan hidrasi selalu "Aktifkan Siaga Rumah"
-            (Figma 3.0 Kepala/Desktop). */}
-        {adaRumah ? (
-          <Link href="/rumah" className={css.cta} onClick={tutup}>
-            Rumah saya
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        ) : (
-          <Link href="/rumah" className={css.cta} onClick={tutup} aria-label="Aktifkan Siaga Rumah">
-            <span className={css.ctaPanjang}>Aktifkan Siaga Rumah</span>
-            <span className={css.ctaPendek} aria-hidden="true">
-              Siaga Rumah
-            </span>
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        )}
+        {/* Desain Stitch: pil hanya berisi logo dan enam tautan. "Rumah" menggantikan tombol Aktifkan Siaga
+            Rumah; Tentang data ada di laci menu dan kaki situs. */}
         <button
           ref={tombol}
           type="button"
@@ -181,9 +161,44 @@ function DaftarTautanAktif() {
   return <DaftarTautan path={usePathname()} />;
 }
 
+/**
+ * Garis bawah menu aktif yang bergeser dari menu lama ke menu baru saat pindah halaman (pola "spotlight
+ * navbar", riset UI 13 Des 2026). Posisi pertama dipasang tanpa transisi; geseran hanya terjadi saat
+ * path berubah. Gerak dikurangi: CSS mematikan transisinya. Tanpa JavaScript, latar aria-current tetap.
+ */
+function useSorot(path: string | null) {
+  const daftar = useRef<HTMLUListElement>(null);
+  const sudahPasang = useRef(false);
+  useEffect(() => {
+    const ul = daftar.current;
+    if (!ul || path === null) return;
+    const pasang = () => {
+      const aktif = ul.querySelector<HTMLElement>('[aria-current="page"]');
+      ul.toggleAttribute("data-sorot", true);
+      ul.toggleAttribute("data-sorot-diam", !sudahPasang.current);
+      if (aktif) {
+        // Garis bawah selebar teks (tanpa padding kiri-kanan tautan), seperti nav kapsul di desain Stitch.
+        const tepi = parseFloat(getComputedStyle(aktif).paddingLeft) || 0;
+        ul.style.setProperty("--sorot-x", `${aktif.offsetLeft + tepi}px`);
+        ul.style.setProperty("--sorot-lebar", `${aktif.offsetWidth - 2 * tepi}px`);
+        ul.style.setProperty("--sorot-tampak", "1");
+      } else {
+        ul.style.setProperty("--sorot-tampak", "0");
+      }
+      sudahPasang.current = true;
+    };
+    pasang();
+    window.addEventListener("resize", pasang);
+    return () => window.removeEventListener("resize", pasang);
+  }, [path]);
+  return daftar;
+}
+
 function DaftarTautan({ path }: { path: string | null }) {
+  const daftar = useSorot(path);
   return (
-    <ul className={css.navDaftar}>
+    <ul ref={daftar} className={css.navDaftar}>
+      <li aria-hidden="true" className={css.navSorot} />
       {TAUTAN_BARIS.map((t) => (
         <li key={t.href}>
           <Link href={t.href} className={css.navTautan} aria-current={path && t.aktif(path) ? "page" : undefined}>

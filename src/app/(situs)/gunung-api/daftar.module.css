@@ -13,7 +13,7 @@
 
 .mono {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -38,7 +38,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -70,7 +70,7 @@
 .hitungan > div[data-level="2"] { --warna: var(--status-waspada); }
 .hitungan > div[data-level="3"] { --warna: var(--status-siaga); }
 .hitungan > div[data-level="4"] { --warna: var(--status-awas); }
-.hitungan dd { margin: 0; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.hitungan dd { margin: 0; font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: 2.5rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 .hitungan dt { font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--text-secondary); }
 
 .arti {
@@ -246,7 +246,7 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -468,3 +468,35 @@
   .statistik p { display: none; }
   .statistikAngka { font-size: 2rem; }
 }
+
+/* ---------- Skala level satu batang (arah desain 4.0) ---------- */
+.skala {
+  margin-bottom: var(--space-4);
+}
+
+/* ===================== Daftar 4.0 (desain Stitch, Des 2026) =====================
+   Judul sedang, empat kotak jumlah berlatar warna level yang lembut, terpisah satu sama lain. */
+.judulXL { font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1.1; letter-spacing: -0.025em; }
+.kepala { padding: clamp(20px, 2.4vw, 32px) 0 32px; }
+.lead { font-size: 1rem; line-height: 1.6; }
+.statistik {
+  gap: 12px;
+  padding: 16px;
+  overflow: visible;
+}
+.statistik > li,
+.statistik > li:nth-child(n),
+.statistik > li:first-child {
+  --warna: var(--status-normal);
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--warna) 30%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--warna) 9%, var(--surface-card));
+}
+.statistik > li[data-level="2"] { --warna: var(--status-waspada); }
+.statistik > li[data-level="3"] { --warna: var(--status-siaga); }
+.statistik > li[data-level="4"] { --warna: var(--status-awas); }
+.statistikAngka { font-family: var(--font-data); font-size: 2rem; font-weight: 600; }
+.statistik p { color: var(--text-primary); }
+.daftarBagian { padding-bottom: 72px; }
+.daftarBagian > .bingkai { gap: 40px; }

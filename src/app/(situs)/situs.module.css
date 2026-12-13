@@ -25,8 +25,9 @@
 .pitaIsi {
   display: flex;
   align-items: center;
-  gap: 28px;
-  min-height: 40px;
+  justify-content: center;
+  gap: 0;
+  min-height: 32px;
   max-width: var(--lebar-bingkai);
   margin: 0 auto;
   padding: 0 var(--tepi);
@@ -39,11 +40,13 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-on-dark-muted);
+  flex: none;
+  white-space: nowrap;
 }
 
 .pitaWaktu[data-basi] svg {
@@ -52,8 +55,14 @@
 
 .pitaItem {
   margin: 0;
-  font-size: 0.875rem;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
   line-height: 1.55;
+  color: var(--text-on-dark);
+  flex: none;
+  white-space: nowrap;
 }
 
 /* Di layar sempit cukup waktu pembaruan dan satu kabar. */
@@ -302,7 +311,7 @@
 .navDaftar {
   display: none;
   flex: 1;
-  justify-content: center;
+  justify-content: flex-end;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -341,6 +350,32 @@
   color: var(--text-primary);
   font-weight: 600;
   background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+}
+
+/* Sorotan bergeser di belakang menu aktif (lihat useSorot di NavUtama). */
+.navDaftar { position: relative; }
+.navSorot {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  height: 2px;
+  width: var(--sorot-lebar, 0);
+  transform: translateX(var(--sorot-x, 0));
+  opacity: var(--sorot-tampak, 0);
+  border-radius: 2px;
+  background: var(--text-primary);
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.navDaftar:not([data-sorot]) .navSorot { display: none; }
+.navDaftar[data-sorot-diam] .navSorot { transition: none; }
+.navDaftar[data-sorot] .navTautan { position: relative; }
+.navDaftar[data-sorot] .navTautan[aria-current="page"] { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .navSorot { transition: none; }
 }
 
 .aksi {
@@ -566,7 +601,7 @@
 
 .kakiJudul {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -633,64 +668,8 @@
   }
 }
 
-/* ===================== Kepala 3.0: bilah penuh (Figma 3.0 Kepala/Desktop) =====================
-   Menggantikan pil mengambang: bilah selebar layar, latar kartu, garis bawah tipis, tanpa animasi
-   meringkas. Aturan di bawah sengaja memakai pemilih yang sama dengan aturan pil di atas dan
-   diletakkan paling akhir agar menang. */
-.kepala {
-  padding: 0;
-  pointer-events: auto;
-  background: var(--surface-card);
-  border-bottom: 1px solid var(--border-default);
-}
-
-.kepalaIsi,
-.kepala[data-susut] .kepalaIsi,
-.kepala[data-susut] .kepalaIsi:hover,
-.kepala[data-susut] .kepalaIsi:focus-within {
-  height: 100%;
-  max-width: var(--lebar-bingkai);
-  margin: 0 auto;
-  padding: 0 var(--tepi);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  overflow: visible;
-  transition: none;
-}
-
-.kepala[data-susut] .nav,
-.kepala[data-susut] .kepalaIsi:hover .nav,
-.kepala[data-susut] .kepalaIsi:focus-within .nav {
-  opacity: 1;
-  visibility: visible;
-  transition: none;
-}
-
-/* Tautan aktif: garis bawah warna merek, bukan latar pil. */
-.navTautan {
-  position: relative;
-  height: var(--tinggi-kepala);
-  border-radius: 0;
-}
-.navTautan:hover {
-  background: none;
-}
-.navTautan[aria-current="page"] {
-  background: none;
-}
-.navTautan[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--brand-primary);
-}
+/* Kepala: kembali ke kapsul mengambang (arah desain 4.0, Des 2026). Blok bilah penuh 3.0 dihapus;
+   aturan pil di atas (termasuk meringkas saat digulir) berlaku lagi. */
 
 /* ===================== Kaki 3.0 (Figma 3.0 Kaki/Desktop) ===================== */
 .kakiDarurat {
@@ -818,3 +797,114 @@
     transform: none;
   }
 }
+
+/* ===================== Pita 4.0 (desain Stitch, Des 2026) =====================
+   Satu baris mono di tengah, butir dipisah titik tengah. */
+.pitaWaktu svg { display: none; }
+.pitaWaktu { color: var(--text-on-dark); }
+.pitaItem::before {
+  content: "·";
+  margin: 0 10px;
+  color: var(--text-on-dark-muted);
+}
+
+/* ===================== Kaki 4.0 (desain Stitch, Des 2026) =====================
+   Latar tinta dengan foto gunung yang sangat dipudarkan, kolom tautan kecil, tulisan merek lebar
+   berjarak huruf, lalu baris darurat dan atribusi mono. */
+.kaki {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgb(43 29 20 / 0.96) 0%, rgb(43 29 20 / 0.8) 55%, rgb(43 29 20 / 0.94) 100%),
+    url("/gambar/hero-merapi-1600.jpg") center 60% / cover,
+    var(--surface-ink);
+  color: var(--text-on-dark);
+}
+.kakiKolom { padding-top: 56px; padding-bottom: var(--space-5); }
+@media (min-width: 900px) {
+  .kakiKolom { grid-template-columns: minmax(0, 1.2fr) 140px 360px 160px; gap: 40px; }
+}
+.kakiMerek p { max-width: 320px; margin: 0; color: var(--text-on-dark); font-size: 0.875rem; line-height: 1.6; }
+.kakiAksi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.kakiTombol {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-main);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.kakiDarurat {
+  min-height: 36px;
+  margin: 0;
+  gap: 6px;
+  color: var(--text-on-dark);
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.kakiJudul { margin-bottom: var(--space-2); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-on-dark-muted); }
+.kakiDaftar ul { gap: 0; }
+.kakiDaftar a { min-height: 28px; color: var(--text-on-dark); font-size: 0.8125rem; }
+@media (min-width: 900px) {
+  .kakiDaftar[data-kolom="Bantuan"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+}
+.kakiTulisan {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 24px);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-5);
+  font-size: clamp(2rem, 6vw, 5.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kakiTulisan img { flex: none; width: 0.8em; height: 0.8em; }
+.kakiBawah { display: grid; gap: 10px; padding-bottom: 32px; }
+.kakiBawah::before { display: none; }
+.kakiBaris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.kakiBawah p { margin: 0; color: var(--text-on-dark); }
+.kakiTautanBawah { display: flex; gap: 20px; font-size: 0.8125rem; }
+.kakiTautanBawah a { color: inherit; text-decoration: none; }
+.kakiTautanBawah a:hover { text-decoration: underline; }
+.kakiBawah .kakiTengah {
+  font-family: var(--font-data);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+}
+.kakiIkon { display: flex; gap: 8px; }
+.kakiBawah .kakiIkon a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-main);
+  color: var(--text-primary);
+}
+.kakiBawah .kakiSumber {
+  font-family: var(--font-data);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  color: var(--text-on-dark-muted);
+}
+.kakiBawah .kakiPeringatan { font-size: 0.8125rem; font-weight: 600; color: var(--text-on-dark); }

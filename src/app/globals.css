@@ -26,6 +26,8 @@
      --font-display tetap ada sebagai nama peran judul; nilainya sama dengan teks isi. */
   --font-body: var(--font-jakarta), system-ui, sans-serif;
   --font-display: var(--font-body);
+  /* Huruf data: jam, level, magnitudo, sumber. Angka rata, terasa seperti instrumen. */
+  --font-data: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* Skala jarak 4/8 */
   --space-1: 4px;

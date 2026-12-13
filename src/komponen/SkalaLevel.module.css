@@ -1,0 +1,49 @@
+.skala {
+  display: grid;
+  gap: 10px;
+}
+
+.batang {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sand);
+}
+
+.ruas {
+  flex-shrink: 0;
+  background: var(--warna);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.legenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.titik {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warna);
+}
+
+.angka {
+  color: var(--text-primary);
+  font-weight: 500;
+}

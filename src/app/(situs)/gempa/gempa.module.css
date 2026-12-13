@@ -9,7 +9,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -38,7 +38,7 @@
 }
 
 .judul {
-  font-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -99,7 +99,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-on-dark-muted);
@@ -113,8 +113,8 @@
 }
 
 .angkaBesar {
-  font-family: var(--font-body);
-  font-size: clamp(4rem, 3rem + 5vw, 6rem);
+  font-family: var(--font-data);
+  font-size: clamp(3rem, 2.4rem + 3vw, 4.5rem);
   font-weight: 500;
   line-height: 0.9;
   letter-spacing: -0.04em;
@@ -122,7 +122,7 @@
 }
 
 .satuan {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-on-dark-muted);
@@ -149,7 +149,7 @@
 
 .utamaFakta dt,
 .mmiJudul {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: var(--text-on-dark-muted);
@@ -220,7 +220,7 @@
 }
 
 .mmiAngka {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: rgb(217 198 167 / 0.75);
@@ -275,7 +275,7 @@
 
 
 .panelKet {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: var(--text-accent);
@@ -344,7 +344,7 @@
 }
 
 .chipJumlah {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-size: 0.75rem;
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
@@ -402,7 +402,7 @@
 }
 
 .ubinAngka {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-size: 1.375rem;
   font-weight: 600;
   line-height: 1;
@@ -410,7 +410,7 @@
 }
 
 .ubinSatuan {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   color: var(--text-accent);
@@ -448,7 +448,7 @@
 }
 
 .barisWaktu {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -632,7 +632,7 @@
 }
 
 .nomor {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 2rem;
   font-weight: 500;
@@ -710,7 +710,7 @@
 }
 .episenterKet {
   position: absolute;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -726,7 +726,7 @@
   pointer-events: none;
 }
 .episenterLeaflet .episenterTooltip {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;

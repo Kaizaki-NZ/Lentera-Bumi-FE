@@ -83,7 +83,7 @@
 .alis,
 .alisBaris {
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
@@ -232,7 +232,7 @@
   border-radius: var(--radius-pill);
   background: var(--warna);
   color: var(--surface-ink);
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 600;
@@ -307,7 +307,7 @@
 }
 
 .barisRingkas {
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
@@ -669,7 +669,7 @@
   padding: 3px 8px;
   border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  font-family: var(--font-body);
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
