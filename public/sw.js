@@ -176,6 +176,12 @@ self.addEventListener("push", (event) => {
       ? "/ikon/ikon-siaga-192.png"
       : "/ikon/ikon-192.png";
 
+  const vibrate = kritis
+    ? [600, 150, 600, 150, 600, 150, 800]
+    : siaga
+      ? [500, 150, 500, 150, 700]
+      : [350, 150, 350];
+
   event.waitUntil(
     Promise.all([
       self.registration.showNotification(pesan.judul, {
@@ -187,7 +193,7 @@ self.addEventListener("push", (event) => {
         requireInteraction: mendesak,
         renotify: true,
         silent: false,
-        vibrate: mendesak ? [300, 120, 300, 120, 500] : [200, 100, 200],
+        vibrate,
         actions: [{ action: "buka", title: "Lihat arahan" }],
         data: { tautan },
       }),

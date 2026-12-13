@@ -201,6 +201,14 @@ export async function ujiNotifikasiLokal(wilayah?: string): Promise<void> {
   }
 
   bunyikanNadaPeringatan(true);
+  const polaGetarDarurat = [600, 150, 600, 150, 600, 150, 800];
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(polaGetarDarurat);
+    } catch {
+      // Abaikan bila perangkat tidak mendukung vibrasi.
+    }
+  }
 
   const judul = "Uji Peringatan · Lentera Bumi";
   const body = `Notifikasi aktif${wilayah ? ` untuk ${wilayah}` : ""}. Ini pesan uji lokal di perangkat Anda. Bukan kanal peringatan resmi PVMBG.`;
@@ -229,7 +237,7 @@ export async function ujiNotifikasiLokal(wilayah?: string): Promise<void> {
         data: { tautan: "/rumah" },
         ...({
           renotify: true,
-          vibrate: [300, 120, 300, 120, 500],
+          vibrate: polaGetarDarurat,
           actions: [{ action: "buka", title: "Lihat arahan" }],
         } as NotificationOptions),
       });
