@@ -40,7 +40,8 @@ export function CekZona() {
               <div className={tata.kolom}>
                 <Search size={20} aria-hidden="true" />
                 <Link href="/cek-lokasi" className={tata.kolomIsi} aria-describedby="bantuan-kecamatan">
-                  Ketik nama kecamatan, mis. Cangkringan
+                  <span className={tata.lebarSaja}>Ketik nama kecamatan, mis. Cangkringan</span>
+                  <span className={tata.hpSaja}>Nama kecamatan</span>
                 </Link>
                 <button
                   type="button"
@@ -54,7 +55,13 @@ export function CekZona() {
                   ) : (
                     <LocateFixed size={18} aria-hidden="true" />
                   )}
-                  {meminta ? "Mencari…" : "Pakai GPS"}
+                  {meminta ? (
+                    "Mencari…"
+                  ) : (
+                    <>
+                      <span className={tata.lebarSaja}>Pakai </span>GPS
+                    </>
+                  )}
                 </button>
               </div>
               <p id="status-gps-gt" className={tata.statusGps} role="status">

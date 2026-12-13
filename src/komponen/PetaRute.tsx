@@ -22,6 +22,7 @@ export function PetaRute({ asal, hasil }: { asal: Titik; hasil: HasilTitikAman }
 
   useEffect(() => {
     let batal = false;
+    let amati: ResizeObserver | null = null;
     void import("leaflet").then((L) => {
       if (batal || !wadah.current) return;
       const p = L.map(wadah.current, { scrollWheelZoom: false, zoomSnap: 0.25 });
@@ -32,10 +33,15 @@ export function PetaRute({ asal, hasil }: { asal: Titik; hasil: HasilTitikAman }
       L.tileLayer.wms(KRB.wmsUrlPublik, { ...opsiWmsSopan, layers: KRB.namaLayer }).addTo(p);
       p.attributionControl.setPrefix(false);
       peta.current = p;
+      // Tinggi peta mengikuti panel di sebelahnya (desktop); ubin digambar ulang saat ukurannya berubah,
+      // mis. saat "Rincian arah" dibuka.
+      amati = new ResizeObserver(() => p.invalidateSize());
+      amati.observe(wadah.current);
       wadah.current.dispatchEvent(new Event("peta-siap"));
     });
     return () => {
       batal = true;
+      amati?.disconnect();
       peta.current?.remove();
       peta.current = null;
     };

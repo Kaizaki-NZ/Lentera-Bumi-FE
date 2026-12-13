@@ -98,17 +98,14 @@ export function KartuSiaga({ hasil, meta, titikAman, dariPeta }: Props) {
   }
 
   return (
-    <section className={`${css.kartu} ${css.kartuLebar}`} aria-labelledby="judul-kartu-siaga">
+    <section className={`${css.kartu} ${css.kartuPenuh}`} aria-labelledby="judul-kartu-siaga">
       <JudulPerKata id="judul-kartu-siaga" className={css.kartuJudul} ikon={<Users size={20} aria-hidden="true" />}>
         {"Kartu Siaga Keluarga"}
       </JudulPerKata>
       <p className={css.kartuKet}>
-        Ringkasan untuk grup keluarga atau RT. Tidak memuat koordinat.
-        {titikAman ? " Sudah termasuk titik aman pilihan." : " Cari jalur ke titik aman dulu agar arahnya ikut tercantum."}
+        Pesan siap kirim ke grup keluarga. Tanpa koordinat.
+        {titikAman ? " Sudah berisi titik aman." : ""}
       </p>
-      <pre className={css.teksSiaga} tabIndex={0} aria-label="Isi Kartu Siaga">
-        {teks}
-      </pre>
       <div className={css.aksiSiaga}>
         <button type="button" className={css.tombolUtama} onClick={salin}>
           {status === "tersalin" ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
@@ -130,6 +127,12 @@ export function KartuSiaga({ hasil, meta, titikAman, dariPeta }: Props) {
           </a>
         )}
       </div>
+      <details className={css.lipat}>
+        <summary>Lihat isi pesan</summary>
+        <pre className={css.teksSiaga} tabIndex={0} aria-label="Isi Kartu Siaga">
+          {teks}
+        </pre>
+      </details>
       <p className="sr-only" role="status">
         {status === "tersalin" ? "Kartu Siaga tersalin." : status === "gagal" ? "Gagal menyalin. Pilih teksnya lalu salin manual." : ""}
       </p>

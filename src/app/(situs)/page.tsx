@@ -461,7 +461,7 @@ function BidangLokasi({
         <Search size={20} aria-hidden="true" />
         <span className={css.bidangTeks}>Ketik nama kecamatan</span>
         <span className={css.bidangGps}>
-          <Locate size={18} aria-hidden="true" /> Pakai GPS
+          <Locate size={18} aria-hidden="true" /> <span className={css.lebarSaja}>Pakai </span>GPS
         </span>
       </Link>
       {bantuan && <span className={css.bidangBantuan}>{bantuan}</span>}

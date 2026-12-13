@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck, CircleAlert, Footprints, Car, Navigation, Route, Wind } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { HasilTitikAman, Meta, ModeRute, TitikAmanKandidat, Titik } from "@/kontrak";
 import { api, type GalatApi } from "@/klien/api";
 import { jarak } from "@/klien/format";
@@ -53,6 +53,11 @@ type Props = {
   ringkas?: boolean;
   /** Mulai mencari begitu tampil, tanpa menunggu tombol. */
   langsung?: boolean;
+  /**
+   * Tampilan ringkas halaman Cek Lokasi: tanpa paragraf pengantar; sektor aman, abu, dan titik aman lain dilipat
+   * di "Rincian". Peringatan resmi dan sumber rute tetap tampil.
+   */
+  padat?: boolean;
 };
 
 /**
@@ -60,7 +65,7 @@ type Props = {
  * bukan jalur evakuasi resmi dan bukan prakiraan. Semua penilaian zona berasal dari data resmi yang
  * dibaca backend; komponen ini hanya menampilkan.
  */
-export function TitikAman({ titik, onHasil, ringkas = false, langsung = false }: Props) {
+export function TitikAman({ titik, onHasil, ringkas = false, langsung = false, padat = false }: Props) {
   const [mode, setMode] = useState<ModeRute>("kendaraan");
   const [keadaan, setKeadaan] = useState<Keadaan>(langsung ? { tahap: "memuat" } : { tahap: "diam" });
   const [percobaan, setPercobaan] = useState(langsung ? 1 : 0);
@@ -118,10 +123,12 @@ export function TitikAman({ titik, onHasil, ringkas = false, langsung = false }:
 
       {keadaan.tahap === "diam" && (
         <>
-          <p className={css.ket}>
-            Cari tempat terbuka atau fasilitas umum terdekat yang berada di luar zona bahaya resmi PVMBG, menjauhi
-            puncak gunung dan arah sebaran abu terbaru.
-          </p>
+          {!padat && (
+            <p className={css.ket}>
+              Cari tempat terbuka atau fasilitas umum terdekat yang berada di luar zona bahaya resmi PVMBG, menjauhi
+              puncak gunung dan arah sebaran abu terbaru.
+            </p>
+          )}
           <button type="button" className={css.tombolUtama} onClick={cari}>
             <Navigation size={18} aria-hidden="true" /> Cari jalur ke titik aman
           </button>
@@ -146,12 +153,14 @@ export function TitikAman({ titik, onHasil, ringkas = false, langsung = false }:
         </div>
       )}
 
-      {keadaan.tahap === "berhasil" && <Isi hasil={keadaan.hasil} meta={keadaan.meta} ringkas={ringkas} />}
+      {keadaan.tahap === "berhasil" && (
+        <Isi hasil={keadaan.hasil} meta={keadaan.meta} ringkas={ringkas} padat={padat} />
+      )}
     </section>
   );
 }
 
-function Isi({ hasil, meta, ringkas }: { hasil: HasilTitikAman; meta: Meta; ringkas: boolean }) {
+function Isi({ hasil, meta, ringkas, padat }: { hasil: HasilTitikAman; meta: Meta; ringkas: boolean; padat: boolean }) {
   const { tujuanUtama: tujuan, ruteUtama: rute } = hasil;
   const lewatJalan = rute.sumberRouting !== "garis-kompas";
 
@@ -159,7 +168,9 @@ function Isi({ hasil, meta, ringkas }: { hasil: HasilTitikAman; meta: Meta; ring
     <div className={css.isi} aria-live="polite">
       {!hasil.asalDalamZonaBahaya && (
         <p className={css.catatan}>
-          Titik ini tidak masuk zona bahaya yang dipetakan PVMBG. Arah di bawah tetap berguna bila keadaan berubah.
+          {padat
+            ? "Titik ini di luar zona bahaya yang dipetakan PVMBG."
+            : "Titik ini tidak masuk zona bahaya yang dipetakan PVMBG. Arah di bawah tetap berguna bila keadaan berubah."}
         </p>
       )}
 
@@ -185,6 +196,7 @@ function Isi({ hasil, meta, ringkas }: { hasil: HasilTitikAman; meta: Meta; ring
         </div>
       </div>
 
+      <Lipat padat={padat} jumlahLain={ringkas ? 0 : hasil.alternatif.length}>
       <dl className={css.rincian}>
         <div>
           <dt>Sektor aman</dt>
@@ -228,6 +240,8 @@ function Isi({ hasil, meta, ringkas }: { hasil: HasilTitikAman; meta: Meta; ring
         </div>
       )}
 
+      </Lipat>
+
       <p className={css.peringatan}>
         <CircleAlert size={18} aria-hidden="true" />
         {hasil.peringatan}
@@ -238,6 +252,17 @@ function Isi({ hasil, meta, ringkas }: { hasil: HasilTitikAman; meta: Meta; ring
       </p>
       <Atribusi meta={meta} ringkas />
     </div>
+  );
+}
+
+/** Di tampilan padat, rincian arah dan titik aman lain dilipat; di tampilan lain tampil apa adanya. */
+function Lipat({ padat, jumlahLain, children }: { padat: boolean; jumlahLain: number; children: ReactNode }) {
+  if (!padat) return <>{children}</>;
+  return (
+    <details className={css.lipat}>
+      <summary>Rincian arah{jumlahLain > 0 ? ` dan ${jumlahLain} titik aman lain` : ""}</summary>
+      <div className={css.lipatIsi}>{children}</div>
+    </details>
   );
 }
 
