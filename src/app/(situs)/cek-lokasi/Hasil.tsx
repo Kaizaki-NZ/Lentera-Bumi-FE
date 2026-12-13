@@ -25,7 +25,7 @@ import type {
   Titik,
 } from "@/kontrak";
 import { api } from "@/klien/api";
-import { ROMAWI, hurufJudul, jarak } from "@/klien/format";
+import { ROMAWI, hurufJudul, jarak, waktuResmi } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
 import { useData } from "@/klien/useData";
 import { bacaLangganan } from "@/klien/push";
@@ -548,7 +548,7 @@ function HasilWilayah({
                 {hasil.gerakanTanahTerbaru.map((t) => (
                   <li key={t.id}>
                     <p className={css.gtWaktu}>
-                      {t.waktu.lokal.slice(0, 16)} {t.waktu.zona} ·{" "}
+                      {waktuResmi(t.waktu)} ·{" "}
                       {hurufJudul(t.kelurahan)}, Kec. {hurufJudul(t.kecamatan)}
                     </p>
                     <h3 className={css.gtJudul}>{t.judul}</h3>

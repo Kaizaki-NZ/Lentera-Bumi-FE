@@ -7,6 +7,7 @@ import {
   BuatLanggananSchema,
   DaftarLayerWmsSchema,
   DaftarPeringatanCuacaSchema,
+  PetaPeringatanCuacaSchema,
   GempaBmkgSchema,
   GempaSchema,
   GunungApiDetailSchema,
@@ -181,6 +182,8 @@ export const api = {
       ambil(`/api/bmkg/peringatan-cuaca${qs(wilayahTerisi(wilayah))}`, responsBmkg(DaftarPeringatanCuacaSchema)),
     /** Gempa terkini menurut BMKG (kontrak v0.5.0). */
     gempaTerkini: () => ambil("/api/bmkg/gempa-terkini", responsBmkg(GempaBmkgSchema)),
+    /** Poligon wilayah peringatan cuaca aktif se-Indonesia untuk lapisan Peta Risiko (backend v0.6.0). */
+    petaCuaca: () => ambil("/api/bmkg/peringatan-cuaca/peta", responsBmkg(PetaPeringatanCuacaSchema)),
   },
   gempa: {
     daftar: (halaman = 1) => ambil(`/api/gempa${qs({ halaman })}`, respons(berhalaman(GempaSchema))),

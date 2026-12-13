@@ -12,7 +12,8 @@ const ARAH = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya
 
 const NAMA_WARNA = { GREEN: "Hijau", YELLOW: "Kuning", ORANGE: "Oranye", RED: "Merah" } as const;
 
-const formatTanggal = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
+// timeZone UTC: tanggal kalender "YYYY-MM-DD" diurai sebagai tengah malam UTC dan tidak boleh bergeser hari.
+const formatTanggal = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const tanggal = (t: string) => {
   const d = new Date(`${t}T00:00:00Z`);
   return Number.isNaN(d.getTime()) ? t : formatTanggal.format(d);

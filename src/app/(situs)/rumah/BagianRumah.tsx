@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import type { KontakLembaga, MetaBmkg, PeringatanCuaca } from "@/kontrak";
 import { api, MODE_TIRUAN } from "@/klien/api";
-import { bacaLangganan } from "@/klien/push";
+import { bacaLangganan, berhenti } from "@/klien/push";
 import type { Rumah } from "@/klien/rumah";
 import { sekali } from "@/klien/sekali";
 import { uraiJson, useSimpanan } from "@/klien/simpanan";
@@ -534,15 +534,39 @@ export function LatihanEvakuasi({ rumah }: { rumah: Rumah }) {
 
 export function StatusNotifikasi({ onUbah, beberapaRumah }: { onUbah: () => void; beberapaRumah?: boolean }) {
   // Dibaca setelah hidrasi: komponen ini hanya tampil di klien setelah rumah dimuat.
-  const [langganan] = useState(bacaLangganan);
+  const [langganan, setLangganan] = useState(bacaLangganan);
+  const [memproses, setMemproses] = useState(false);
+  const [galat, setGalat] = useState<string | null>(null);
+
+  // DELETE /api/push/langganan/:id lalu lepas langganan push browser (src/klien/push.ts).
+  const matikan = async () => {
+    if (!langganan || !window.confirm(`Matikan notifikasi untuk ${langganan.wilayah}?`)) return;
+    setMemproses(true);
+    setGalat(null);
+    try {
+      await berhenti(langganan.id);
+      setLangganan(null);
+    } catch {
+      setGalat("Notifikasi belum bisa dimatikan. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setMemproses(false);
+    }
+  };
+
   return (
     <div className={css.baris}>
       {langganan ? <Bell size={18} aria-hidden="true" /> : <BellOff size={18} aria-hidden="true" />}
-      <p className={css.barisIsi}>
+      <p className={css.barisIsi} aria-live="polite">
         {langganan ? `Notifikasi aktif untuk ${langganan.wilayah}.` : "Notifikasi belum aktif."}
         {beberapaRumah && <span className={css.ket}> Satu HP menerima notifikasi untuk satu rumah saja.</span>}
+        {galat && <span className={css.ket}> {galat}</span>}
       </p>
-      {!langganan && (
+      {langganan ? (
+        <button type="button" className={css.tautanUbah} onClick={matikan} disabled={memproses}>
+          {memproses ? "Mematikan…" : "Matikan"}
+          <span className="sr-only"> notifikasi</span>
+        </button>
+      ) : (
         <button type="button" className={css.tautanUbah} onClick={onUbah}>
           Nyalakan<span className="sr-only"> notifikasi lewat pengaturan rumah</span>
         </button>

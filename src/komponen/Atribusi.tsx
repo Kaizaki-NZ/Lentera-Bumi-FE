@@ -34,6 +34,22 @@ function tautanEsdm(u: string | null) {
   }
 }
 
+/** Tautan "Lihat di MAGMA" untuk bar atribusi buatan halaman sendiri; hanya https ke domain ESDM. */
+export function TautanMagma({ href }: { href: string | null | undefined }) {
+  const tautan = tautanEsdm(href ?? null);
+  if (!tautan) return null;
+  return (
+    <>
+      {" "}
+      <a className={css.tautan} href={tautan} target="_blank" rel="noopener noreferrer">
+        Lihat di MAGMA
+        <ExternalLink size={14} aria-hidden="true" />
+        <span className="sr-only">(membuka tab baru)</span>
+      </a>
+    </>
+  );
+}
+
 /**
  * Atribusi wajib di setiap tampilan data (PRD R2): sumber, waktu, label "Data lama",
  * dan pernyataan bukan kanal resmi. Pakai di dalam komponen klien agar zona waktu

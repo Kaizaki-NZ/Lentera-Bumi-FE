@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, Check, CloudSun, Database, ExternalLink, FileText, Plane, Wind } from "lucide-react";
+import { TautanMagma } from "@/komponen/Atribusi";
 import type { GunungApiDetail, JumlahHarian, Meta, TrenGempa, Waktu } from "@/kontrak";
 import { api, GalatApi } from "@/klien/api";
 import { artinya, sektorDari, jarakKm, type Sektor } from "@/klien/artinya";
@@ -78,7 +79,10 @@ const koordinat = (lat: number, lng: number) =>
   `${Math.abs(lat).toLocaleString("id-ID", { maximumFractionDigits: 2 })}° ${lat < 0 ? "LS" : "LU"} ${Math.abs(lng).toLocaleString("id-ID", { maximumFractionDigits: 2 })}° BT`;
 
 const hurufAwal = (t: string) => t.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, (h) => h.toUpperCase())
-  .replace(/\b(Dan|Di|Ke)\b/g, (k) => k.toLowerCase());
+  .replace(/\b(Dan|Di|Ke)\b/g, (k) => k.toLowerCase())
+  // Singkatan nama provinsi tetap kapital: "DI Yogyakarta", "DKI Jakarta".
+  .replace(/\bdi Yogyakarta\b/g, "DI Yogyakarta")
+  .replace(/\bDki\b/g, "DKI");
 
 /** Hanya proxy gambar kita sendiri (/api/gambar, kontrak §3.6) atau tautan https yang dipasang. */
 const urlAman = (u: string | null) => {
@@ -319,6 +323,7 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
             <p>
               Sumber: {meta.sumber}
               {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan resmi PVMBG.
+              <TautanMagma href={meta.tautanSumber} />
             </p>
             {meta.basi && <span className={css.chipGaris}>Data lama</span>}
           </div>

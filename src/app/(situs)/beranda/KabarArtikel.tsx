@@ -47,9 +47,20 @@ const formatTgl = new Intl.DateTimeFormat("id-ID", {
   month: "short",
   year: "numeric",
 });
+const formatTglKalender = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 const tgl = (iso: string | null | undefined) => {
   if (!iso) return null;
-  const t = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  // Tanggal kalender "YYYY-MM-DD" dibaca di UTC agar tidak bergeser hari di zona waktu perangkat mana pun.
+  if (iso.length === 10) {
+    const k = new Date(`${iso}T00:00:00Z`);
+    return Number.isNaN(k.getTime()) ? null : formatTglKalender.format(k);
+  }
+  const t = new Date(iso);
   return Number.isNaN(t.getTime()) ? null : formatTgl.format(t);
 };
 

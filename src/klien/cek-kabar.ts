@@ -69,21 +69,26 @@ function polaNama(nama: string) {
   return new RegExp(`(^|[^a-z])${inti}([^a-z]|$)`);
 }
 
-/** Magnitudo yang disebut: "M 5,2", "magnitudo 5.2", "5,2 SR", "M5.2". */
+/** Magnitudo yang disebut: "M 5,2", "magnitudo 5.2", "5,2 SR", "M5.2", "magnitudo 6", "M6". */
 export function magnitudoDisebut(k: string): number[] {
   const t = rapikan(k);
   const hasil = new Set<number>();
   const pola = [
     /\b(?:m|mag|magnitudo|magnitude|kekuatan)\s*[:=]?\s*(\d{1,2}[.,]\d)\b/g,
+    // Bilangan bulat setelah kata magnitudo: "magnitudo 6".
+    /\b(?:mag|magnitudo|magnitude|kekuatan)\s*[:=]?\s*(\d)(?![.,\d])/g,
     // Tanpa "m" di belakang angka: "2,5 m" di pesan longsor biasanya meter, bukan magnitudo.
     /\b(\d{1,2}[.,]\d)\s*(?:sr|skala richter)\b/g,
   ];
+  const tambah = (s: string) => {
+    const n = Number(s.replace(",", "."));
+    if (n > 0 && n < 10) hasil.add(n);
+  };
   for (const p of pola) {
-    for (const m of t.matchAll(p)) {
-      const n = Number(m[1].replace(",", "."));
-      if (n > 0 && n < 10) hasil.add(n);
-    }
+    for (const m of t.matchAll(p)) tambah(m[1]);
   }
+  // "M 6" / "M6" bilangan bulat: hanya huruf M kapital di teks asli, supaya "4 m 2 rumah" (meter) tidak terbaca.
+  for (const m of k.matchAll(/\bM ?(\d)(?![.,\d])/g)) tambah(m[1]);
   return [...hasil];
 }
 

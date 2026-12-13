@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, Clock, Database, List, Map as IkonPeta, Search } from "lucide-react";
+import { TautanMagma } from "@/komponen/Atribusi";
 import type { GunungApiRingkas, Level } from "@/kontrak";
 import { hurufJudul, ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
@@ -319,6 +320,7 @@ export function DaftarGunungApi() {
                 Sumber: {meta.sumber}
                 {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan
                 resmi PVMBG.
+                <TautanMagma href={meta.tautanSumber} />
               </p>
               {meta.basi && <span className={css.chipGaris}>Data lama</span>}
             </div>

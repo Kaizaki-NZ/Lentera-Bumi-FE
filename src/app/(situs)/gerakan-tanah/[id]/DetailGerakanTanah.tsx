@@ -6,6 +6,7 @@ import { Clock, MapPin, Search } from "lucide-react";
 import type { Meta, TanggapanGerakanTanah } from "@/kontrak";
 import { api, GalatApi } from "@/klien/api";
 import { useData } from "@/klien/useData";
+import { tanggalResmi } from "@/klien/format";
 import { Atribusi } from "@/komponen/Atribusi";
 import { KartuHubungi } from "@/komponen/KartuHubungi";
 import { hari, koordinat, urlAman } from "../../gempa/format-gempa";
@@ -111,7 +112,7 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
             <JudulPerKata id="judul-kejadian" className={css.judulBagian}>
               {"Kejadian"}
             </JudulPerKata>
-            <p>{g.deskripsi}</p>
+            <p style={{ whiteSpace: "pre-line" }}>{g.deskripsi}</p>
             {g.deskripsi.trimEnd().endsWith("…") && (
               <p className={css.ket}>Ringkasan dari MAGMA dibatasi 300 karakter. Teks lengkapnya ada di MAGMA.</p>
             )}
@@ -126,7 +127,9 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
             </div>
             {g.rekomendasi ? (
               <>
-                <p className={css.bacaanBesar}>{g.rekomendasi}</p>
+                <p className={css.bacaanBesar} style={{ whiteSpace: "pre-line" }}>
+                  {g.rekomendasi}
+                </p>
                 <p className={css.ket}>Disalin dari tanggapan PVMBG tanpa diubah.</p>
               </>
             ) : (
@@ -136,7 +139,7 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
                 dan aparat setempat.
               </p>
             )}
-            <p className={css.ket}>Diperbarui sumber: {g.diperbarui} {g.waktu.zona}</p>
+            <p className={css.ket}>Diperbarui sumber: {tanggalResmi(g.diperbarui)}</p>
           </section>
 
           <div className={css.aksi}>

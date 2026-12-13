@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ClipboardCopy, MessageCircle, Printer, Mountain, Phone } from "lucide-react";
 import type { Gempa, GunungApiDetail, HasilCekWilayah, KontakDarurat, Meta } from "@/kontrak";
 import { api } from "@/klien/api";
-import { hurufJudul } from "@/klien/format";
+import { hurufJudul, tanggalResmi, waktuResmi } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
 import { gabungMeta } from "@/klien/meta";
 import { useData } from "@/klien/useData";
@@ -186,7 +186,8 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
                   </div>
                   <p className={css.ket}>
                     {g.level.teks}
-                    {g.berlakuSejak && <> · berlaku sejak {g.berlakuSejak}</>} · laporan {g.laporanTerakhir.tanggal}
+                    {g.berlakuSejak && <> · berlaku sejak {tanggalResmi(g.berlakuSejak)}</>} · laporan{" "}
+                    {tanggalResmi(g.laporanTerakhir.tanggal)}
                   </p>
                   {butir && (
                     <>
@@ -224,7 +225,7 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
                   Kec. {hurufJudul(t.kecamatan)}, {hurufJudul(t.kelurahan)}
                 </p>
                 <p className={css.ket}>
-                  {t.waktu.lokal} {t.waktu.zona}
+                  {waktuResmi(t.waktu)}
                   {t.kerentanan && <> · kerentanan: {t.kerentanan}</>}
                 </p>
                 <p>{t.deskripsi}</p>
@@ -245,8 +246,7 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
             Gempa terbaru yang dikaji PVMBG (seluruh Indonesia)
           </h3>
           <p>
-            M {isi.gempa.magnitudo.toLocaleString("id-ID")} · {isi.gempa.kotaTerdekat} · {isi.gempa.waktuKejadian.lokal}{" "}
-            {isi.gempa.waktuKejadian.zona}
+            M {isi.gempa.magnitudo.toLocaleString("id-ID")} · {isi.gempa.kotaTerdekat} · {waktuResmi(isi.gempa.waktuKejadian)}
           </p>
           <p className={css.ket}>Bukan khusus kabupaten ini. Info gempa dan tsunami resmi: BMKG.</p>
         </section>
@@ -303,7 +303,7 @@ function teksWhatsApp(isi: Isi, kab: string, prov: string, dibuat: string) {
   } else {
     baris.push("*Gunung api*");
     for (const g of isi.gunung) {
-      baris.push(`- ${g.nama}: ${g.level.teks}${g.berlakuSejak ? ` (sejak ${g.berlakuSejak})` : ""}`);
+      baris.push(`- ${g.nama}: ${g.level.teks}${g.berlakuSejak ? ` (sejak ${tanggalResmi(g.berlakuSejak)})` : ""}`);
       const butir = g.level.angka >= 2 ? butirRekomendasi(g.laporanTerakhir.rekomendasiHtml) : null;
       butir?.forEach((t, i) => baris.push(`  ${i + 1}. ${t}`));
     }
@@ -311,7 +311,7 @@ function teksWhatsApp(isi: Isi, kab: string, prov: string, dibuat: string) {
   baris.push("", "*Gerakan tanah*");
   if (isi.wilayah.gerakanTanahTerbaru.length === 0) baris.push("- Belum ada tanggapan PVMBG di daftar terbaru.");
   for (const t of isi.wilayah.gerakanTanahTerbaru) {
-    baris.push(`- Kec. ${hurufJudul(t.kecamatan)}, ${t.waktu.lokal} ${t.waktu.zona}${t.kerentanan ? `, kerentanan ${t.kerentanan}` : ""}`);
+    baris.push(`- Kec. ${hurufJudul(t.kecamatan)}, ${waktuResmi(t.waktu)}${t.kerentanan ? `, kerentanan ${t.kerentanan}` : ""}`);
   }
   baris.push("", "*Nomor penting*");
   for (const k of [isi.kontak?.bpbdKabupaten, isi.kontak?.bpbdProvinsi]) {
