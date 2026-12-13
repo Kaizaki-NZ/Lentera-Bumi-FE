@@ -25,6 +25,7 @@ import type { CSSProperties } from "react";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 import { DaftarAtasNormal, PetaRingkas } from "./beranda/DaftarAtasNormal";
 import { KabarArtikel } from "./beranda/KabarArtikel";
 import { KondisiTerkini } from "./beranda/KondisiTerkini";
@@ -32,12 +33,7 @@ import { RingkasHariIni } from "./beranda/RingkasHariIni";
 import { StatusHariIni } from "./beranda/StatusHariIni";
 import css from "./beranda/beranda.module.css";
 
-const CEK = [
-  "Jarak ke tiap gunung api, gempa, dan titik rawan longsor",
-  "Apakah Anda di dalam kawasan rawan bencana (KRB)",
-  "Langkah sesuai rekomendasi resmi PVMBG",
-  "Bisa dibagikan ke grup keluarga lewat WhatsApp",
-];
+const CEK = ["Jarak ke gunung api, gempa, dan longsor", "Di dalam KRB atau tidak", "Langkah dari PVMBG", "Bagikan ke WhatsApp"];
 
 const FITUR = [
   {
@@ -147,10 +143,7 @@ export default function Beranda() {
               <JudulPerKata as="h1" id="judul-beranda" className={css.judulHero} saatMuat>
                 {"Tahu langkah keluarga Anda saat gunung api berubah status"}
               </JudulPerKata>
-              <p className={css.lead}>
-                Pantau tingkat aktivitas gunung api, gempa bumi terkini, dan laporan gerakan tanah dari data resmi MAGMA
-                Indonesia / PVMBG secara tenang dan terstruktur.
-              </p>
+              <p className={css.lead}>Gunung api, gempa, dan longsor dari data resmi PVMBG, dalam satu layar.</p>
               <BidangLokasi label="Lokasi rumah Anda" href="/rumah" labelTersembunyi />
               <div className={css.heroAksi}>
                 <Link href="/rumah" className={css.tombolPrimer}>
@@ -159,8 +152,7 @@ export default function Beranda() {
                 <span className={css.heroKeterangan}>Pengingat radius &amp; langkah kesiapsiagaan keluarga</span>
               </div>
               <p className={css.heroPrivasi}>
-                <Shield size={16} aria-hidden="true" /> Koordinat tepat tidak disimpan. Hanya zona dan jarak yang
-                dibulatkan, di HP Anda.
+                <Shield size={16} aria-hidden="true" /> Lokasi tepat tidak disimpan.
               </p>
             </div>
 
@@ -185,12 +177,14 @@ export default function Beranda() {
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
             <JudulPerKata id="judul-empat" className={css.judulXL}>
-              {"Satu aplikasi, empat mode."}
+              {"Empat mode, ikut level resmi."}
             </JudulPerKata>
-            <p className={css.lead} data-lebar="440">
-              Tab Rumah berubah sendiri saat PVMBG mengubah level gunung api di sekitar rumah Anda. Tidak ada skor atau
-              ramalan buatan kami; mode selalu sama dengan level resmi.
-            </p>
+            <Selengkapnya>
+              <p>
+                Tab Rumah berubah sendiri saat PVMBG mengubah level gunung api di sekitar rumah Anda. Tidak ada skor atau
+                ramalan buatan kami; mode selalu sama dengan level resmi.
+              </p>
+            </Selengkapnya>
           </div>
           <ol className={css.empat} data-kartu-grup>
             {EMPAT_MODE.map((m) => (
@@ -212,12 +206,8 @@ export default function Beranda() {
         <div className={`${css.bingkai} ${css.cekTata}`}>
           <div className={css.cekKiri}>
             <JudulPerKata id="judul-cek" className={css.judulL}>
-              {"Satu halaman, khusus untuk tempat Anda berdiri."}
+              {"Semua bahaya di sekitar Anda."}
             </JudulPerKata>
-            <p className={css.lead}>
-              Tidak perlu membaca peta ahli. Ketik nama desa, dan Lentera Bumi merangkum semua bahaya di sekitar Anda dalam
-              satu layar.
-            </p>
             <ul className={css.daftarCentang}>
               {CEK.map((c) => (
                 <li key={c}>
@@ -298,12 +288,8 @@ export default function Beranda() {
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
             <JudulPerKata id="judul-fitur" className={css.judulXL}>
-              {"Setiap menu menjawab satu pertanyaan."}
+              {"Satu menu, satu pertanyaan."}
             </JudulPerKata>
-            <p className={css.lead} data-lebar="420">
-              Menu atas bukan sekadar daftar halaman. Masing-masing dibuat untuk satu kebutuhan warga, dengan data MAGMA yang
-              sesuai.
-            </p>
           </div>
           <div className={css.fiturAtas} data-kartu-grup>
             <Link href="/peta-risiko" className={css.kartuFitur} data-kartu-hover data-tinggi="besar">
@@ -363,7 +349,7 @@ export default function Beranda() {
         <div className={`${css.bingkai} ${css.siagaTata}`}>
           <div className={css.siagaKiri}>
             <JudulPerKata id="judul-siaga" className={css.kutipan}>
-              {"“Saat sirene berbunyi, tidak ada waktu untuk membaca. Siapkan semuanya sekarang.”"}
+              {"Siapkan sekarang, sebelum sirene."}
             </JudulPerKata>
             <Link href="/panduan-siaga" className={css.tombolTerang}>
               Buka panduan siaga <ArrowRight size={18} aria-hidden="true" />
@@ -376,7 +362,7 @@ export default function Beranda() {
                   <Ikon size={24} aria-hidden="true" />
                   <span>
                     <span className={css.judulS}>{judul}</span>
-                    <span>{isi}</span>
+                    <span className="sr-only">{isi}</span>
                   </span>
                   <ArrowRight size={20} aria-hidden="true" />
                 </Link>
@@ -391,12 +377,14 @@ export default function Beranda() {
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
             <JudulPerKata id="judul-cara" className={css.judulXL} data-lebar="760">
-              {"Data resmi, tidak pernah ditafsir ulang."}
+              {"Data resmi, tanpa ditafsir ulang."}
             </JudulPerKata>
-            <p className={css.lead} data-lebar="420">
-              Status gunung api dan peringatan lain ditampilkan persis seperti yang diterbitkan PVMBG. Kami hanya
-              menerjemahkan bahasanya, bukan isinya.
-            </p>
+            <Selengkapnya>
+              <p>
+                Status gunung api dan peringatan lain ditampilkan persis seperti yang diterbitkan PVMBG. Kami hanya
+                menerjemahkan bahasanya, bukan isinya.
+              </p>
+            </Selengkapnya>
           </div>
           <ol className={css.alur} data-kartu-grup>
             {ALUR.map(({ Ikon, alis, judul, butir, gelap }) => (
@@ -425,7 +413,7 @@ export default function Beranda() {
         <JudulPerKata id="judul-ajakan" className={css.judulXL}>
           {"Mulai dari lokasi Anda."}
         </JudulPerKata>
-        <p className={css.lead}>Gratis, tanpa daftar, tanpa aplikasi. Lokasi Anda tidak disimpan.</p>
+        <p className={css.lead}>Gratis · tanpa daftar · lokasi tidak disimpan</p>
         <div className={css.ajakanBaris}>
           <BidangLokasi label="Lokasi Anda" />
           <Link href="/cek-lokasi" className={css.tombolPrimer}>
@@ -480,12 +468,12 @@ function KepalaFitur({ Ikon, tag }: { Ikon: typeof IkonPeta | typeof IkonLongsor
   );
 }
 
-function IsiFitur({ judul, tanya, isi, aksi }: { judul: string; tanya: string; isi: string; aksi: string }) {
+/** Kartu fitur ringkas: nama dan satu pertanyaan. Penjelasan lengkap ada di halaman tujuan. */
+function IsiFitur({ judul, tanya, aksi }: { judul: string; tanya: string; isi?: string; aksi: string }) {
   return (
     <>
       <h3 className={css.judulM}>{judul}</h3>
       <span className={css.tanya}>“{tanya}”</span>
-      <span className={css.isiFitur}>{isi}</span>
       <span className={css.tautanPanah}>
         {aksi} <ArrowRight size={18} aria-hidden="true" />
       </span>

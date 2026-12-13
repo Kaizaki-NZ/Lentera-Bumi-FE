@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { DaftarArtikel } from "./DaftarArtikel";
 import css from "./artikel.module.css";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 export const metadata: Metadata = {
   title: "Kabar & artikel",
@@ -38,10 +39,7 @@ export default function HalamanArtikel() {
               <JudulPerKata as="h1" saatMuat className={css.judul}>
                 {"Kabar & artikel"}
               </JudulPerKata>
-              <p className={css.lead}>
-                Kabar bencana geologi dari sumber resmi, dan strategi yang bisa
-                dilakukan warga sebelum, saat, dan sesudahnya.
-              </p>
+              <p className={css.lead}>Kabar resmi dan langkah untuk warga.</p>
             </header>
           }
           samping={
@@ -49,11 +47,12 @@ export default function HalamanArtikel() {
               <JudulPerKata id="judul-sumber" className={css.kotakJudul} ikon={<Library size={20} aria-hidden="true" />}>
                 {"Dari mana kabar ini?"}
               </JudulPerKata>
-              <p>
-                Kabar bencana adalah rilis resmi PVMBG, ditampilkan apa adanya
-                dan selalu menautkan sumbernya. Strategi warga ditulis tim kami
-                dan ditinjau dari panduan resmi.
-              </p>
+              <Selengkapnya>
+                <p>
+                  Kabar bencana adalah rilis resmi PVMBG, ditampilkan apa adanya dan selalu menautkan sumbernya.
+                  Strategi warga ditulis tim kami dan ditinjau dari panduan resmi.
+                </p>
+              </Selengkapnya>
               <ul>
                 {SUMBER.map((s) => (
                   <li key={s.url}>

@@ -5,6 +5,7 @@ import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { StatistikLaporan } from "./StatistikLaporan";
 import css from "./tentang-data.module.css";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 export const metadata: Metadata = {
   title: "Tentang data",
@@ -137,11 +138,13 @@ export default function HalamanTentangData() {
         <JudulPerKata as="h1" saatMuat className={css.judul}>
           {"Dari mana angka\u2011angka ini berasal?"}
         </JudulPerKata>
-        <p className={css.lead}>
-          Lentera Bumi tidak membuat data sendiri. Kami menerjemahkan data resmi
-          MAGMA Indonesia milik PVMBG menjadi bahasa sehari-hari, lalu
-          menunjukkan sumber dan waktunya di setiap halaman.
-        </p>
+        <p className={css.lead}>Data resmi PVMBG, dalam bahasa sehari-hari.</p>
+        <Selengkapnya>
+          <p>
+            Lentera Bumi tidak membuat data sendiri. Kami menerjemahkan data resmi MAGMA Indonesia milik PVMBG, lalu
+            menunjukkan sumber dan waktunya di setiap halaman.
+          </p>
+        </Selengkapnya>
       </header>
 
       <section aria-labelledby="judul-jenis">

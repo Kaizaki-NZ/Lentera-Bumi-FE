@@ -1369,3 +1369,14 @@
     justify-self: start;
   }
 }
+
+/* ===================== Ringkas 4.1 (less-is-more, Des 2026) =====================
+   Kartu fitur hanya berisi ikon, nama, satu pertanyaan, dan tautan; tinggi mengikuti isi. */
+.kartuFitur { min-height: 0; padding: 24px; gap: 10px; }
+.kartuFitur[data-tinggi="besar"] { min-height: 0; }
+.tanya { font-size: 1rem; line-height: 1.45; color: var(--text-secondary); }
+.kepalaBagian { gap: 4px; }
+.cokelat .siagaDaftar a { padding: 18px 0; }
+.daftarCentang { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; }
+.daftarCentang li { font-size: 0.9375rem; line-height: 1.4; }
+@media (max-width: 479px) { .daftarCentang { grid-template-columns: 1fr; } }

@@ -1,0 +1,54 @@
+.lipat {
+  max-width: 640px;
+}
+
+.ringkas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.ringkas::-webkit-details-marker {
+  display: none;
+}
+.ringkas:focus-visible {
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ringkas:hover {
+    color: var(--text-primary);
+  }
+}
+
+.panah {
+  transition: transform 200ms var(--ease-out);
+}
+.lipat[open] .panah {
+  transform: rotate(180deg);
+}
+
+.isi {
+  padding-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.isi > p {
+  margin: 0;
+}
+.isi > p + p {
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panah {
+    transition: none;
+  }
+}

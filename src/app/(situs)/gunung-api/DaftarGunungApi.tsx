@@ -113,8 +113,7 @@ export function DaftarGunungApi() {
                 {"Gunung Api"}
               </JudulPerKata>
               <p className={css.lead}>
-                Status {semua.length > 0 ? semua.length : "semua"} gunung api di Indonesia, persis seperti yang
-                ditetapkan PVMBG. Pilih gunung untuk melihat rekomendasi radius dan laporan pengamatan harian.
+                Status {semua.length > 0 ? semua.length : "semua"} gunung api, langsung dari PVMBG.
               </p>
             </div>
             {jam && (

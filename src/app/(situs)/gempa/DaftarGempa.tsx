@@ -114,9 +114,7 @@ export function DaftarGempa() {
             <JudulPerKata as="h1" saatMuat className={tata.judulXL}>
               {"Gempa Bumi"}
             </JudulPerKata>
-            <p className={tata.lead}>
-              Gempa terkini, seberapa terasa, dan apakah ada potensi tsunami, dengan tanggapan resmi Badan Geologi.
-            </p>
+            <p className={tata.lead}>Gempa terkini, terasa atau tidak, dan potensi tsunami.</p>
           </div>
         </div>
       </section>

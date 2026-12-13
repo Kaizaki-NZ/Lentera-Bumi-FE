@@ -854,3 +854,326 @@
 .baris {
   text-align: left;
 }
+
+/* ===================== Peta ringkas 4.1 (less-is-more, Des 2026) =====================
+   Pesan perbesar jadi pil kecil; tiga kotak sumber digabung jadi satu baris yang bisa dibuka. */
+.pesanZona {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  max-width: calc(100% - 140px);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pesanZona > svg { flex: none; }
+@media (max-width: 899px) {
+  /* Tepat di bawah sakelar Peta/Daftar, di kiri tombol zoom; tidak menumpuk legenda dan sumber. */
+  .pesanZona { top: 76px; bottom: auto; left: 16px; translate: none; max-width: calc(100% - 96px); }
+}
+
+.sumberLipat {
+  align-self: flex-start;
+  max-width: 100%;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--surface-card);
+  box-shadow: 0 2px 8px rgb(46 28 20 / 0.08);
+  color: var(--text-secondary);
+}
+.sumberLipat[open] { align-self: stretch; max-width: 560px; }
+.sumberLipat > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+.sumberLipat > summary::-webkit-details-marker { display: none; }
+.sumberLipat > summary:focus-visible { border-radius: 14px; box-shadow: 0 0 0 2px var(--brand-primary); }
+.sumberRingkas { min-width: 0; line-height: 1.4; }
+.sumberPanah { flex: none; margin-left: auto; transition: transform 200ms var(--ease-out); }
+.sumberLipat[open] .sumberPanah { transform: rotate(180deg); }
+.sumberIsi {
+  display: grid;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+.sumberIsi .atribusiZona { padding: 0; border: 0; background: none; }
+@media (prefers-reduced-motion: reduce) { .sumberPanah { transition: none; } }
+
+/* Legenda lipat (Des 2026): judul jadi tombol; di HP tampil terlipat, bukan disembunyikan. */
+@media (max-width: 599px) {
+  .legenda { display: flex; }
+}
+.legenda { gap: 0; padding: 0; }
+.legenda[open] { gap: 10px; padding-bottom: 14px; }
+.legenda > ul { padding-inline: 16px; }
+.legendaJudul {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 12px 6px 16px;
+  list-style: none;
+  cursor: pointer;
+}
+.legendaJudul::-webkit-details-marker { display: none; }
+.legendaJudul:focus-visible { border-radius: 14px; box-shadow: 0 0 0 2px var(--brand-primary); }
+.legendaJudul .alis { margin: 0; }
+.legenda[open] .sumberPanah { transform: rotate(180deg); }
+
+/* ===================== Peta mengambang di HP (Des 2026) =====================
+   Di bawah 900px peta mengisi layar. Kotak cari berbentuk pil mengambang di atas peta dengan
+   tombol Lapisan di dalamnya; panel lapisan muncul sebagai kartu mengambang dari bawah. */
+.cariMengambang,
+.tutupSamping,
+.tirai { display: none; }
+
+@media (max-width: 899px) {
+  .kanvas { min-height: calc(100dvh - var(--tinggi-pita) - var(--tinggi-kepala) - 64px); }
+
+  .cariMengambang {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px;
+    padding: 4px 4px 4px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    box-shadow: 0 2px 6px rgb(46 28 20 / 0.12), 0 8px 24px rgb(46 28 20 / 0.12);
+  }
+  .tata[data-tampilan="daftar"] .cariMengambang { position: absolute; }
+  .cariMengambangKolom {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--text-secondary);
+  }
+  .cariMengambangKolom input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+  }
+  .cariMengambang:focus-within { box-shadow: 0 0 0 2px var(--brand-primary), 0 8px 24px rgb(46 28 20 / 0.12); }
+  .bukaSamping {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-left: 1px solid var(--border-default);
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .bukaSamping:focus-visible { border-radius: 50%; box-shadow: 0 0 0 2px var(--brand-primary); }
+
+  /* Kontrol lain turun di bawah kotak cari, ikut mengambang. */
+  .pilihTampilan { top: 76px; left: 12px; right: auto; box-shadow: 0 2px 8px rgb(46 28 20 / 0.1); }
+  .kontrol { top: 76px; right: 12px; }
+  .pesanZona { top: 132px; left: 12px; }
+  .samping .cari { display: none; }
+
+  /* Panel lapisan: kartu mengambang dari bawah, di atas navigasi bawah. */
+  .samping {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    z-index: 1200;
+    max-height: min(70dvh, 640px);
+    padding: 20px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgb(46 28 20 / 0.24);
+    transform: translateY(calc(100% + 96px));
+    visibility: hidden;
+    transition: transform 300ms var(--ease-out), visibility 0s linear 300ms;
+  }
+  .samping::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: -8px auto 0;
+    border-radius: 2px;
+    background: var(--border-default);
+  }
+  .tata[data-panel="buka"] .samping {
+    transform: none;
+    visibility: visible;
+    transition: transform 300ms var(--ease-out), visibility 0s;
+  }
+  .samping .kepala { padding-right: 44px; }
+  .samping .judul { font-size: 1.375rem; }
+
+  .tutupSamping {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-main);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .tutupSamping:focus-visible { box-shadow: 0 0 0 2px var(--brand-primary); }
+
+  .tirai {
+    position: fixed;
+    inset: 0;
+    z-index: 1150;
+    display: block;
+    border: 0;
+    background: rgb(46 28 20 / 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out);
+  }
+  .tata[data-panel="buka"] .tirai { opacity: 1; pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .samping, .tata[data-panel="buka"] .samping, .tirai { transition: none; }
+}
+
+/* ===================== Peta mengambang di desktop (Des 2026) =====================
+   Peta selebar layar; panel lapisan menjadi kartu mengambang di kiri. Tombol ✕ menyembunyikan panel
+   dan menyisakan kotak cari berbentuk pil dengan tombol Lapisan, seperti aplikasi peta. */
+@media (min-width: 900px) {
+  .tata {
+    position: relative;
+    display: block;
+    --geser: 24px;
+  }
+  .tata[data-panel-lebar="buka"] { --geser: 428px; }
+  .kanvas { position: absolute; inset: 0; }
+
+  .samping {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1100;
+    width: 396px;
+    padding: 24px;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 2px 6px rgb(46 28 20 / 0.1), 0 12px 40px rgb(46 28 20 / 0.16);
+    transition: transform 280ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s;
+  }
+  .tata[data-panel-lebar="tutup"] .samping {
+    transform: translateX(calc(-100% - 24px));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 280ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s linear 280ms;
+  }
+  .samping .kepala { padding-right: 44px; }
+
+  .tutupSamping {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-main);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .tutupSamping:focus-visible { box-shadow: 0 0 0 2px var(--brand-primary); }
+
+  /* Kotak cari pil hanya muncul saat panel ditutup. */
+  .tata[data-panel-lebar="tutup"] .cariMengambang {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 396px;
+    min-height: 52px;
+    padding: 4px 4px 4px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    box-shadow: 0 2px 6px rgb(46 28 20 / 0.12), 0 8px 24px rgb(46 28 20 / 0.12);
+  }
+  .cariMengambangKolom { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; color: var(--text-secondary); }
+  .cariMengambangKolom input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9375rem;
+    outline: none;
+  }
+  .cariMengambang:focus-within { box-shadow: 0 0 0 2px var(--brand-primary), 0 8px 24px rgb(46 28 20 / 0.12); }
+  .bukaSamping {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-left: 1px solid var(--border-default);
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  /* Kontrol peta bergeser ke kanan panel supaya tidak tertutup. */
+  .pilihTampilan,
+  .kartu:not([data-menempel]) { left: var(--geser); transition: left 280ms var(--ease-out); }
+  .tata[data-panel-lebar="tutup"] .pilihTampilan { top: 84px; }
+  .bawah { left: var(--geser); transition: left 280ms var(--ease-out); }
+  .pesanZona { left: calc(var(--geser) + (100% - var(--geser)) / 2); }
+  .daftarKanvas { padding-left: var(--geser); }
+  .pilihTampilan { box-shadow: 0 2px 8px rgb(46 28 20 / 0.1); }
+  .kontrol button { box-shadow: 0 2px 8px rgb(46 28 20 / 0.1); }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .samping, .tata[data-panel-lebar="tutup"] .samping, .pilihTampilan, .bawah, .kartu { transition: none; }
+}

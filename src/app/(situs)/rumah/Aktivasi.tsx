@@ -24,6 +24,7 @@ import { useData } from "@/klien/useData";
 import { PemilihLokasi } from "../cek-lokasi/PemilihLokasi";
 import { Lintasan } from "./ModeKepala";
 import css from "./rumah.module.css";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 type Props = {
   /** Menambah rumah baru (mis. rumah orang tua) alih-alih mengganti rumah yang aktif. */
@@ -190,16 +191,18 @@ function KepalaAktivasi({ onBatal, tambah }: { onBatal?: () => void; tambah?: bo
       <h1 className={css.judulBesar}>{tambah ? "Tambah rumah lain" : "Pilih lokasi rumah Anda"}</h1>
       <p className={css.lead}>
         {tambah
-          ? "Misalnya rumah orang tua atau keluarga. Rumah ini mendapat tampilan mode sendiri, mengikuti level resmi PVMBG untuk gunung api di sekitarnya."
-          : "Lentera Bumi memantau status resmi PVMBG untuk gunung api di sekitar rumah ini, lalu mengubah tampilan Rumah sesuai levelnya."}
+          ? "Rumah orang tua atau keluarga, dengan mode sendiri."
+          : "Tampilan Rumah berubah mengikuti level resmi PVMBG."}
       </p>
       <div className={css.panelPenjelas}>
         <p className={css.panelPenjelasJudul}>Empat mode, mengikuti level resmi</p>
         <Lintasan mode={1} />
-        <p className={css.ket}>
-          Mode berubah sendiri saat PVMBG mengubah level gunung yang diikuti rumah Anda. Tidak ada skor atau
-          ramalan buatan kami.
-        </p>
+        <Selengkapnya>
+          <p>
+            Mode berubah sendiri saat PVMBG mengubah level gunung yang diikuti rumah Anda. Tidak ada skor atau
+            ramalan buatan kami.
+          </p>
+        </Selengkapnya>
       </div>
       <p className={css.catatanPrivasi}>
         <ShieldCheck size={18} aria-hidden="true" />

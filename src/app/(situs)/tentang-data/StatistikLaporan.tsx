@@ -5,6 +5,7 @@ import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import css from "./tentang-data.module.css";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 const PERIODE_HARI = 7;
 
@@ -24,10 +25,12 @@ export function StatistikLaporan() {
         <JudulPerKata id="judul-statistik" className={css.judulBagian}>
           {`Laporan resmi ${PERIODE_HARI} hari terakhir`}
         </JudulPerKata>
-        <p className={css.ket}>
-          Jumlah laporan yang diterbitkan PVMBG, dibaca dari dasbor MAGMA Indonesia. Setiap laporan ini menjadi sumber
-          status dan kabar di Lentera Bumi.
-        </p>
+        <Selengkapnya>
+          <p>
+            Jumlah laporan yang diterbitkan PVMBG, dibaca dari dasbor MAGMA Indonesia. Setiap laporan ini menjadi sumber
+            status dan kabar di Lentera Bumi.
+          </p>
+        </Selengkapnya>
       </div>
       <ul className={css.statistik} data-kartu-grup>
         {angka.map((a) => (

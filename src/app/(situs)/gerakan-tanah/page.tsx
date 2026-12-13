@@ -25,9 +25,7 @@ export default function HalamanGerakanTanah() {
             <JudulPerKata as="h1" saatMuat className={tata.judulXL}>
               {"Gerakan Tanah"}
             </JudulPerKata>
-            <p className={tata.lead}>
-              Kejadian gerakan tanah dan tanggapan lapangan PVMBG, ditambah zona kerentanan di lokasi Anda.
-            </p>
+            <p className={tata.lead}>Longsor terbaru dan zona di lokasi Anda.</p>
           </div>
         </div>
       </section>

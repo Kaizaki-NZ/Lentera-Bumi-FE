@@ -180,14 +180,11 @@ export function KabarArtikel() {
   return (
     <>
       <div className={css.kepalaBagian}>
-        <JudulPerKata id="judul-artikel" className={css.judulXL} data-lebar="760" aksen="cara menghadapinya">
-          {"Kabar terbaru, dan cara menghadapinya."}
+        <JudulPerKata id="judul-artikel" className={css.judulXL} data-lebar="760">
+          {"Kabar terbaru."}
         </JudulPerKata>
         <div className={css.kabarKanan}>
-          <p>
-            Kabar dikurasi dari rilis resmi Badan Geologi, PVMBG, dan BNPB,
-            selalu dengan tautan ke sumber aslinya.
-          </p>
+          <p className={css.mono}>Sumber: Badan Geologi · PVMBG · BNPB</p>
           <div className={css.chipBaris} role="group" aria-label="Saring kabar">
             {CHIP.map((c) => (
               <button

@@ -13,6 +13,7 @@ import { MeterKerentanan, StatusTanggapan, TandaAwal } from "./BagianGerakanTana
 import css from "./gerakan-tanah.module.css";
 import tata from "./tata.module.css";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 const HARI_MS = 86_400_000;
 type Rentang = "30" | "90" | "semua";
@@ -138,10 +139,12 @@ export function DaftarGerakanTanah() {
           </div>
         )}
 
-        <p className={tata.catatan}>
-          Meter batang + teks dipakai alih-alih warna merah/kuning, supaya tidak tertukar dengan level gunung api dan
-          tetap terbaca oleh buta warna.
-        </p>
+        <Selengkapnya label="Kenapa memakai meter batang">
+          <p>
+            Meter batang + teks dipakai alih-alih warna merah/kuning, supaya tidak tertukar dengan level gunung api dan
+            tetap terbaca oleh buta warna.
+          </p>
+        </Selengkapnya>
       </>
     );
   }

@@ -14,6 +14,7 @@ import { BadgeLevel } from "@/komponen/BadgeLevel";
 import { IkonLongsor } from "@/komponen/IkonLongsor";
 import { PilihWilayah } from "../cek-lokasi/PemilihLokasi";
 import css from "./situasi.module.css";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 /**
  * Ringkasan Situasi Wilayah: satu halaman per kabupaten untuk RT/RW, perangkat desa, dan relawan.
@@ -35,10 +36,13 @@ export function Situasi() {
           <span aria-current="page">Ringkasan situasi wilayah</span>
         </nav>
         <h1 className={css.judul}>Ringkasan situasi wilayah</h1>
-        <p className={css.lead}>
-          Untuk RT/RW, perangkat desa, dan relawan: status gunung api dan tanggapan gerakan tanah PVMBG untuk satu
-          kabupaten, di satu halaman. Cetak untuk papan pengumuman atau salin ke grup WhatsApp warga.
-        </p>
+        <p className={css.lead}>Satu kabupaten, satu halaman. Cetak atau kirim ke WhatsApp.</p>
+        <Selengkapnya>
+          <p>
+            Untuk RT/RW, perangkat desa, dan relawan: status gunung api dan tanggapan gerakan tanah PVMBG untuk satu
+            kabupaten. Cetak untuk papan pengumuman atau salin ke grup WhatsApp warga.
+          </p>
+        </Selengkapnya>
       </header>
 
       <form

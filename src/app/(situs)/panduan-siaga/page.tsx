@@ -6,6 +6,7 @@ import { PanduanBahaya, PanduanBahayaDariUrl } from "./PanduanBahaya";
 import { SimpanOffline } from "./SimpanOffline";
 import { TasSiaga } from "./TasSiaga";
 import css from "./panduan.module.css";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 export const metadata: Metadata = {
   title: "Panduan siaga",
@@ -25,10 +26,10 @@ export default function HalamanPanduanSiaga() {
         <div className={css.pahlawanIsi}>
           <div className={css.pahlawanTeks}>
             <h1 className={css.judul}>Panduan Siaga</h1>
-            <p className={css.lead}>
-              Langkah sebelum, saat, dan sesudah bencana geologi, merujuk panduan BNPB, PVMBG, dan BMKG. Bisa
-              disimpan untuk dibaca tanpa sinyal.
-            </p>
+            <p className={css.lead}>Sebelum, saat, sesudah bencana. Bisa dibaca tanpa sinyal.</p>
+            <Selengkapnya>
+              <p>Merujuk panduan BNPB, PVMBG, dan BMKG.</p>
+            </Selengkapnya>
           </div>
           <SimpanOffline />
         </div>

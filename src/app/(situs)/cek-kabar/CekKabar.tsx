@@ -12,6 +12,7 @@ import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
 import css from "./cek-kabar.module.css";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 type Resmi = { gunung: GunungApiRingkas[]; gempa: Gempa[]; meta: Meta };
 
@@ -53,10 +54,13 @@ export function CekKabar() {
           <span aria-current="page">Cek kabar berantai</span>
         </nav>
         <h1 className={css.judul}>Cek kabar berantai</h1>
-        <p className={css.lead}>
-          Tempel pesan WhatsApp tentang gunung api atau gempa. Nama gunung, level, dan magnitudo di dalamnya dicocokkan
-          dengan data resmi PVMBG saat ini, langsung di HP Anda dan tanpa AI.
-        </p>
+        <p className={css.lead}>Tempel pesan WhatsApp. Kami cocokkan dengan data PVMBG.</p>
+        <Selengkapnya>
+          <p>
+            Nama gunung, level, dan magnitudo di dalam pesan dicocokkan dengan data resmi PVMBG saat ini, langsung di HP
+            Anda dan tanpa AI.
+          </p>
+        </Selengkapnya>
       </header>
 
       <form
@@ -220,10 +224,10 @@ function Hasil({ hasil, meta }: { hasil: HasilCekKabar; meta: Meta }) {
         </article>
       )}
 
-      <p className={css.ket}>
-        Pencocokan hanya membandingkan nama gunung, level, dan magnitudo. Isi lain pesan (perintah mengungsi, jumlah
-        korban, foto) tidak bisa dicek di sini. Ikuti arahan BPBD dan petugas setempat.
-      </p>
+      <p className={css.ket}>Hanya nama gunung, level, dan magnitudo yang dicek. Ikuti arahan BPBD setempat.</p>
+      <Selengkapnya label="Apa yang tidak dicek">
+        <p>Isi lain pesan (perintah mengungsi, jumlah korban, foto) tidak bisa dicek di sini.</p>
+      </Selengkapnya>
       <Atribusi meta={meta} />
     </section>
   );

@@ -14,6 +14,7 @@ import { MeterKerentanan } from "./BagianGerakanTanah";
 import css from "./gerakan-tanah.module.css";
 import tata from "./tata.module.css";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { Selengkapnya } from "@/komponen/Selengkapnya";
 
 /**
  * "Apakah kampung saya rawan longsor?" (Figma 25:1434).
@@ -89,10 +90,12 @@ function KartuPenjelas() {
         Zona kerentanan gerakan tanah
       </p>
       <p className={tata.judulHasil}>Lihat zona di titik tempat Anda berdiri.</p>
-      <p className={tata.teksHasil}>
-        Gerakan tanah dapat terjadi di daerah yang berbatasan dengan lembah sungai, gawir, tebing jalan, atau lereng yang
-        mengalami gangguan, terutama jika curah hujan di atas normal.
-      </p>
+      <Selengkapnya label="Di mana longsor biasa terjadi">
+        <p>
+          Gerakan tanah dapat terjadi di daerah yang berbatasan dengan lembah sungai, gawir, tebing jalan, atau lereng
+          yang mengalami gangguan, terutama jika curah hujan di atas normal.
+        </p>
+      </Selengkapnya>
       <Fakta />
     </div>
   );

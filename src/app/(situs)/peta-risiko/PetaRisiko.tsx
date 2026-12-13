@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ArrowRight, CloudRain, Database, Layers, LocateFixed, Minus, Mountain, Plus, Search, X } from "lucide-react";
+import { Activity, ArrowRight, ChevronUp, CloudRain, Database, Layers, LocateFixed, Minus, Mountain, Plus, Search, X, ZoomIn } from "lucide-react";
 import { TautanMagma, LABEL_ARSIP } from "@/komponen/Atribusi";
 import type { Map as PetaLeaflet } from "leaflet";
 import Link from "next/link";
@@ -97,6 +97,23 @@ export function PetaRisiko() {
   const [terpilih, setTerpilih] = useState<string | null>(null);
   const [batas, setBatas] = useState<Batas | null>(null);
   const [tampilan, setTampilan] = useState<"peta" | "daftar">("peta");
+  // Di HP (< 900px) panel Lapisan menjadi sidebar geser; di layar lebar selalu tampil.
+  const [panelBuka, setPanelBuka] = useState(false);
+  // Di layar lebar panel mengambang terbuka sejak awal; tombol tutupnya menyisakan kotak cari saja.
+  const [panelLebarTutup, setPanelLebarTutup] = useState(false);
+  const tutupPanel = useRef<HTMLButtonElement>(null);
+  const tombolPanel = useRef<HTMLButtonElement>(null);
+  const bukaPanel = () => {
+    setPanelBuka(true);
+    setPanelLebarTutup(false);
+    requestAnimationFrame(() => tutupPanel.current?.focus());
+  };
+  const tutupPanelKembali = () => {
+    setPanelBuka(false);
+    setPanelLebarTutup(true);
+    // Tunggu tombol Lapisan tampil (di desktop baru muncul setelah panel tertutup).
+    requestAnimationFrame(() => tombolPanel.current?.focus());
+  };
   const [titikSaya, setTitikSaya] = useState<Titik | null>(null);
   const gps = useGps(useCallback((t: Titik) => setTitikSaya(t), []));
   const [posisi, setPosisi] = useState<{ x: number; y: number } | null>(null);
@@ -217,8 +234,37 @@ export function PetaRisiko() {
   );
 
   return (
-    <div className={css.tata} data-tampilan={tampilan} data-penuh>
-      <aside className={css.samping} aria-label="Lapisan dan daftar">
+    <div
+      className={css.tata}
+      data-tampilan={tampilan}
+      data-panel={panelBuka ? "buka" : undefined}
+      data-panel-lebar={panelLebarTutup ? "tutup" : "buka"}
+      data-penuh
+    >
+      <button
+        type="button"
+        className={css.tirai}
+        aria-hidden="true"
+        tabIndex={-1}
+        onClick={tutupPanelKembali}
+      />
+      <aside
+        id="panel-lapisan"
+        className={css.samping}
+        aria-label="Lapisan dan daftar"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && panelBuka) tutupPanelKembali();
+        }}
+      >
+        <button
+          ref={tutupPanel}
+          type="button"
+          className={css.tutupSamping}
+          onClick={tutupPanelKembali}
+          aria-label="Tutup panel lapisan"
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
         <header className={css.kepala}>
           <JudulPerKata as="h1" saatMuat className={css.judul}>
             {"Peta Risiko"}
@@ -414,8 +460,10 @@ export function PetaRisiko() {
           />
           {zonaTerlaluJauh && (
             <p className={css.pesanZona} role="status">
-              Perbesar peta untuk melihat lapisan zona. Zona dimuat mulai tingkat kabupaten agar hemat permintaan ke
-              server PVMBG.
+              <ZoomIn size={16} aria-hidden="true" /> Perbesar untuk melihat zona
+              <span className="sr-only">
+                . Zona dimuat mulai tingkat kabupaten agar hemat permintaan ke server PVMBG.
+              </span>
             </p>
           )}
           {inspeksi && !dipilih && <KartuZona key={`${inspeksi.lat},${inspeksi.lng}`} titik={inspeksi} onRute={setRute} onTutup={tutupInspeksi} />}
@@ -428,6 +476,33 @@ export function PetaRisiko() {
             <span>Urut: level</span>
           </p>
           {daftarBaris}
+        </div>
+
+        {/* HP: kotak cari mengambang ala aplikasi peta. Nilainya sama dengan kotak cari di panel. */}
+        <div className={css.cariMengambang}>
+          <label className={css.cariMengambangKolom}>
+            <Search size={18} aria-hidden="true" />
+            <span className="sr-only">Cari gunung, kota, atau provinsi</span>
+            <input
+              type="search"
+              value={cari}
+              onChange={(e) => setCari(e.target.value)}
+              placeholder="Cari gunung, kota, provinsi"
+              autoComplete="off"
+            />
+          </label>
+          <button
+            ref={tombolPanel}
+            type="button"
+            className={css.bukaSamping}
+            onClick={bukaPanel}
+            aria-expanded={panelBuka}
+            aria-controls="panel-lapisan"
+            aria-label="Lapisan peta"
+            title="Lapisan"
+          >
+            <Layers size={20} aria-hidden="true" />
+          </button>
         </div>
 
         <div className={css.pilihTampilan} role="group" aria-label="Tampilan">
@@ -463,8 +538,12 @@ export function PetaRisiko() {
         )}
 
         <div className={css.bawah}>
-          <div className={css.legenda} aria-label="Legenda">
-            <p className={css.alis}>Legenda</p>
+          {/* Legenda bisa dilipat. Terbuka di layar lebar, terlipat di HP agar peta tidak tertutup. */}
+          <details className={css.legenda} ref={bukaLegendaDiLayarLebar}>
+            <summary className={css.legendaJudul}>
+              <span className={css.alis}>Legenda</span>
+              <ChevronUp size={16} aria-hidden="true" className={css.sumberPanah} />
+            </summary>
             <ul>
               <li>
                 <span className={css.tanda} data-lapisan="gunung" data-level="1" aria-hidden="true" />I Normal
@@ -492,37 +571,44 @@ export function PetaRisiko() {
                 Tanggapan gerakan tanah
               </li>
             </ul>
-          </div>
-          {dataHujan && (
-            <p className={css.atribusiZona}>
-              {/* Ringkas agar tidak menutupi peta di HP; nama lengkap BMKG ada di popup tiap poligon. */}
-              Biru: peringatan cuaca. Sumber: BMKG
-              {jamDiperbarui(dataHujan.meta.diperbaruiSumber ?? dataHujan.meta.diambil)
-                ? ` · ${jamDiperbarui(dataHujan.meta.diperbaruiSumber ?? dataHujan.meta.diambil)}`
-                : ""}
-              {dataHujan.meta.basi ? " · Data lama" : ""}.
-            </p>
-          )}
-          {zonaAktif.length > 0 && (
-            <p className={css.atribusiZona}>
-              Lapisan zona: {zonaAktif.map((l) => l.judul).join(", ")}. Sumber: MAGMA Indonesia, PVMBG (GeoServer publik)
-              {zona.status === "berhasil" && zona.hasil.meta?.diperbaruiSumber
-                ? ` · diperbarui ${waktuLengkap(zona.hasil.meta.diperbaruiSumber)}`
-                : ""}
-              .
-            </p>
-          )}
+          </details>
           {meta && (
-            <div className={css.atribusi}>
-              <Database size={18} aria-hidden="true" />
-              <p>
+            <details className={css.sumberLipat}>
+              <summary>
+                <Database size={16} aria-hidden="true" />
+                <span className={css.sumberRingkas}>
+                  PVMBG{diperbarui && ` · ${diperbarui.split(" · ").pop()}`} · bukan peringatan resmi
+                </span>
+                {meta.basi && <span className={css.chipGaris}>{LABEL_ARSIP}</span>}
+                <ChevronUp size={16} aria-hidden="true" className={css.sumberPanah} />
+              </summary>
+              <div className={css.sumberIsi}>
+              {dataHujan && (
+                <p className={css.atribusiZona}>
+                  {/* Ringkas agar tidak menutupi peta di HP; nama lengkap BMKG ada di popup tiap poligon. */}
+                  Biru: peringatan cuaca. Sumber: BMKG
+                  {jamDiperbarui(dataHujan.meta.diperbaruiSumber ?? dataHujan.meta.diambil)
+                    ? ` · ${jamDiperbarui(dataHujan.meta.diperbaruiSumber ?? dataHujan.meta.diambil)}`
+                    : ""}
+                  {dataHujan.meta.basi ? " · Data lama" : ""}.
+                </p>
+              )}
+              {zonaAktif.length > 0 && (
+                <p className={css.atribusiZona}>
+                  Lapisan zona: {zonaAktif.map((l) => l.judul).join(", ")}. Sumber: MAGMA Indonesia, PVMBG (GeoServer publik)
+                  {zona.status === "berhasil" && zona.hasil.meta?.diperbaruiSumber
+                    ? ` · diperbarui ${waktuLengkap(zona.hasil.meta.diperbaruiSumber)}`
+                    : ""}
+                  .
+                </p>
+              )}
+              <p className={css.atribusiZona}>
                 Sumber: {meta.sumber}
                 {diperbarui && ` · diperbarui ${diperbarui.replace(" · ", ", ")}`}. Lentera Bumi bukan kanal peringatan
-                resmi PVMBG.
-                <TautanMagma href={meta.tautanSumber} />
+                resmi PVMBG. <TautanMagma href={meta.tautanSumber} />
               </p>
-              {meta.basi && <span className={css.chipGaris}>{LABEL_ARSIP}</span>}
-            </div>
+              </div>
+            </details>
           )}
         </div>
       </div>
@@ -571,6 +657,14 @@ function KartuTerpilih({ t, posisi, diperbarui, onTutup }: PropsKartu) {
       )}
     </section>
   );
+}
+
+/** Membuka legenda sekali saat pertama tampil, hanya di layar lebar (>= 600px). */
+function bukaLegendaDiLayarLebar(el: HTMLDetailsElement | null) {
+  if (el && !el.dataset.siap) {
+    el.dataset.siap = "1";
+    el.open = window.matchMedia("(min-width: 600px)").matches;
+  }
 }
 
 /** Gambar legenda resmi (GetLegendGraphic lewat proxy backend). Bila belum tersedia, disembunyikan. */
