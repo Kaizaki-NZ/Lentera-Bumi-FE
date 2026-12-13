@@ -77,6 +77,12 @@ export function DaftarGunungApi() {
       ? (b.berlakuSejak ?? "").localeCompare(a.berlakuSejak ?? "") || a.nama.localeCompare(b.nama, "id")
       : a.nama.localeCompare(b.nama, "id");
   const levelTampil: Angka[] = typeof saring === "number" ? [saring] : ANGKA;
+  // Level yang benar-benar diminta saringan: "Di atas Normal" tidak memuat Level I. Dipakai peta dan urutan A–Z;
+  // daftar per level tetap menampilkan baris Normal yang tertutup.
+  const levelDiminta: Angka[] = saring === "atas" ? [4, 3, 2] : levelTampil;
+  const urutNama = tersaring
+    .filter((g) => levelDiminta.includes(g.level.angka as Angka))
+    .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
 
   const meta = data.status === "berhasil" ? data.hasil.meta : null;
   const jam = meta ? jamDiperbarui(meta.diperbaruiSumber ?? meta.diambil) : null;
@@ -209,11 +215,40 @@ export function DaftarGunungApi() {
           )}
 
           {data.status === "berhasil" && tampilan === "peta" && tersaring.length > 0 && (
-            <PetaGunung gunung={tersaring.filter((g) => levelTampil.includes(g.level.angka as Angka))} />
+            <PetaGunung gunung={tersaring.filter((g) => levelDiminta.includes(g.level.angka as Angka))} />
+          )}
+
+          {/* Urut nama A–Z: satu daftar lintas level (level tetap tampil di tiap baris). */}
+          {data.status === "berhasil" && tampilan === "daftar" && urut === "nama" && urutNama.length > 0 && (
+            <section className={css.grup} aria-labelledby="grup-nama">
+              <div className={css.grupKepala}>
+                <h2 id="grup-nama" className={css.judulS}>
+                  Semua gunung sesuai saringan, A–Z
+                </h2>
+                <span className={css.grupJumlah}>{urutNama.length} gunung</span>
+              </div>
+              <div className={css.tabel}>
+                <div className={css.tabelKepala} aria-hidden="true">
+                  <span>Gunung</span>
+                  <span>Level</span>
+                  <span>Berlaku sejak</span>
+                  <span>Rekomendasi PVMBG</span>
+                  <span>Laporan</span>
+                </div>
+                <ul data-kartu-grup>
+                  {urutNama.map((g) => (
+                    <li key={g.kode ?? g.nama}>
+                      <BarisGunung g={g} waktu={jam} tanpaRekomendasi={g.level.angka === 1} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
           )}
 
           {data.status === "berhasil" &&
             tampilan === "daftar" &&
+            urut !== "nama" &&
             levelTampil.map((n) => {
               const grup = tersaring.filter((g) => g.level.angka === n).sort(pembanding);
               if (grup.length === 0) return null;

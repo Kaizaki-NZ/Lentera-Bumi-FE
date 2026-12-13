@@ -7,6 +7,7 @@ import type { Gempa, GunungApiDetail, HasilCekWilayah, KontakDarurat, Meta } fro
 import { api } from "@/klien/api";
 import { hurufJudul } from "@/klien/format";
 import { butirRekomendasi } from "@/klien/rekomendasi";
+import { gabungMeta } from "@/klien/meta";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
@@ -108,14 +109,16 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
     const w = await api.cekLokasi.kecamatan(idKecamatan);
     const kode = w.data.gunungApi.flatMap((g) => (g.kode ? [g.kode] : []));
     const [gunung, gempa, kontak] = await Promise.all([
-      Promise.all(kode.map((k) => api.gunungApi.detail(k).then((r) => r.data))),
-      api.gempa.terbaru().then((r) => r.data).catch(() => null),
+      Promise.all(kode.map((k) => api.gunungApi.detail(k))),
+      api.gempa.terbaru().catch(() => null),
       api.darurat
         .kontak({ kabupaten: w.data.kabupaten, provinsi: w.data.provinsi })
         .then((r) => r.data)
         .catch(() => null),
     ]);
-    return { wilayah: w.data, meta: w.meta, gunung, gempa, kontak };
+    // "Data lama" bila salah satu respons MAGMA basi (Ketentuan Teknis 8.4).
+    const meta = gabungMeta([w.meta, ...gunung.map((g) => g.meta), gempa?.meta]) ?? w.meta;
+    return { wilayah: w.data, meta, gunung: gunung.map((g) => g.data), gempa: gempa?.data ?? null, kontak };
   }, `situasi:${idKecamatan}`);
   const [disalin, setDisalin] = useState(false);
 

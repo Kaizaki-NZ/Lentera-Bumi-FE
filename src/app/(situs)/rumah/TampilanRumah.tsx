@@ -38,6 +38,7 @@ import {
   type Rumah,
 } from "@/klien/rumah";
 import { useTasSiaga } from "@/klien/tas-siaga";
+import { gabungMeta } from "@/klien/meta";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { HtmlAman } from "@/komponen/HtmlAman";
@@ -99,7 +100,8 @@ export function TampilanRumah({
   const kunci = rumah.gunung.map((g) => g.kode).join(",");
   const data = useData<Data>(async () => {
     const hasil = await Promise.all(rumah.gunung.map((g) => api.gunungApi.detail(g.kode)));
-    return { gunung: hasil.map((h) => h.data), meta: hasil[0]?.meta ?? null };
+    // Satu atribusi untuk semua gunung yang diikuti: "Data lama" bila salah satunya basi.
+    return { gunung: hasil.map((h) => h.data), meta: gabungMeta(hasil.map((h) => h.meta)) };
   }, kunci);
   // "Lihat contoh mode" (keputusan E): selalu berlabel simulasi, tidak pernah tampil sebagai status asli.
   const [contoh, setContoh] = useState<Mode | null>(null);
@@ -172,7 +174,14 @@ export function TampilanRumah({
           {!simulasi && utama && <Rekomendasi utama={utama} gelap />}
           <KontakDarurat rumah={rumah} gelap />
           <PemilihContoh contoh={contoh} setContoh={setContoh} modeAsli={modeAsli} gelap />
-          {meta && <Atribusi meta={meta} />}
+          {/* Atribusi wajib tetap tampil di layar Darurat, juga saat rumah tidak mengikuti gunung mana pun. */}
+          {meta ? (
+            <Atribusi meta={meta} />
+          ) : (
+            <p className={css.daruratOffline}>
+              Sumber: MAGMA Indonesia, PVMBG. Lentera Bumi bukan kanal peringatan resmi PVMBG.
+            </p>
+          )}
         </div>
       </div>
     );

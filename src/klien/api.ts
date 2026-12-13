@@ -34,6 +34,7 @@ import {
   berhalaman,
   respons,
   responsBmkg,
+  responsDarurat,
 } from "@/kontrak";
 
 export const MODE_TIRUAN = process.env.NEXT_PUBLIC_API_TIRUAN === "1";
@@ -122,6 +123,15 @@ const qs = (p: Record<string, string | number | undefined>) => {
   return t ? `?${t}` : "";
 };
 
+/**
+ * Hanya nama wilayah yang benar-benar terisi (≥ 2 huruf) yang dikirim. Titik di laut atau pesisir bisa
+ * tanpa kabupaten; `?kabupaten=&provinsi=` ditolak backend dengan 400.
+ */
+function wilayahTerisi(w: { kabupaten?: string; provinsi?: string }) {
+  const bersih = (v?: string) => (v && v.trim().length >= 2 ? v.trim() : undefined);
+  return { kabupaten: bersih(w.kabupaten), provinsi: bersih(w.provinsi) };
+}
+
 export const api = {
   kabar: {
     terbaru: () => ambil("/api/kabar-terbaru", respons(KabarTerbaruSchema)),
@@ -163,12 +173,12 @@ export const api = {
   darurat: {
     /** Nomor BPBD kabupaten dan provinsi plus nomor nasional (backend v0.4.1). Nama wilayah, bukan koordinat. */
     kontak: (wilayah: { kabupaten?: string; provinsi?: string }) =>
-      ambil(`/api/darurat/kontak${qs(wilayah)}`, respons(KontakDaruratSchema)),
+      ambil(`/api/darurat/kontak${qs(wilayahTerisi(wilayah))}`, responsDarurat(KontakDaruratSchema)),
   },
   bmkg: {
     /** Peringatan dini cuaca BMKG untuk satu kabupaten (kontrak v0.5.0). */
     peringatanCuaca: (wilayah: { kabupaten?: string; provinsi?: string }) =>
-      ambil(`/api/bmkg/peringatan-cuaca${qs(wilayah)}`, responsBmkg(DaftarPeringatanCuacaSchema)),
+      ambil(`/api/bmkg/peringatan-cuaca${qs(wilayahTerisi(wilayah))}`, responsBmkg(DaftarPeringatanCuacaSchema)),
     /** Gempa terkini menurut BMKG (kontrak v0.5.0). */
     gempaTerkini: () => ambil("/api/bmkg/gempa-terkini", responsBmkg(GempaBmkgSchema)),
   },

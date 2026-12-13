@@ -355,7 +355,7 @@ function HasilTitik({
               <RekomendasiPvmbg html={hasil.rekomendasiHtml} />
             </section>
           )}
-          <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} />
+          <KartuHubungi kabupaten={hurufJudul(hasil.kabupaten)} provinsi={hurufJudul(hasil.provinsi)} />
           <KartuSiaga hasil={hasil} meta={meta} titikAman={titikAman} dariPeta={dariPeta} />
         </div>
         <p className={css.privasi}>
@@ -563,7 +563,7 @@ function HasilWilayah({
             )}
           </section>
 
-          <KartuHubungi kabupaten={kab} />
+          <KartuHubungi kabupaten={kab} provinsi={hurufJudul(hasil.provinsi)} />
         </div>
         <Atribusi meta={meta} />
       </div>

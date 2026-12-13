@@ -1,4 +1,22 @@
 import { z } from "zod";
+import { SUMBER } from "./umum";
+
+/**
+ * Meta khusus direktori kontak. Backend akan mengganti `sumber` menjadi "Direktori Publik BPBD & BNPB"
+ * (bukan data MAGMA). Urutan rilis aman: frontend ini dulu menerima kedua nilai, baru backend berganti.
+ */
+export const SUMBER_DIREKTORI = "Direktori Publik BPBD & BNPB" as const;
+
+export const MetaDaruratSchema = z.object({
+  sumber: z.enum([SUMBER_DIREKTORI, SUMBER]),
+  diperbaruiSumber: z.string().nullable(),
+  diambil: z.string(),
+  basi: z.boolean(),
+  tautanSumber: z.string().nullable(),
+});
+export type MetaDarurat = z.infer<typeof MetaDaruratSchema>;
+
+export const responsDarurat = <T extends z.ZodType>(data: T) => z.object({ data, meta: MetaDaruratSchema });
 
 /**
  * GET /api/darurat/kontak (backend v0.4.1). Nomor BPBD per kabupaten dan provinsi, plus nomor

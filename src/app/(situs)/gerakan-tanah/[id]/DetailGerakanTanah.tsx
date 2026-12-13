@@ -152,7 +152,7 @@ function Isi({ g, meta }: { g: TanggapanGerakanTanah; meta: Meta }) {
         </div>
         <div className={css.samping}>
           <TandaAwal />
-          <KartuHubungi kabupaten={g.kabupaten} />
+          <KartuHubungi kabupaten={g.kabupaten} provinsi={g.provinsi} />
         </div>
       </div>
     </article>

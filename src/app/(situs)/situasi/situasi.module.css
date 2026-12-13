@@ -272,3 +272,18 @@
     transform: none;
   }
 }
+
+/* Item grid boleh menyusut di bawah lebar isinya: tanpa ini, teks panjang (nomor surat, rekomendasi)
+   mendorong halaman melebar di layar 390px. */
+.halaman > *,
+.lembar > *,
+.bagian > *,
+.butir,
+.butir > * {
+  min-width: 0;
+}
+
+.butir,
+.kontak li {
+  overflow-wrap: anywhere;
+}

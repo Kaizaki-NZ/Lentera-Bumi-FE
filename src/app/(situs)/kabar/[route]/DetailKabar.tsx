@@ -144,7 +144,7 @@ function Isi({ l, meta }: { l: LaporanKhusus; meta: Meta }) {
         </dl>
       </header>
 
-      <Sampul bahaya={bahayaLaporan(l)} nada={2} besar />
+      <Sampul bahaya={bahayaLaporan(l)} nada={2} besar gambar={l.thumbnail} />
 
       <div className={css.tataBacaKabar}>
         <div className={css.isiBaca}>

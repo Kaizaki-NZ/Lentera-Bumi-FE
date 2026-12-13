@@ -16,6 +16,8 @@ import css from "./detail.module.css";
 import { MawarAbu } from "./MawarAbu";
 import { KameraPengamatan } from "./PengamatanLanjut";
 import { JudulPerKata } from "@/komponen/JudulPerKata";
+import { GambarProxy } from "@/komponen/GambarProxy";
+import kisiGambar from "@/komponen/GambarProxy.module.css";
 
 const KODE_SAH = /^[A-Z0-9]{2,6}$/;
 /** Jendela riwayat: perubahan level 90 hari terakhir, grafik 14 hari terakhir. */
@@ -256,6 +258,16 @@ function Isi({ g, meta }: { g: GunungApiDetail; meta: Meta }) {
                     Coba lagi
                   </button>
                 </p>
+              )}
+              {(foto || helicorder) && (
+                <div className={kisiGambar.kisi}>
+                  <GambarProxy src={foto} alt={`Foto pengamatan visual ${g.nama}`} keterangan="Foto pengamatan · PVMBG" />
+                  <GambarProxy
+                    src={helicorder}
+                    alt={`Rekaman seismograf (helicorder) ${g.nama}`}
+                    keterangan="Rekaman seismograf (helicorder) · PVMBG"
+                  />
+                </div>
               )}
               {(foto || helicorder) && (
                 <p className={css.tautanBaris}>

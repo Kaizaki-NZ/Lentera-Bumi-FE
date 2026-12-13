@@ -291,7 +291,7 @@ export function PetaRisiko() {
                   >
                     <span aria-hidden="true" />
                   </button>
-                  {nyala && <Legenda l={l} />}
+                  {nyala && <Legenda key={l.namaLayer} l={l} />}
                 </li>
               );
             })}

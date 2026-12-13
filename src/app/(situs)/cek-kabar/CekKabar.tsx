@@ -7,6 +7,7 @@ import type { Gempa, GunungApiRingkas, Meta } from "@/kontrak";
 import { api } from "@/klien/api";
 import { cekKabar, type HasilCekKabar } from "@/klien/cek-kabar";
 import { ROMAWI } from "@/klien/format";
+import { gabungMeta } from "@/klien/meta";
 import { useData } from "@/klien/useData";
 import { Atribusi } from "@/komponen/Atribusi";
 import { BadgeLevel } from "@/komponen/BadgeLevel";
@@ -32,7 +33,9 @@ export function CekKabar() {
       api.gempa.daftar(1),
       api.gempa.daftar(2).catch(() => null),
     ]);
-    return { gunung: g.data, gempa: [...e1.data.item, ...(e2?.data.item ?? [])], meta: g.meta };
+    // Satu atribusi untuk tiga respons: "Data lama" bila salah satunya basi.
+    const meta = gabungMeta([g.meta, e1.meta, e2?.meta]) ?? g.meta;
+    return { gunung: g.data, gempa: [...e1.data.item, ...(e2?.data.item ?? [])], meta };
   }, "cek-kabar");
 
   const siap = resmi.status === "berhasil";

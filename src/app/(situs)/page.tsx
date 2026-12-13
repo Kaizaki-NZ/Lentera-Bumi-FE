@@ -306,7 +306,7 @@ export default function Beranda() {
           </div>
           <div className={css.fiturAtas} data-kartu-grup>
             <Link href="/peta-risiko" className={css.kartuFitur} data-kartu-hover data-tinggi="besar">
-              <KepalaFitur Ikon={IkonPeta} tag="4 lapisan data" />
+              <KepalaFitur Ikon={IkonPeta} tag="7 lapisan zona · 3 lapisan titik" />
               <PetaRingkas />
               <span className={css.pengisi} />
               <IsiFitur

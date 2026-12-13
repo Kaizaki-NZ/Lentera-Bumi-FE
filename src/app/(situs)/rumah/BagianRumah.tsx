@@ -272,14 +272,19 @@ function KabarGerakanTanah({ rumah }: { rumah: Rumah }) {
       {terbaru ? (
         <Link href={`/gerakan-tanah/${encodeURIComponent(terbaru.id)}`} className={css.kabarTautan}>
           <span className={css.barisJudul}>{terbaru.judul}</span>
-          <span className={css.ket}>{terbaru.waktu.lokal} {terbaru.waktu.zona}</span>
+          <span className={css.ket}>{waktuBaca(terbaru.waktu.iso) ?? `${terbaru.waktu.lokal} ${terbaru.waktu.zona}`}</span>
         </Link>
       ) : (
         <p className={css.kartuTeks}>Belum ada tanggapan gerakan tanah PVMBG untuk {rumah.kabupaten} di daftar terbaru.</p>
       )}
       <p className={css.kabarSumber}>
+        {MODE_TIRUAN && <span className={css.chipKecil}>Data tiruan</span>}
+        {meta.basi && <span className={css.chipKecil}>Data lama</span>}
         Sumber: {meta.sumber}
-        {waktuBaca(meta.diperbaruiSumber) && <> · diperbarui {waktuBaca(meta.diperbaruiSumber)}</>}
+        {(waktuBaca(meta.diperbaruiSumber) ?? waktuBaca(meta.diambil)) && (
+          <> · diperbarui {waktuBaca(meta.diperbaruiSumber) ?? waktuBaca(meta.diambil)}</>
+        )}
+        . Bukan kanal peringatan resmi PVMBG.
       </p>
     </div>
   );
