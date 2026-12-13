@@ -147,7 +147,8 @@ type PropsPilih = {
   onUbah: (id: string) => void;
 };
 
-function PilihWilayah({ label, kunci, ...sisa }: PropsPilih) {
+/** Satu kolom pilihan wilayah resmi MAGMA. Dipakai juga oleh Ringkasan Situasi. */
+export function PilihWilayah({ label, kunci, ...sisa }: PropsPilih) {
   const id = useId();
   return (
     <div className={css.kolom}>

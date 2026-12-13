@@ -19,10 +19,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -141,7 +140,8 @@
 }
 
 .nomor {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-accent);
 }
@@ -227,11 +227,10 @@
 }
 
 .tabel thead th {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--text-secondary);
   background: var(--surface-main);
 }
@@ -241,7 +240,8 @@
 }
 
 .tabel code {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--text-accent);
 }
@@ -333,9 +333,28 @@
 }
 
 .statistikSingkat {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
   color: var(--text-accent);
+}
+
+/* ===================== Figma 3.0 · 09 Tentang Data ===================== */
+/* Alur data tidak lagi di pita pasir selebar layar; kartu-kartunya berdiri di latar halaman. */
+.pita {
+  padding: clamp(32px, 4vw, 56px) 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+}
+/* "Yang kami janjikan" dan "Yang perlu Anda ketahui" dalam kartu putih. */
+.duaDaftar > section {
+  padding: clamp(20px, 2.5vw, 32px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-l);
+  background: var(--surface-card);
+}
+.duaDaftar .daftar li:last-child {
+  border-bottom: 0;
 }

@@ -4,8 +4,13 @@
  * Nilai level dan waktu di sini sengaja tidak mencerminkan keadaan sebenarnya.
  */
 import type {
+  DaftarPeringatanCuaca,
   Gempa,
+  GempaBmkg,
   GunungApiDetail,
+  KontakDarurat,
+  KontakLembaga,
+  MetaBmkg,
   GunungApiRingkas,
   HasilCekTitik,
   HasilCekWilayah,
@@ -504,4 +509,78 @@ export const titikAmanTiruan = (asal: Titik, mode: ModeRute = "kendaraan"): Hasi
     peringatan:
       "Panduan navigasi pembantu untuk menjauhi zona bahaya tercatat PVMBG. Bukan jalur evakuasi resmi BPBD/BNPB; selalu ikuti rambu dan arahan petugas di lapangan.",
   };
+};
+
+/* ───────────── Kontak darurat (backend v0.4.1) ─────────────
+ * Nomor di bawah disalin dari direktori backend (Lentera-Bumi-BE src/data/bpbdContacts.ts,
+ * commit 95aaac5), supaya data tiruan tidak memuat nomor karangan. */
+
+const NASIONAL_TIRUAN: KontakLembaga[] = [
+  { nama: "Panggilan Darurat Nasional", tingkat: "nasional", telepon: "112", teleponTel: "112", whatsapp: null, whatsappWa: null, situsResmi: "https://layanan112.komdigi.go.id", catatan: "Bebas pulsa 24 jam (terhubung layanan kedaruratan daerah)." },
+  { nama: "Call Center BNPB", tingkat: "nasional", telepon: "117", teleponTel: "117", whatsapp: null, whatsappWa: null, situsResmi: "https://bnpb.go.id", catatan: "Badan Nasional Penanggulangan Bencana." },
+  { nama: "Basarnas (SAR)", tingkat: "nasional", telepon: "115", teleponTel: "115", whatsapp: null, whatsappWa: null, situsResmi: "https://basarnas.go.id", catatan: "Pencarian dan pertolongan darurat." },
+  { nama: "Ambulans / Kegawatdaruratan Medis", tingkat: "nasional", telepon: "119", teleponTel: "119", whatsapp: null, whatsappWa: null, situsResmi: "https://kemkes.go.id", catatan: "Layanan medis darurat Kementerian Kesehatan." },
+];
+
+const BPBD_TIRUAN: Record<string, { kab: KontakLembaga; prov: KontakLembaga }> = {
+  sleman: {
+    kab: { nama: "BPBD Kabupaten Sleman", tingkat: "kabupaten", telepon: "0821-2510-1212", teleponTel: "+6282125101212", whatsapp: "0821-2510-1212", whatsappWa: "6282125101212", situsResmi: "https://bpbd.slemankab.go.id", catatan: "Call Center / Pusdalops 24 jam (telepon kantor: (0274) 868504)." },
+    prov: { nama: "BPBD Provinsi DI Yogyakarta", tingkat: "provinsi", telepon: "(0274) 555585", teleponTel: "+62274555585", whatsapp: "0821-3855-5584", whatsappWa: "6282138555584", situsResmi: "https://bpbd.jogjaprov.go.id", catatan: "Pusdalops PB BPBD DIY (24 jam)." },
+  },
+  lumajang: {
+    kab: { nama: "BPBD Kabupaten Lumajang", tingkat: "kabupaten", telepon: "0812-3457-0077", teleponTel: "+6281234570077", whatsapp: "0812-3457-0077", whatsappWa: "6281234570077", situsResmi: "https://bpbd.jatimprov.go.id", catatan: "Call Center / WA Pusdalops BPBD Lumajang (Radio HT Repeater 162.130 MHz)." },
+    prov: { nama: "BPBD Provinsi Jawa Timur", tingkat: "provinsi", telepon: "(031) 8550222", teleponTel: "+62318550222", whatsapp: "0812-3178-0000", whatsappWa: "6281231780000", situsResmi: "https://bpbd.jatimprov.go.id", catatan: "Pusdalops PB BPBD Prov. Jawa Timur." },
+  },
+};
+
+export const kontakDaruratTiruan = (kabupaten: string | null, provinsi: string | null): KontakDarurat => {
+  const kunci = (kabupaten ?? "").toLowerCase().replace(/kabupaten|kab\.?|kota/g, "").trim();
+  const cocok = BPBD_TIRUAN[kunci] ?? null;
+  return {
+    wilayahDicari: { kodeKabupaten: null, kabupaten, provinsi },
+    bpbdKabupaten: cocok?.kab ?? null,
+    bpbdProvinsi: cocok?.prov ?? null,
+    daruratNasional: NASIONAL_TIRUAN,
+    sumberDirektori: "Direktori publik situs resmi BPBD pemerintah daerah (.go.id) dan BNPB",
+  };
+};
+
+/* ───────────── BMKG (kontrak v0.5.0) ───────────── */
+
+export const metaBmkg = (diperbaruiSumber: string | null): MetaBmkg => ({
+  sumber: "BMKG",
+  diperbaruiSumber,
+  diambil: "2026-12-10T14:21:03+07:00",
+  basi: false,
+  tautanSumber: "https://www.bmkg.go.id",
+});
+
+export const peringatanCuacaTiruan = (kabupaten: string | null, provinsi: string | null): DaftarPeringatanCuaca => ({
+  wilayahDicari: { kabupaten, provinsi },
+  peringatan: (kabupaten ?? "").toLowerCase().includes("sleman")
+    ? [
+        {
+          id: "tiruan-cap-1",
+          judul: "Hujan sedang hingga lebat disertai petir di DI Yogyakarta (data tiruan)",
+          kejadian: "Hujan Lebat",
+          tingkat: "Moderate",
+          wilayah: ["Sleman", "Kulon Progo", "Gunungkidul"],
+          berlakuMulai: "2026-12-10T14:10:00+07:00",
+          berlakuSampai: "2026-12-10T17:00:00+07:00",
+          deskripsi:
+            "Waspada potensi hujan sedang hingga lebat yang dapat disertai petir dan angin kencang di wilayah Sleman, Kulon Progo, dan Gunungkidul. Teks tiruan untuk pengembangan antarmuka.",
+          tautan: "https://www.bmkg.go.id/",
+        },
+      ]
+    : [],
+});
+
+export const gempaBmkgTiruan: GempaBmkg = {
+  waktu: "2026-12-10T07:12:08Z",
+  magnitudo: 4.6,
+  kedalamanKm: 10,
+  wilayah: "Pusat gempa berada di darat 38 km barat daya Garut (data tiruan)",
+  potensi: "Tidak berpotensi tsunami",
+  dirasakan: "II-III MMI Garut, Tasikmalaya",
+  tautan: "https://www.bmkg.go.id/",
 };

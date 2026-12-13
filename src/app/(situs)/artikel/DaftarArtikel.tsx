@@ -219,7 +219,7 @@ export function DaftarArtikel({
               {tampil.map((k, i) => (
                 <li key={k.kunci}>
                   <Link href={k.href} className={css.kartu} data-kartu-hover>
-                    <Sampul bahaya={k.bahaya} nada={i} />
+                    <Sampul bahaya={k.bahaya} nada={i} kunci={k.kunci} />
                     <span className={css.kartuIsi}>
                       <span className={css.alisAksen}>{k.alis}</span>
                       <span className={css.kartuJudul}>{k.judul}</span>

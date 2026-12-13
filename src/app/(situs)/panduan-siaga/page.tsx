@@ -24,10 +24,7 @@ export default function HalamanPanduanSiaga() {
         </nav>
         <div className={css.pahlawanIsi}>
           <div className={css.pahlawanTeks}>
-            <h1 className={css.judul}>
-              Tenang itu bisa <br />
-              <em>disiapkan</em>.
-            </h1>
+            <h1 className={css.judul}>Panduan Siaga</h1>
             <p className={css.lead}>
               Langkah sebelum, saat, dan sesudah bencana geologi, merujuk panduan BNPB, PVMBG, dan BMKG. Bisa
               disimpan untuk dibaca tanpa sinyal.

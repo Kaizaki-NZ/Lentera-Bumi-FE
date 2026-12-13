@@ -21,11 +21,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .alis {
@@ -440,7 +439,8 @@
 }
 
 .km {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--text-secondary);
 }
@@ -469,7 +469,8 @@
 }
 
 .gtWaktu {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   color: var(--text-secondary);
 }
@@ -601,7 +602,8 @@
   padding: var(--space-4);
   border-radius: var(--radius-m);
   background: var(--surface-sand);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -623,3 +625,47 @@
 .aksi a.tombolTerang { text-decoration: none; }
 
 .pemilihMenunggu { min-height: 100dvh; }
+
+/* ===================== Figma 3.0 · 08 Cek Lokasi: hasil dalam kartu terang =====================
+   Menggantikan bagian gelap selebar layar. Warna level tetap hanya di pil level; kartu memakai pasir netral. */
+.pahlawan {
+  margin-top: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: var(--radius-l);
+  background: var(--surface-sand);
+  color: var(--text-primary);
+  box-shadow: none;
+  clip-path: none;
+}
+.alisGelap,
+.catatanGelap,
+.alisZona,
+.ketZona,
+.ikonZona,
+.judulHasil em {
+  color: var(--text-secondary);
+}
+.leadGelap,
+.barisZona[data-di-luar] .judulZona {
+  color: var(--text-primary);
+}
+.barisZona {
+  border-top-color: var(--border-default);
+}
+.kerangkaJudul,
+.kerangkaBaris {
+  background: color-mix(in oklab, var(--text-primary) 8%, transparent);
+}
+/* Tombol di atas kartu pasir: aksi pertama cokelat penuh, sisanya putih bergaris. */
+.pahlawan .tombolTerang,
+.pahlawan .tombolGelap,
+.pahlawan .tombolGelapBesar {
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+.pahlawan .aksi > :first-child {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}

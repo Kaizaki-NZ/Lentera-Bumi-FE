@@ -1,0 +1,212 @@
+.halaman {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 44rem;
+}
+
+.kepala {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.alis {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-accent);
+}
+
+.judul {
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+}
+
+.lead {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.ket {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.teks {
+  width: 100%;
+  min-height: 9rem;
+  padding: var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-m);
+  background: var(--surface-card);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.teks:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+}
+
+.aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tombolUtama {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombolUtama:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tombolTeks {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--text-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tombolUtama:focus-visible,
+.tombolTeks:focus-visible,
+.tautan:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus);
+}
+
+.privasi {
+  display: flex;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.privasi svg {
+  flex: none;
+  color: var(--text-accent);
+}
+
+.hasil {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.hasilJudul {
+  font-size: 1.375rem;
+}
+
+.kartu {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--border-default);
+  border-radius: var(--radius-m);
+  background: var(--surface-card);
+  line-height: 1.5;
+}
+
+.kartu[data-hasil="sama"] {
+  border-left-color: var(--status-normal);
+}
+
+.kartu[data-hasil="berbeda"] {
+  border-left-color: var(--status-awas);
+}
+
+.kartu[data-hasil="tanpa-level"],
+.kartu[data-hasil="belum-ada"] {
+  border-left-color: var(--status-waspada);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.kutipan {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--border-default);
+  color: var(--text-secondary);
+  font-style: normal;
+}
+
+.banding {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.banding div {
+  display: grid;
+  gap: 2px;
+}
+
+.banding dt {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.banding dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.resmi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.daftar {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tautan {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text-accent);
+  text-underline-offset: 3px;
+}
