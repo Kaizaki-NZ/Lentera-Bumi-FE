@@ -588,12 +588,7 @@
 .hasilPenuh {
   max-width: var(--lebar-bingkai);
   margin-inline: auto;
-  padding: 0 var(--tepi) 72px;
-}
-
-.hasilPenuh .pahlawan {
-  margin-top: 0;
-  padding: 48px 0 clamp(48px, 5vw, 64px);
+  padding: var(--space-4) var(--tepi) 72px;
 }
 
 .hasilPenuh .bawah {
@@ -659,7 +654,7 @@
    Menggantikan bagian gelap selebar layar. Warna level tetap hanya di pil level; kartu memakai pasir netral. */
 .pahlawan {
   margin-top: 0;
-  padding: clamp(24px, 3vw, 40px);
+  padding: clamp(20px, 3vw, 40px);
   border-radius: var(--radius-l);
   background: var(--surface-sand);
   color: var(--text-primary);
@@ -907,7 +902,7 @@
 .ubin {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: clamp(12px, 1.25vw, 16px);
   margin: 0;
   padding: 0;
   list-style: none;
