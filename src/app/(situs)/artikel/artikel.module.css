@@ -695,12 +695,21 @@
   gap: 16px;
   font-size: 1.0625rem;
   line-height: 1.7;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+.isiRilis :where(p, li) {
+  text-wrap: wrap;
 }
 
 .isiRilis :where(h2, h3, h4) {
   margin-top: 12px;
   font-size: 1.25rem;
   line-height: 1.3;
+  text-align: left;
+  hyphens: none;
 }
 
 .isiRilis :where(ol, ul) {
@@ -716,6 +725,8 @@
   font-size: 0.9375rem;
   display: block;
   overflow-x: auto;
+  text-align: left;
+  hyphens: none;
 }
 
 .isiRilis :where(th, td) {
