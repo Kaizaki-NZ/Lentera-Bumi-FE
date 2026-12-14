@@ -93,3 +93,12 @@
     transform: none;
   }
 }
+
+/* Catatan kecil rata kanan-kiri di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .lead {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+}

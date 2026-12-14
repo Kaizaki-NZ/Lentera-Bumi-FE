@@ -821,3 +821,21 @@
   --brand-accent: var(--text-accent);
   --surface-ink: var(--surface-card);
 }
+
+/* Paragraf penjelasan rata kanan-kiri agar enak dibaca. */
+.paragraf,
+.langkah,
+.catatan p:not(.catatanJudul) {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+/* Catatan kecil rata kanan-kiri di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .penafian {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+}

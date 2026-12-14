@@ -381,3 +381,11 @@
   --brand-accent: var(--text-accent);
   --surface-ink: var(--surface-card);
 }
+
+/* Paragraf penjelasan rata kanan-kiri agar enak dibaca. */
+.daftar,
+p.ket {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}

@@ -300,3 +300,12 @@
 @media (max-width: 479px) {
   .hpSaja { display: inline; }
 }
+
+/* Catatan kecil rata kanan-kiri di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .bantuan {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+}

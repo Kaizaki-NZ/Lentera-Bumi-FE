@@ -1066,3 +1066,13 @@
 @media (min-width: 1100px) {
   .kartuGrid:has(.kartuLebar) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Catatan kecil rata kanan-kiri di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .panelKet,
+  .privasi {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+}

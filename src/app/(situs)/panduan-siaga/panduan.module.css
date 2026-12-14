@@ -575,3 +575,19 @@
 }
 .tahapGelap { --garis: var(--border-default); }
 .darurat .nomor { border-top-color: var(--border-default); }
+
+/* Paragraf penjelasan rata kanan-kiri agar enak dibaca. */
+.catatanBahaya {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+/* Catatan kecil rata kanan-kiri di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .sumber {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
+}
