@@ -275,7 +275,6 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-m);
   background: var(--surface-card);
-  max-width: 70ch;
 }
 
 .judulCatatan {

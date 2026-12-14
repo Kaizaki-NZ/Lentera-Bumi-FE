@@ -1,19 +1,15 @@
 .halaman {
-  --lebar-kolom: 44rem;
   display: grid;
   gap: var(--space-6);
 }
 
-/* Bingkai halaman sama dengan halaman lain (lebar 1440, tepi 80); isi tetap satu kolom sempit. */
+/* Bingkai halaman sama dengan halaman lain (lebar 1440, tepi 80); isi selebar bingkai. */
 .halaman {
   max-width: var(--lebar-bingkai);
   margin-inline: auto;
   padding: clamp(48px, 5vw, 72px) var(--tepi) 72px;
 }
 
-.halaman > * {
-  max-width: var(--lebar-kolom);
-}
 
 .remah {
   display: flex;

@@ -3,7 +3,6 @@
 .pemilih {
   display: grid;
   gap: var(--space-5);
-  max-width: 44rem;
 }
 
 .pemilihKepala {

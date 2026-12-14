@@ -140,10 +140,6 @@
   gap: var(--space-5);
 }
 
-/* Aktivasi tetap satu kolom sempit agar mudah diikuti. */
-.aktivasi > * {
-  max-width: 44rem;
-}
 
 .langkah {
   display: grid;
