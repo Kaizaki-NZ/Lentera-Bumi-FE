@@ -1268,3 +1268,11 @@
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
   .samping, .tata[data-panel-lebar="tutup"] .samping, .pilihTampilan, .bawah, .kartu { transition: none; }
 }
+
+/* Area sentuh tombol peta dasar minimal 44 px tanpa memperbesar tampilannya. */
+.pilihDasar button { position: relative; }
+.pilihDasar button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -2px;
+}
