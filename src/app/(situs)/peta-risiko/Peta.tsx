@@ -110,7 +110,7 @@ export function Peta({
       const p = L.map(wadah.current, {
         zoomControl: false,
         zoomSnap: 0.25,
-        minZoom: 3,
+        minZoom: 4,
         maxBounds: [[-20, 85], [15, 150]],
       });
       p.fitBounds(DARATAN, { padding: [32, 32] });
