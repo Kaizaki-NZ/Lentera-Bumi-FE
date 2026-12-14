@@ -1383,3 +1383,122 @@
 
 /* Polish HP (Des 2026): "Lihat semua" jangan patah dua baris; ikon panah tetap menempel. */
 .tautanKecil { flex: none; white-space: nowrap; }
+
+/* ===================== Beranda HP ringkas & seimbang (Des 2026) =====================
+   Desktop (≥ 768px) tidak berubah sama sekali. Di HP (< 768px) tampilan dipadatkan:
+   Hero tetap utuh dengan jarak rapat, Ringkas Hari Ini & 4 Mode menjadi bento 2×2,
+   Cek Lokasi jadi strip ringkas tanpa kartu contoh raksasa, Strategi & Cara Kerja bisa
+   digeser ke samping, dan bagian pengulangan (data-desktop-saja) disembunyikan. */
+@media (max-width: 767px) {
+  .bagian[data-desktop-saja] { display: none; }
+
+  /* Ritme bagian lebih rapat agar bisa dipindai dalam 3–4 guliran. */
+  .bagian,
+  .bagian[data-jarak="112"],
+  .bagian[data-jarak="120"] { padding-block: 36px; }
+  .bagian > .bingkai { gap: 20px; }
+  .judulXL { font-size: 1.625rem; line-height: 1.15; }
+  .judulL { font-size: 1.5rem; line-height: 1.15; }
+  .judulM { font-size: 1.25rem; line-height: 1.25; }
+
+  /* 1. Hero: tetap utuh (foto Merapi, judul, lokasi, tombol, kartu status), hanya jarak diperapat. */
+  .hero { padding-block: 20px 52px; }
+  .heroIsi { gap: 20px; }
+  .heroKiri { gap: 14px; }
+  .hero .judulHero { font-size: clamp(1.75rem, 7vw, 2.25rem); line-height: 1.12; }
+  .hero .lead { font-size: 0.9375rem; line-height: 1.5; }
+  .heroAksi { width: 100%; }
+  .heroAksi .tombolPrimer { width: 100%; justify-content: center; height: 46px; }
+  .heroKeterangan { display: none; }
+  .status { gap: 12px; padding: 16px; }
+  .statusKepala .monoData { font-size: 0.6875rem; white-space: normal; }
+  .statusBesar { font-size: 2.375rem; }
+  .statusDaftar li,
+  .statusDaftar li[data-level="4"],
+  .statusDaftar li[data-level="3"] { padding: 9px 0; }
+  .statusSumber { padding-top: 10px; }
+
+  /* 2. Ringkas Hari Ini: bento 2×2 padat dalam satu tatapan. */
+  .ringkasBagian { padding-block: 4px 36px; }
+  .ringkas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ringkasKartu { min-height: 144px; padding: 14px; gap: 6px; border-radius: 16px; }
+  .ringkasKepala { font-size: 0.8125rem; gap: 4px; }
+  .ringkasKepala svg { width: 15px; height: 15px; }
+  .ringkasAngka { font-size: 1.375rem; gap: 4px; flex-wrap: wrap; }
+  .ringkasAngka small { font-size: 0.6875rem; }
+  .ringkasIsi {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ringkasPeta { min-height: 58px; padding: 4px; }
+  .ringkasKaki { padding-top: 8px; font-size: 0.65625rem; line-height: 1.35; }
+
+  /* 3. Empat Mode Siaga Rumah: grid 2×2 berwarna level resmi. */
+  .empat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 0; }
+  .tinta .empat > li { padding: 12px; gap: 4px; border-radius: 14px; }
+  .empatLevel { font-size: 0.6875rem; }
+  .tinta .empat .judulS { font-size: 1rem; line-height: 1.25; }
+  .tinta .empat p { font-size: 0.75rem; line-height: 1.4; }
+  .tinta .bingkai > .tombolTerang { width: 100%; justify-content: center; height: 46px; }
+
+  /* 4. Cek Lokasi: strip ajakan ringkas tanpa kartu contoh ilustrasi yang tinggi. */
+  .cekKiri { gap: 14px; }
+  .daftarCentang,
+  .kartuHasil { display: none; }
+  .cekKiri .tombolPrimer { width: 100%; justify-content: center; height: 46px; }
+
+  /* 5. Kabar & Strategi: 1 kartu utama + 2 baris terbaru + Strategi geser samping. */
+  .kabarKanan { gap: 10px; }
+  .kabarTata { gap: 20px; }
+  .kartuArtikelUtama > div:first-child { min-height: 164px; }
+  .kartuArtikelIsi { gap: 6px; padding: 14px 16px 16px; }
+  .kabarDaftar li:nth-child(n + 3) { display: none; }
+  .barisArtikel { gap: 12px; padding: 12px 0; }
+  .sampulKecil { width: 80px; height: 60px; }
+  .strategi { gap: 14px; padding-top: 24px; }
+  .strategiKepala p { display: none; }
+  .strategiKepala .tombolGaris { height: 38px; padding: 0 14px; font-size: 0.8125rem; }
+  .strategiDaftar {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--tepi);
+    gap: 12px;
+    margin-inline: calc(-1 * var(--tepi));
+    padding: 0 var(--tepi) 4px;
+    scrollbar-width: none;
+  }
+  .strategiDaftar::-webkit-scrollbar { display: none; }
+  .strategiDaftar > li { flex: 0 0 76%; scroll-snap-align: start; display: flex; }
+  .strategiDaftar .kartuArtikel { width: 100%; }
+  .strategiDaftar .kartuArtikel > div:first-child { flex: none; height: 120px; min-height: 120px; }
+  .strategiDaftar .kartuArtikel .kecil { -webkit-line-clamp: 2; line-clamp: 2; font-size: 0.8125rem; }
+  .strategiDaftar .kartuArtikel .judulS { font-size: 1rem; -webkit-line-clamp: 2; line-clamp: 2; }
+
+  /* 6. Cara Kerja Data: 3 kartu ringkas geser samping. */
+  .alur {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--tepi);
+    gap: 12px;
+    margin-inline: calc(-1 * var(--tepi));
+    padding: 0 var(--tepi) 4px;
+    scrollbar-width: none;
+  }
+  .alur::-webkit-scrollbar { display: none; }
+  .alurKartu { flex: 0 0 80%; scroll-snap-align: start; padding: 18px; gap: 10px; }
+  .alurKartu .judulS { font-size: 1.0625rem; }
+  .alurKartu ul { gap: 8px; }
+  .alurKartu ul li { font-size: 0.8125rem; line-height: 1.45; }
+}
+
+@media (max-width: 340px) {
+  .ringkas,
+  .empat { grid-template-columns: 1fr; }
+}

@@ -283,8 +283,8 @@ export default function Beranda() {
         </div>
       </section>
 
-      {/* ---------- Jelajahi fitur ---------- */}
-      <section className={css.bagian} aria-labelledby="judul-fitur">
+      {/* ---------- Jelajahi fitur (di HP disembunyikan: pintu fitur sudah ada di Ringkas 2×2 & navigasi bawah) ---------- */}
+      <section className={css.bagian} aria-labelledby="judul-fitur" data-desktop-saja>
         <div className={css.bingkai}>
           <div className={css.kepalaBagian}>
             <JudulPerKata id="judul-fitur" className={css.judulXL}>
@@ -327,8 +327,8 @@ export default function Beranda() {
         </div>
       </section>
 
-      {/* ---------- Kondisi terkini ---------- */}
-      <section className={`${css.bagian} ${css.kartuLatar}`} aria-labelledby="judul-kondisi">
+      {/* ---------- Kondisi terkini (di HP disembunyikan: status live sudah tampil di Hero & Ringkas 2×2) ---------- */}
+      <section className={`${css.bagian} ${css.kartuLatar}`} aria-labelledby="judul-kondisi" data-desktop-saja>
         <div className={css.bingkai}>
           <JudulPerKata id="judul-kondisi" className={css.judulXL}>
             {"Kondisi terkini"}
@@ -344,8 +344,8 @@ export default function Beranda() {
         </div>
       </section>
 
-      {/* ---------- Panduan siaga ---------- */}
-      <section className={`${css.bagian} ${css.cokelat}`} aria-labelledby="judul-siaga" data-jarak="120">
+      {/* ---------- Panduan siaga (di HP sudah ada di kartu Ringkas 2×2 & tab Panduan navigasi bawah) ---------- */}
+      <section className={`${css.bagian} ${css.cokelat}`} aria-labelledby="judul-siaga" data-jarak="120" data-desktop-saja>
         <div className={`${css.bingkai} ${css.siagaTata}`}>
           <div className={css.siagaKiri}>
             <JudulPerKata id="judul-siaga" className={css.kutipan}>
@@ -408,8 +408,8 @@ export default function Beranda() {
         </div>
       </section>
 
-      {/* ---------- Ajakan akhir ---------- */}
-      <section className={`${css.bagian} ${css.pasir} ${css.ajakan}`} aria-labelledby="judul-ajakan" data-jarak="120">
+      {/* ---------- Ajakan akhir (di HP disembunyikan: duplikat bidang lokasi di Hero) ---------- */}
+      <section className={`${css.bagian} ${css.pasir} ${css.ajakan}`} aria-labelledby="judul-ajakan" data-jarak="120" data-desktop-saja>
         <JudulPerKata id="judul-ajakan" className={css.judulXL}>
           {"Mulai dari lokasi Anda."}
         </JudulPerKata>
