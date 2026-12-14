@@ -554,7 +554,8 @@
   filter: saturate(0.6) sepia(0.12);
 }
 
-.petaTitik :global(.leaflet-control-zoom a) {
+/* Kelas digandakan agar tetap 44 px di atas aturan Leaflet global (html .leaflet-container ...). */
+.petaTitik.petaTitik :global(.leaflet-control-zoom a) {
   width: 44px;
   height: 44px;
   line-height: 44px;

@@ -179,6 +179,7 @@
   font-weight: 600;
   max-width: 26ch;
 }
+.judulDetail { font-weight: 700; }
 
 .teksGelap {
   color: var(--text-on-dark-muted);
@@ -618,10 +619,16 @@
 }
 
 .paragrafRata {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
   text-wrap: wrap;
+}
+
+/* Rata kanan-kiri hanya di layar lebar; di HP kolom sempit membuat celah antarkata. */
+@media (min-width: 768px) {
+  .paragrafRata {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
 }
 
 .subJudulBacaan {

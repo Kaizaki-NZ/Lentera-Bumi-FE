@@ -130,19 +130,20 @@ button {
 }
 
 /* ───── Leaflet: semua peta memakai kontrol yang sama dengan sistem desain ───── */
-/* Pemilih diawali .leaflet-container agar menang atas leaflet.css yang dimuat belakangan. */
-.leaflet-container {
+/* Pemilih diawali html .leaflet-container agar lebih kuat dari leaflet.css (yang dimuat belakangan
+   dengan bobot pemilih sama), sehingga ukuran tombol dan font situs benar-benar dipakai. */
+html .leaflet-container {
   font-family: var(--font-body);
 }
 
-.leaflet-container .leaflet-bar {
+html .leaflet-container .leaflet-bar {
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-m);
   box-shadow: 0 4px 12px rgb(46 28 20 / 0.1);
 }
 
-.leaflet-container .leaflet-bar a {
+html .leaflet-container .leaflet-bar a {
   width: 36px;
   height: 36px;
   border-bottom-color: var(--border-default);
@@ -157,7 +158,7 @@ button {
 
 /* Jari butuh sasaran lebih besar. */
 @media (pointer: coarse) {
-  .leaflet-container .leaflet-bar a {
+  html .leaflet-container .leaflet-bar a {
     width: 44px;
     height: 44px;
     line-height: 44px;
@@ -165,12 +166,12 @@ button {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .leaflet-container .leaflet-bar a:hover {
+  html .leaflet-container .leaflet-bar a:hover {
     background: var(--surface-sand);
   }
 }
 
-.leaflet-container .leaflet-bar a:active {
+html .leaflet-container .leaflet-bar a:active {
   transform: scale(0.94);
 }
 

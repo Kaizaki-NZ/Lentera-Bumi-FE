@@ -27,7 +27,7 @@
   font-weight: 600;
   color: var(--text-primary);
 }
-.nama { font-size: clamp(3rem, 5.84vw, 5.25rem); line-height: 0.96; letter-spacing: -0.025em; outline: none; }
+.nama { font-size: clamp(3rem, 5.84vw, 5.25rem); font-weight: 700; line-height: 0.96; letter-spacing: -0.025em; outline: none; }
 .judulL { font-size: clamp(2rem, 3.06vw, 2.75rem); line-height: 1.1; letter-spacing: -0.015em; }
 .judulS { font-size: 1.375rem; line-height: 1.3; letter-spacing: -0.005em; }
 .redup { color: var(--text-secondary); }
@@ -56,12 +56,12 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 52px;
+  height: 48px;
   padding: 0 20px 0 24px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
   text-decoration: none;
@@ -90,8 +90,7 @@
   line-height: 1.4;
   color: var(--text-secondary);
 }
-.remah a { color: inherit; text-decoration: none; }
-.remah a:hover { text-decoration: underline; }
+.remah a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 .statusTata { display: grid; gap: 48px; }
 @media (min-width: 1150px) {
