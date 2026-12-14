@@ -42,12 +42,17 @@ export function NavUtama() {
   const akar = useRef<HTMLElement>(null);
   const tombol = useRef<HTMLButtonElement>(null);
 
-  // Tab "Lainnya" di navigasi bawah HP (NavBawah) membuka laci menu yang sama.
+  // Tab "Lainnya" di navigasi bawah HP (NavBawah) membuka dan menutup laci menu yang sama.
   useEffect(() => {
-    const bukaDariLuar = () => setBuka(true);
-    window.addEventListener("lentera:buka-menu", bukaDariLuar);
-    return () => window.removeEventListener("lentera:buka-menu", bukaDariLuar);
+    const alihDariLuar = () => setBuka((b) => !b);
+    window.addEventListener("lentera:alih-menu", alihDariLuar);
+    return () => window.removeEventListener("lentera:alih-menu", alihDariLuar);
   }, []);
+
+  // Kabari NavBawah agar tab "Lainnya" tahu laci sedang terbuka (aria-expanded).
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("lentera:menu-berubah", { detail: buka }));
+  }, [buka]);
 
   // Tutup dengan Escape (fokus kembali ke tombol) atau ketukan di luar nav.
   useEffect(() => {
@@ -58,7 +63,10 @@ export function NavUtama() {
       tombol.current?.focus();
     };
     const ketuk = (e: PointerEvent) => {
-      if (!akar.current?.contains(e.target as Node)) setBuka(false);
+      const target = e.target as Element;
+      // Tab "Lainnya" menutup laci sendiri lewat klik; tanpa pengecualian ini laci tertutup lalu terbuka lagi.
+      const diTabLainnya = Boolean(target.closest?.("[data-alih-menu]"));
+      if (!akar.current?.contains(target) && !diTabLainnya) setBuka(false);
     };
     document.addEventListener("keydown", tekan);
     document.addEventListener("pointerdown", ketuk);

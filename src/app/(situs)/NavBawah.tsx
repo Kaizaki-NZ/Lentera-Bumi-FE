@@ -3,7 +3,7 @@
 import { BookOpen, House, Map as IkonPeta, Menu, Mountain } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import css from "./situs.module.css";
 
 const TAB = [
@@ -15,7 +15,8 @@ const TAB = [
 
 /**
  * Mobile/Navigasi bawah (Figma 3.0): lima tab di layar HP. "Lainnya" membuka laci menu yang sama dengan
- * tombol menu di kepala situs (lewat event `lentera:buka-menu` yang didengar NavUtama).
+ * tombol menu di kepala situs (lewat event `lentera:alih-menu` yang didengar NavUtama). Ketukan pertama membuka,
+ * ketukan berikutnya menutup; NavUtama mengabarkan keadaan laci lewat `lentera:menu-berubah`.
  */
 export function NavBawah() {
   return (
@@ -32,7 +33,18 @@ function DaftarTabAktif() {
   return <DaftarTab path={usePathname()} />;
 }
 
+function useMenuBuka() {
+  const [buka, setBuka] = useState(false);
+  useEffect(() => {
+    const ubah = (e: Event) => setBuka(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener("lentera:menu-berubah", ubah);
+    return () => window.removeEventListener("lentera:menu-berubah", ubah);
+  }, []);
+  return buka;
+}
+
 function DaftarTab({ path }: { path: string | null }) {
+  const menuBuka = useMenuBuka();
   return (
     <ul>
       {TAB.map(({ href, label, Ikon }) => {
@@ -47,7 +59,13 @@ function DaftarTab({ path }: { path: string | null }) {
         );
       })}
       <li>
-        <button type="button" className={css.tabBawah} onClick={() => window.dispatchEvent(new Event("lentera:buka-menu"))}>
+        <button
+          type="button"
+          className={css.tabBawah}
+          data-alih-menu
+          aria-expanded={menuBuka}
+          onClick={() => window.dispatchEvent(new Event("lentera:alih-menu"))}
+        >
           <Menu size={22} aria-hidden="true" />
           <span>Lainnya</span>
         </button>

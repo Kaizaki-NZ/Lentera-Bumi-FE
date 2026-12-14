@@ -199,6 +199,21 @@
     visibility 0s linear 0s;
 }
 
+/* Laci menu terbuka (mis. dari tab "Lainnya" di HP) saat pil sedang ringkas: pil langsung melebar dan
+   navigasi tampil tanpa jeda, supaya laci di dalamnya terlihat seketika. */
+.kepala[data-susut] .kepalaIsi:has(.laci:not([hidden])) {
+  height: 56px;
+  max-width: min(calc(var(--lebar-bingkai) - 2 * var(--tepi)), 100%);
+  padding-right: 8px;
+  overflow: visible;
+  transition: none;
+}
+.kepala[data-susut] .kepalaIsi:has(.laci:not([hidden])) .nav {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
 /* Gerak dikurangi: pil tetap meringkas, tetapi langsung berganti tanpa animasi. */
 @media (prefers-reduced-motion: reduce) {
   .kepalaIsi,

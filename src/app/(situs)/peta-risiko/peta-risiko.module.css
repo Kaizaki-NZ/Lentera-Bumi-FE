@@ -360,15 +360,14 @@
   inset: 0;
 }
 
-/* Kurung seluruh pane internal Leaflet (termasuk z-index 1000) agar kontrol mengambang di .kanvas selalu di atasnya. */
-.wadahPeta {
-  z-index: 0;
-  isolation: isolate;
-}
-
+/* Kurung seluruh pane internal Leaflet (termasuk z-index 1000) agar kontrol mengambang di .kanvas selalu di atasnya.
+   Hanya elemen peta yang dikurung, bukan .wadahPeta: kartu zona & kartu terpilih ada di .wadahPeta dan harus
+   tetap bisa naik di atas tombol zoom, legenda, dan bar sumber (z-index 1001 > 1000). */
 .peta {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  isolation: isolate;
   background: var(--surface-main);
   font-family: var(--font-body);
 }
@@ -553,7 +552,8 @@
   position: absolute;
   top: 88px;
   left: 24px;
-  z-index: 1000;
+  /* Di atas legenda & bar sumber (1000), di bawah panel lapisan (1050/1200). */
+  z-index: 1001;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -818,7 +818,9 @@
     left: 16px;
     right: 16px;
     width: auto;
-    max-height: 70%;
+    /* Berhenti di bawah tombol zoom & lokasi (.kontrol top 76px, tinggi ±134px) agar tidak menutupinya;
+       sisanya digulir di dalam kartu. */
+    max-height: calc(100% - 236px);
   }
 }
 
