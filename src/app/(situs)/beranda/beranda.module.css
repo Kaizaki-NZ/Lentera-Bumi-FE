@@ -6,11 +6,12 @@
   padding-inline: var(--tepi);
 }
 
-.bagian { padding-block: clamp(64px, 9vw, 128px); }
-.bagian[data-jarak="112"] { padding-block: clamp(64px, 8vw, 112px); }
-.bagian[data-jarak="120"] { padding-block: clamp(64px, 8.4vw, 120px); }
+/* Ritme desktop dirapatkan (maks. 80 px/sisi) agar Beranda tidak terasa terlalu panjang. */
+.bagian { padding-block: clamp(56px, 5.6vw, 80px); }
+.bagian[data-jarak="112"] { padding-block: clamp(52px, 5vw, 72px); }
+.bagian[data-jarak="120"] { padding-block: clamp(52px, 5vw, 72px); }
 
-.bagian > .bingkai { display: flex; flex-direction: column; gap: clamp(36px, 4vw, 56px); }
+.bagian > .bingkai { display: flex; flex-direction: column; gap: clamp(28px, 3vw, 40px); }
 
 .pasir { background: var(--surface-sand); }
 .kartuLatar { background: var(--surface-card); border-top: 1px solid var(--border-default); }
@@ -617,7 +618,7 @@
 
 .fiturAtas,
 .fiturBawah { display: grid; gap: 24px; }
-.fiturAtas + .fiturBawah { margin-top: calc(24px - clamp(36px, 4vw, 56px)); }
+.fiturAtas + .fiturBawah { margin-top: calc(24px - clamp(28px, 3vw, 40px)); }
 @media (min-width: 1000px) {
   .fiturAtas { grid-template-columns: minmax(0, 1fr) 424px; }
   .fiturBawah { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1213,7 +1214,7 @@
   background: transparent;
 }
 
-.ringkasBagian { padding-block: 8px clamp(56px, 7vw, 96px); }
+.ringkasBagian { padding-block: 8px clamp(40px, 4.4vw, 64px); }
 .ringkas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
