@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import type { CircleMarker, LatLngBoundsExpression, Layer, Map as PetaLeaflet, Marker, TileLayer } from "leaflet";
 import { type RefObject, useEffect, useRef } from "react";
 import { type HasilTitikAman, type InfoLayerWms, type PetaPeringatanCuaca, type Titik, TitikSchema } from "@/kontrak";
-import { opsiWmsSopan, token } from "@/klien/peta-leaflet";
+import { buatLapisanDasar, type GayaPetaDasar, opsiWmsSopan, token } from "@/klien/peta-leaflet";
 import type { TitikPeta } from "./titik-peta";
 import css from "./peta-risiko.module.css";
 
@@ -41,6 +41,8 @@ type Props = {
   rute: HasilTitikAman | null;
   /** Poligon peringatan cuaca BMKG; null bila sakelar mati. Sumber BMKG, terpisah dari zona PVMBG. */
   hujan?: PetaPeringatanCuaca | null;
+  /** Gaya peta dasar open data: Jalan (OSM), Topografi (OpenTopoMap), atau Satelit (Sentinel-2). */
+  gaya?: GayaPetaDasar;
 };
 
 /**
@@ -62,9 +64,11 @@ export function Peta({
   inspeksi,
   rute,
   hujan = null,
+  gaya = "jalan",
 }: Props) {
   const wadah = useRef<HTMLDivElement>(null);
   const peta = useRef<PetaLeaflet | null>(null);
+  const lapisanDasar = useRef<TileLayer[]>([]);
   const lapisan = useRef<Layer[]>([]);
   const penanda = useRef(new Map<string, CircleMarker | Marker>());
   const lapisanSaya = useRef<Layer | null>(null);
@@ -110,13 +114,8 @@ export function Peta({
         maxBounds: [[-20, 85], [15, 150]],
       });
       p.fitBounds(DARATAN, { padding: [32, 32] });
-      // Peta dasar OpenStreetMap di semua tingkat zoom (PRD R14).
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(p);
-      // Panel sendiri untuk zona PVMBG: di atas ubin dasar, di bawah penanda, dan tidak ikut filter warna
-      // ubin dasar, supaya warna legenda resmi tetap sama dengan gambar legendanya.
+      // Panel sendiri untuk zona PVMBG: di atas ubin dasar (tilePane z-index 200), di bawah penanda,
+      // dan tidak ikut filter warna ubin dasar, supaya warna legenda resmi tetap sama dengan gambar legendanya.
       p.createPane("zona").style.zIndex = "250";
       // Poligon hujan BMKG di atas zona PVMBG dan di bawah penanda.
       p.createPane("hujan").style.zIndex = "300";
@@ -147,11 +146,33 @@ export function Peta({
     });
     return () => {
       batal = true;
+      lapisanDasar.current = [];
       peta.current?.remove();
       peta.current = null;
       kendali.current = null;
     };
   }, [kendali]);
+
+  // Tukar lapisan ubin peta dasar (Jalan / Topografi / Satelit) di tilePane (z-index 200) tanpa mereset posisi atau zona.
+  useEffect(() => {
+    const el = wadah.current;
+    if (!el) return;
+    let batal = false;
+    const pasang = () =>
+      void import("leaflet").then((L) => {
+        const p = peta.current;
+        if (batal || !p) return;
+        lapisanDasar.current.forEach((l) => l.remove());
+        lapisanDasar.current = buatLapisanDasar(L, gaya);
+        lapisanDasar.current.forEach((l) => l.addTo(p));
+      });
+    pasang();
+    el.addEventListener("peta-siap", pasang);
+    return () => {
+      batal = true;
+      el.removeEventListener("peta-siap", pasang);
+    };
+  }, [gaya]);
 
   // Gambar ulang penanda saat data atau lapisan berubah.
   useEffect(() => {
@@ -201,12 +222,12 @@ export function Peta({
             });
           } else if (t.lapisan === "gempa") {
             m = L.circleMarker([t.titik.lat, t.titik.lng], {
-              // Ukuran mengikuti magnitudo, seperti di legenda.
+              // Ukuran mengikuti magnitudo, seperti di legenda. Di citra satelit garis putih agar tetap kontras.
               radius: 4 + (t.magnitudo ?? 3) * 2.5,
-              color: tinta,
-              weight: 1.5,
+              color: gaya === "satelit" ? kartu : tinta,
+              weight: gaya === "satelit" ? 2 : 1.5,
               fillColor: kartu,
-              fillOpacity: 0.35,
+              fillOpacity: gaya === "satelit" ? 0.28 : 0.35,
             });
           } else {
             m = L.marker([t.titik.lat, t.titik.lng], {
@@ -240,7 +261,7 @@ export function Peta({
       batal = true;
       el.removeEventListener("peta-siap", gambar);
     };
-  }, [titik]);
+  }, [titik, gaya]);
 
   // Arahkan peta ke titik yang dipilih dari daftar.
   useEffect(() => {
@@ -426,6 +447,7 @@ export function Peta({
     <div
       ref={wadah}
       className={css.peta}
+      data-gaya={gaya}
       role="region"
       aria-label="Peta Indonesia dengan penanda gunung api, gempa, gerakan tanah, dan lapisan zona resmi PVMBG. Daftar yang sama ada di samping."
     />

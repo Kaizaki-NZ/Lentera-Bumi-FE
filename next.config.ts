@@ -21,10 +21,12 @@ function tolakTiruanDiProduksi(phase: string) {
 
 /**
  * Content-Security-Policy halaman. Gambar MAGMA selalu lewat proxy /api/gambar (KONTRAK §3.6).
- * Host luar hanya dua, dan hanya untuk gambar:
- * - ubin OpenStreetMap;
- * - ubin WMS publik PVMBG (vsi.esdm.go.id, kontrak v0.4). Panitia mengizinkan Leaflet memanggilnya langsung
- *   agar beban ubin tersebar ke IP warga, bukan menumpuk di IP server kita. connect-src tetap 'self'.
+ * Host luar hanya untuk ubin gambar peta open data dan WMS publik PVMBG (`connect-src` tetap `'self'`):
+ * - ubin peta dasar OpenStreetMap (`tile.openstreetmap.org`, ODbL);
+ * - ubin kontur/topografi OpenTopoMap (`*.tile.opentopomap.org`, CC-BY-SA 3.0) di Peta Risiko;
+ * - ubin satelit bebas awan Copernicus Sentinel-2 & label OSM oleh EOX (`tiles.maps.eox.at`, CC BY 4.0) di Peta Risiko;
+ * - ubin WMS publik PVMBG (`vsi.esdm.go.id`, kontrak v0.4). Panitia mengizinkan Leaflet memanggilnya langsung
+ *   agar beban ubin tersebar ke IP warga, bukan menumpuk di IP server kita.
  *
  * script-src masih memakai 'unsafe-inline' karena Next.js menyisipkan skrip inline (data RSC).
  * Pengganti yang lebih ketat adalah nonce per permintaan, tetapi itu memaksa semua halaman dirender
@@ -41,7 +43,15 @@ function cspHalaman(pengembangan: boolean) {
       ...(pengembangan ? ["'unsafe-eval'"] : []),
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org", "https://vsi.esdm.go.id"],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      "https://tile.openstreetmap.org",
+      "https://*.tile.opentopomap.org",
+      "https://tiles.maps.eox.at",
+      "https://vsi.esdm.go.id",
+    ],
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...(pengembangan ? ["ws:"] : [])],
     "worker-src": ["'self'"],

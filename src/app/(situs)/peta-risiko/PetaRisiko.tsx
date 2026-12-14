@@ -8,7 +8,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { HasilTitikAman, IdLayerWms, InfoLayerWms, Meta, Titik } from "@/kontrak";
 import { api } from "@/klien/api";
 import { daftarLayerCadangan, prakiraanBulanLalu } from "@/klien/lapisan-wms";
-import { ZOOM_MIN_WMS } from "@/klien/peta-leaflet";
+import { DAFTAR_GAYA_PETA, type GayaPetaDasar, ZOOM_MIN_WMS } from "@/klien/peta-leaflet";
 import { ROMAWI } from "@/klien/format";
 import { useData } from "@/klien/useData";
 import { useGps } from "@/klien/useGps";
@@ -97,6 +97,7 @@ export function PetaRisiko() {
   const [terpilih, setTerpilih] = useState<string | null>(null);
   const [batas, setBatas] = useState<Batas | null>(null);
   const [tampilan, setTampilan] = useState<"peta" | "daftar">("peta");
+  const [gayaPeta, setGayaPeta] = useState<GayaPetaDasar>("jalan");
   // Di HP (< 900px) panel Lapisan menjadi sidebar geser; di layar lebar selalu tampil.
   const [panelBuka, setPanelBuka] = useState(false);
   // Di layar lebar panel mengambang terbuka sejak awal; tombol tutupnya menyisakan kotak cari saja.
@@ -464,6 +465,7 @@ export function PetaRisiko() {
             inspeksi={inspeksi}
             rute={rute}
             hujan={dataHujan?.data ?? null}
+            gaya={gayaPeta}
           />
           {zonaTerlaluJauh && (
             <p className={css.pesanZona} role="status">
@@ -519,6 +521,20 @@ export function PetaRisiko() {
           <button type="button" aria-pressed={tampilan === "daftar"} onClick={() => setTampilan("daftar")}>
             Daftar
           </button>
+        </div>
+
+        <div className={css.pilihDasar} role="group" aria-label="Gaya peta dasar">
+          {DAFTAR_GAYA_PETA.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              aria-pressed={gayaPeta === g.id}
+              title={g.keterangan}
+              onClick={() => setGayaPeta(g.id)}
+            >
+              {g.label}
+            </button>
+          ))}
         </div>
 
         <div className={css.kontrol}>
@@ -607,6 +623,17 @@ export function PetaRisiko() {
                     ? ` · diperbarui ${waktuLengkap(zona.hasil.meta.diperbaruiSumber)}`
                     : ""}
                   .
+                </p>
+              )}
+              {gayaPeta === "topografi" && (
+                <p className={css.atribusiZona}>
+                  Peta dasar: OpenTopoMap (CC-BY-SA 3.0), data © kontributor OpenStreetMap &amp; SRTM.
+                </p>
+              )}
+              {gayaPeta === "satelit" && (
+                <p className={css.atribusiZona}>
+                  Citra satelit: Sentinel-2 Cloudless oleh EOX (Copernicus Sentinel, CC BY 4.0); label © kontributor
+                  OpenStreetMap.
                 </p>
               )}
               <p className={css.atribusiZona}>

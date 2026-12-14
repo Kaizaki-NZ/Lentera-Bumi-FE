@@ -360,6 +360,12 @@
   inset: 0;
 }
 
+/* Kurung seluruh pane internal Leaflet (termasuk z-index 1000) agar kontrol mengambang di .kanvas selalu di atasnya. */
+.wadahPeta {
+  z-index: 0;
+  isolation: isolate;
+}
+
 .peta {
   position: absolute;
   inset: 0;
@@ -369,13 +375,17 @@
 
 .peta :global(.leaflet-container) { background: var(--surface-main); }
 
-/* Ubin OSM (hanya saat diperbesar) diredam agar menyatu dengan palet pasir. */
-.peta :global(.leaflet-tile-pane) { filter: saturate(0.55) sepia(0.15); }
+/* Ubin OSM (mode jalan) diredam agar menyatu dengan palet pasir; topografi & satelit tampil warna asli. */
+.peta[data-gaya="jalan"] :global(.leaflet-tile-pane) { filter: saturate(0.55) sepia(0.15); }
+.peta[data-gaya="satelit"],
+.peta[data-gaya="satelit"] :global(.leaflet-container) { background: #14222c; }
 
-.peta :global(.leaflet-control-attribution) {
-  margin: 0 24px 76px 0;
-  border-radius: 6px;
-  background: color-mix(in oklab, var(--surface-card) 85%, transparent);
+.peta :global(.leaflet-container .leaflet-control-attribution) {
+  padding: 2px 8px;
+  border-radius: 6px 0 0 0;
+  background: color-mix(in oklab, var(--surface-card) 88%, transparent);
+  font-size: 0.6875rem;
+  line-height: 1.35;
 }
 
 .ikonLongsor svg {
@@ -389,6 +399,7 @@
 .tata[data-tampilan="peta"] .daftarKanvas { display: none; }
 .tata[data-tampilan="daftar"] .wadahPeta { visibility: hidden; }
 .tata[data-tampilan="daftar"] .kontrol,
+.tata[data-tampilan="daftar"] .pilihDasar,
 .tata[data-tampilan="daftar"] .legenda { display: none; }
 
 .daftarKanvas {
@@ -445,6 +456,47 @@
 }
 
 .pilihTampilan button[aria-pressed="true"] {
+  background: var(--brand-primary);
+  color: var(--text-on-dark);
+}
+
+.pilihDasar {
+  position: absolute;
+  top: 24px;
+  right: 82px;
+  z-index: 1000;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--surface-card);
+  box-shadow: 0 2px 8px rgb(46 28 20 / 0.1);
+}
+
+.pilihDasar button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-cepat) ease, color var(--dur-cepat) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pilihDasar button:not([aria-pressed="true"]):hover {
+    background: var(--surface-main);
+    color: var(--text-primary);
+  }
+}
+
+.pilihDasar button[aria-pressed="true"] {
   background: var(--brand-primary);
   color: var(--text-on-dark);
 }
@@ -1019,8 +1071,18 @@
 
   /* Kontrol lain turun di bawah kotak cari, ikut mengambang. */
   .pilihTampilan { top: 76px; left: 12px; right: auto; box-shadow: 0 2px 8px rgb(46 28 20 / 0.1); }
+  .pilihDasar { top: 126px; left: 12px; right: auto; }
+  .pilihDasar button { padding: 6px 10px; font-size: 0.75rem; }
   .kontrol { top: 76px; right: 12px; }
-  .pesanZona { top: 132px; left: 12px; }
+  .pesanZona { top: 174px; left: 12px; }
+  /* Angkat bar sumber di atas strip atribusi Leaflet agar tidak pernah bertumpuk di layar HP. */
+  .bawah { left: 12px; right: 12px; bottom: 40px; }
+  .peta :global(.leaflet-container .leaflet-control-attribution) {
+    max-width: 100%;
+    padding: 2px 6px;
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
   .samping .cari { display: none; }
 
   /* Panel lapisan: kartu mengambang dari bawah, di atas navigasi bawah. */
@@ -1195,7 +1257,7 @@
   .kartu:not([data-menempel]) { left: var(--geser); transition: left 280ms var(--ease-out); }
   .tata[data-panel-lebar="tutup"] .pilihTampilan { top: 84px; }
   .bawah { left: var(--geser); transition: left 280ms var(--ease-out); }
-  .pesanZona { left: calc(var(--geser) + (100% - var(--geser)) / 2); }
+  .pesanZona { top: 76px; left: calc(var(--geser) + (100% - var(--geser)) / 2); }
   .daftarKanvas { padding-left: var(--geser); }
   /* Saat panel kiri ditutup, pil cari (16–68px) + sakelar Peta/Daftar (84–128px) butuh ruang atas 144px. */
   .tata[data-panel-lebar="tutup"] .daftarKanvas { padding-top: 144px; }

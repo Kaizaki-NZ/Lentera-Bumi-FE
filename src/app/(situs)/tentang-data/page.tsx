@@ -297,6 +297,17 @@ export default function HalamanTentangData() {
         1:10m (domain publik), diwarnai ulang. Titik gunung api dari koordinat MAGMA Indonesia.
       </p>
       <p className={css.ket}>
+        Peta dasar opsional di Peta Risiko (seluruhnya data terbuka): mode Topografi oleh{" "}
+        <a href="https://opentopomap.org" rel="noopener noreferrer">
+          OpenTopoMap
+        </a>{" "}
+        (CC-BY-SA 3.0, data © kontributor OpenStreetMap &amp; SRTM); mode Satelit memakai{" "}
+        <a href="https://s2maps.eu" rel="noopener noreferrer">
+          Sentinel-2 Cloudless
+        </a>{" "}
+        oleh EOX IT Services GmbH (data Copernicus Sentinel, CC BY 4.0) dengan label © kontributor OpenStreetMap.
+      </p>
+      <p className={css.ket}>
         Kabar status gunung api juga tersedia sebagai{" "}
         <a href="/api/feed/kabar.xml" type="application/atom+xml">
           umpan Atom
