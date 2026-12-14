@@ -307,3 +307,17 @@
 
 /* Skala judul seragam (audit UI 9–11): token di globals.css. */
 .judulM { font-size: var(--judul-bagian); font-weight: 700; line-height: 1.2; }
+
+/* Bar sumber di HP: chip "Data lama" turun ke baris kedua (sejajar tepi kiri teks) supaya kalimat
+   tidak terjepit jadi kolom sempit. Sama dengan komponen Atribusi. */
+@media (max-width: 599px) {
+  .atribusi {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .atribusi > svg { margin-top: 2px; }
+  .atribusi > .chipGaris { grid-column: 2; justify-self: start; }
+}
