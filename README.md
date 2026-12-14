@@ -29,14 +29,14 @@ Lentera Bumi menjawab pertanyaan itu dari satu titik lokasi:
 | Halaman | Isi |
 | --- | --- |
 | **Siaga Rumah (`/rumah`)** | Fitur utama: warga memilih lokasi rumah sekali (bisa menyimpan sampai 3 rumah di HP, mis. rumah sendiri dan rumah orang tua, tanpa menyimpan koordinat), lalu tampilan berubah otomatis mengikuti level resmi PVMBG dalam 4 mode (*Bersiap*, *Periksa*, *Siap mengungsi*, *Darurat*). Tanda mode tiap rumah tampil langsung di tombol pemilih rumah. Dilengkapi pemilihan titik kumpul keluarga, kontak BPBD kabupaten/provinsi, latihan evakuasi keluarga, tombol **Bacakan arahan** (`Web Speech API`, suara tenang `id-ID`), **kompas arah titik kumpul** (`DeviceOrientationEvent` dengan cadangan arah statis terhadap Utara), kabar gerakan tanah dan kartu BMKG terpisah, serta simulasi mode berlabel jelas. |
-| **Beranda** | Ringkasan gunung api di atas Normal, gempa terbaru, tanggapan gerakan tanah, dan pintu masuk Siaga Rumah serta Cek Lokasi. |
+| **Beranda** | Ringkasan gunung api di atas Normal, gempa terbaru, tanggapan gerakan tanah, dan pintu masuk Siaga Rumah serta Cek Lokasi. Peta relief Indonesia (Natural Earth) menandai lokasi gunung api tanpa memanggil server peta. Di HP tampil padat: bento 2×2 dan kartu geser samping. |
 | **Cek Lokasi** | Tiga cara menentukan lokasi: GPS, pilih titik di peta, atau pilih kecamatan. Hasil per titik menampilkan zona KRB, gerakan tanah, gempa, dan tsunami, gunung terdekat, rekomendasi PVMBG, tautan "Jadikan rumah saya", serta tombol "Pantau lokasi ini". Dari hasil itu warga bisa mencari **jalur ke titik aman** (kompas, rute jalan OpenStreetMap, titik tujuan yang dicek ulang ke MAGMA) dan menyalin atau membagikan **Kartu Siaga Keluarga** ke grup keluarga atau RT. |
 | **Situasi (`/situasi`)** | Ringkasan kondisi gunung api, gempa, dan kontak darurat yang rapi dicetak (`@media print`) untuk papan informasi RT/posko. |
 | **Cek Kabar (`/cek-kabar`)** | Mencocokkan isi pesan berantai dengan status resmi PVMBG langsung di perangkat warga (teks pesan tidak pernah dikirim ke server). |
 | **Gunung Api** | Daftar per level dan halaman detail: level dan masa berlaku, rekomendasi, laporan aktivitas (VAR), VEN, VONA, foto visual, helicorder, kamera pengamatan, riwayat level, jumlah kejadian per hari, arah sebaran abu tercatat di VONA setahun terakhir (catatan sejarah, bukan prakiraan), dan laporan khusus. |
 | **Gempa Bumi** | Daftar kajian gempa PVMBG dan detail tiap kejadian dengan rekomendasinya. |
 | **Gerakan Tanah** | Cek kerentanan di lokasi saat ini, daftar tanggapan kejadian, dan detail tiap tanggapan. |
-| **Peta Risiko** | Peta OpenStreetMap dengan penanda gunung api (warna per level), gempa (ukuran per magnitudo), dan tanggapan gerakan tanah. Tujuh lapisan **zona resmi PVMBG** dari GeoServer WMS (KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, prakiraan gerakan tanah bulan berjalan, KRB gempa bumi, KRB dan potensi tsunami) dengan legenda resmi. Ketuk satu titik untuk membaca zonanya dan mencari jalur ke titik aman. Ada juga sakelar lapisan, filter level, pencarian, dan daftar penanda di bagian peta yang tampil. |
+| **Peta Risiko** | Peta OpenStreetMap dengan penanda gunung api (warna per level), gempa (ukuran per magnitudo), dan tanggapan gerakan tanah. Tujuh lapisan **zona resmi PVMBG** dari GeoServer WMS (KRB gunung api, zona rekomendasi, kerentanan gerakan tanah, prakiraan gerakan tanah bulan berjalan, KRB gempa bumi, KRB dan potensi tsunami) dengan legenda resmi. Ketuk satu titik untuk membaca zonanya dan mencari jalur ke titik aman. Ada juga lapisan **peringatan hujan BMKG**, tiga pilihan peta dasar (**Jalan** OpenStreetMap, **Topografi** OpenTopoMap, **Satelit** Sentinel-2 Cloudless EOX), sakelar lapisan, filter level, pencarian, dan daftar penanda di bagian peta yang tampil. Kontrol mengambang di atas peta layar penuh, seperti aplikasi peta. |
 | **Panduan Siaga** | Langkah sebelum, saat, dan sesudah erupsi, gempa, tsunami, dan longsor. Juga daftar periksa tas siaga dan nomor darurat. Bisa dibaca tanpa sinyal. |
 | **Kabar & artikel** | Empat artikel strategi warga dan edukasi, masing-masing dengan sumber, ditambah umpan Atom `/api/feed/kabar.xml`. |
 | **Tentang Data** | Jenis data, alur data, jumlah laporan resmi PVMBG (VAR, VEN, VONA) tujuh hari terakhir, daftar sumber dan seberapa sering diperbarui, janji privasi, dan batasan data. |
@@ -45,7 +45,7 @@ Berlaku di semua halaman:
 
 - **Atribusi dan kesegaran.** Setiap tampilan data mencantumkan "MAGMA Indonesia, PVMBG", waktu pembaruan, dan label "Data lama" bila data diambil dari cache offline.
 - **PWA dan offline.** Service worker menyimpan aset, halaman yang pernah dibuka, dan respons API terakhir. Halaman yang belum pernah dibuka menampilkan halaman offline.
-- **Pantau lokasi dan push.** Warga bisa memantau titik atau kecamatan dan menerima notifikasi Web Push.
+- **Pantau lokasi dan push.** Warga bisa memantau titik atau kecamatan dan menerima notifikasi Web Push, sampai 3 langganan per perangkat (mis. 3 rumah). Notifikasi Siaga/Awas memakai ikon bahaya, nada peringatan (Web Audio), dan pola getar bertingkat per level. Tombol **Uji** di Siaga Rumah memunculkan contoh notifikasi langsung di perangkat tanpa menunggu kabar resmi.
 - **Privasi.** Koordinat GPS atau titik peta hanya disimpan di memori, tidak pernah di URL atau penyimpanan browser. Koordinat dikirim sekali ke backend untuk mencocokkan zona.
 - **Aksesibilitas.** Struktur heading berurutan, label untuk semua kontrol, fokus yang terlihat, target sentuh minimal 44 px, dan daftar sebagai padanan keyboard untuk penanda di peta.
 
@@ -106,7 +106,7 @@ Rute `/api/*` yang dipanggil frontend:
 | --- | --- |
 | Kerangka | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Validasi kontrak | Zod 4, diekspor ke JSON Schema untuk backend |
-| Peta | Leaflet dengan ubin OpenStreetMap dan lapisan WMS resmi PVMBG |
+| Peta | Leaflet dengan ubin OpenStreetMap, OpenTopoMap, dan Sentinel-2 Cloudless (EOX), ditambah lapisan WMS resmi PVMBG |
 | Rute jalur aman (di backend) | OSRM dan Overpass API di atas data OpenStreetMap; OSRM bisa di-host sendiri |
 | Ikon | Lucide, ditambah satu ikon gerakan tanah buatan sendiri |
 | Tampilan dan gerak | CSS Modules dengan token warna, jarak, dan gerak di `globals.css`, ditambah Motion (`motion`) |
@@ -186,7 +186,10 @@ Tim **bismillah kali ini menang**
 | Zona KRB, kerentanan gerakan tanah, rawan gempa, zona tsunami, pemodelan | MAGMA Indonesia, PVMBG (Geohazard Location Awareness) |
 | Provinsi, kabupaten/kota, dan kecamatan | MAGMA Indonesia, PVMBG (Wilayah Administratif) |
 | Peta zona resmi (tujuh lapisan WMS `pmbgi`) | MAGMA Indonesia, PVMBG (GeoServer publik) |
-| Peta dasar | © kontributor OpenStreetMap (ODbL) |
+| Peta dasar Jalan (bawaan) | © kontributor OpenStreetMap (ODbL) |
+| Peta dasar Topografi (opsional, Peta Risiko) | OpenTopoMap, data © kontributor OpenStreetMap dan SRTM (gaya peta CC-BY-SA 3.0) |
+| Citra satelit (opsional, Peta Risiko) | Sentinel-2 Cloudless 2016 dan overlay label oleh EOX IT Services GmbH (CC BY 4.0, mengandung data Copernicus Sentinel termodifikasi) |
+| Peta relief Indonesia di Beranda | Natural Earth 1:10m Shaded Relief dan Land (domain publik) |
 | Jalan dan fasilitas umum untuk jalur aman dan titik kumpul | © kontributor OpenStreetMap (ODbL), lewat Overpass API, Nominatim, Photon (Apache-2.0), dan OSRM |
 | Nomor BPBD kabupaten dan provinsi | Direktori publik situs resmi pemerintah daerah (`.go.id`) dan BNPB, dikelola backend (`GET /api/darurat/kontak`) |
 | Peringatan dini cuaca dan gempa terkini | BMKG (Badan Meteorologi, Klimatologi, dan Geofisika), tampil di kartu terpisah dari PVMBG |
