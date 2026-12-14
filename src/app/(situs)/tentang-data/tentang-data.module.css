@@ -383,9 +383,17 @@
 }
 
 /* Paragraf penjelasan rata kanan-kiri agar enak dibaca. */
-.daftar,
 p.ket {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
+}
+
+/* Kolom sempit: rata kanan-kiri hanya di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .daftar {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
 }

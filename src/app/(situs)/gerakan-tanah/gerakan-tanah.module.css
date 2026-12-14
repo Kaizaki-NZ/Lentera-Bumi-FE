@@ -837,9 +837,11 @@
 .status { align-items: flex-start; }
 .status > svg { flex: none; margin-top: 4px; }
 
-/* Paragraf penjelasan rata kanan-kiri agar enak dibaca. */
-.bacaanBesar {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
+/* Kolom sempit: rata kanan-kiri hanya di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .bacaanBesar {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
 }

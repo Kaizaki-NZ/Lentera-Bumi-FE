@@ -432,11 +432,13 @@
   color: var(--text-primary);
 }
 
-/* Paragraf penjelasan rata kanan-kiri agar enak dibaca. */
-.kartuLaporan {
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
+/* Kolom sempit: rata kanan-kiri hanya di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
+@media (min-width: 768px) {
+  .kartuLaporan {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+  }
 }
 
 /* Catatan kecil rata kanan-kiri di layar lebar; di HP tetap rata kiri agar tidak bercelah. */
