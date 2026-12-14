@@ -852,3 +852,7 @@
     hyphens: auto;
   }
 }
+
+/* Skala judul seragam (audit UI 9–11): token di globals.css. */
+.judulDetail { font-size: var(--judul-detail); }
+.judulBagian { font-size: var(--judul-bagian); }

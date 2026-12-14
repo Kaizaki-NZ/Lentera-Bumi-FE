@@ -43,6 +43,11 @@
   --radius-l: 20px;
   --radius-pill: 999px;
 
+  /* Skala judul (audit UI 9–11). Beranda punya skala tampilan sendiri. */
+  --judul-halaman: clamp(2rem, 1.5rem + 1.6vw, 2.75rem); /* H1 halaman: 32 → 44px */
+  --judul-detail: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); /* H1 detail: 28 → 40px */
+  --judul-bagian: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem); /* H2 bagian: 24 → 30px */
+
   /* Gerak (sama dengan prototipe Figma) */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Check,
+  ChevronDown,
   ChevronRight,
   CircleAlert,
   Flag,
@@ -641,7 +642,10 @@ function PemilihContoh({
 }) {
   return (
     <details className={css.contoh} data-gelap={gelap || undefined} open={contoh !== null || undefined}>
-      <summary>Lihat contoh mode</summary>
+      <summary>
+        Lihat contoh mode
+        <ChevronDown size={16} aria-hidden="true" className={css.contohPanah} />
+      </summary>
       <p className={css.ket}>Simulasi untuk mengenal tiap mode. Bukan status sebenarnya.</p>
       <div className={css.contohPilihan} role="group" aria-label="Contoh mode">
         {([1, 2, 3, 4] as Mode[]).map((m) => (

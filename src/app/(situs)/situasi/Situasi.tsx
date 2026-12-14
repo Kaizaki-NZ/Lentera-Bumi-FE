@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ClipboardCopy, MessageCircle, Printer, Mountain, Phone } from "lucide-react";
+import { Activity, ClipboardCopy, MessageCircle, Printer, Mountain, Phone } from "lucide-react";
 import type { Gempa, GunungApiDetail, HasilCekWilayah, KontakDarurat, Meta } from "@/kontrak";
 import { api } from "@/klien/api";
 import { hurufJudul, tanggalResmi, waktuResmi } from "@/klien/format";
@@ -247,7 +247,7 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
       {isi.gempa && (
         <section className={css.bagian} aria-labelledby="judul-gempa">
           <h3 id="judul-gempa" className={css.bagianJudul}>
-            Gempa terbaru yang dikaji PVMBG (seluruh Indonesia)
+            <Activity size={18} aria-hidden="true" /> Gempa terbaru yang dikaji PVMBG (seluruh Indonesia)
           </h3>
           <p>
             M {isi.gempa.magnitudo.toLocaleString("id-ID")} · {isi.gempa.kotaTerdekat} · {waktuResmi(isi.gempa.waktuKejadian)}
@@ -265,13 +265,28 @@ function Ringkasan({ idKecamatan }: { idKecamatan: string }) {
             (k) =>
               k && (
                 <li key={k.nama}>
-                  <strong>{k.nama}</strong>: {k.telepon ?? "-"}
-                  {k.whatsapp && k.whatsapp !== k.telepon && <> · WA {k.whatsapp}</>}
+                  <strong>{k.nama}</strong>:{" "}
+                  {k.telepon && k.teleponTel ? <a href={`tel:${k.teleponTel}`}>{k.telepon}</a> : (k.telepon ?? "-")}
+                  {k.whatsapp && k.whatsapp !== k.telepon && (
+                    <>
+                      {" "}
+                      · WA{" "}
+                      {k.whatsappWa ? (
+                        <a href={`https://wa.me/${k.whatsappWa}`} target="_blank" rel="noopener noreferrer">
+                          {k.whatsapp}
+                          <span className="sr-only"> (membuka tab baru)</span>
+                        </a>
+                      ) : (
+                        k.whatsapp
+                      )}
+                    </>
+                  )}
                 </li>
               ),
           )}
           <li>
-            <strong>Darurat nasional</strong>: 112 (bebas pulsa) · BNPB 117 · Basarnas 115 · Ambulans 119
+            <strong>Darurat nasional</strong>: <a href="tel:112">112</a> (bebas pulsa) · BNPB <a href="tel:117">117</a>{" "}
+            · Basarnas <a href="tel:115">115</a> · Ambulans <a href="tel:119">119</a>
           </li>
         </ul>
       </section>

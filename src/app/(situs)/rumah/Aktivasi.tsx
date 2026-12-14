@@ -215,7 +215,7 @@ function KepalaAktivasi({ onBatal, tambah }: { onBatal?: () => void; tambah?: bo
         <ShieldCheck size={18} aria-hidden="true" />
         Disimpan di HP ini saja: wilayah, zona, jarak ke puncak yang dibulatkan, arah, dan titik kumpul pilihan.
         Koordinat tepat rumah tidak disimpan. Bisa menyimpan sampai {MAKS_RUMAH} rumah, misalnya rumah orang tua;
-        notifikasi hanya untuk satu rumah.
+        notifikasi bisa dinyalakan untuk semuanya (maks. {MAKS_LANGGANAN} rumah per perangkat).
       </p>
       <SumberTetap />
     </header>

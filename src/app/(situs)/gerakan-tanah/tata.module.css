@@ -304,3 +304,6 @@
     hyphens: auto;
   }
 }
+
+/* Skala judul seragam (audit UI 9–11): token di globals.css. */
+.judulM { font-size: var(--judul-bagian); font-weight: 700; line-height: 1.2; }

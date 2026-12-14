@@ -294,3 +294,13 @@
   gap: var(--space-4);
   padding-top: var(--space-3);
 }
+
+/* Pilihan Kendaraan / Jalan kaki: tampilan tetap 36px, area sentuh 44px (audit UI 15). */
+.mode button {
+  position: relative;
+}
+.mode button::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}

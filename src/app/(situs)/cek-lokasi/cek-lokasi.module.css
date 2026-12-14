@@ -1076,3 +1076,13 @@
     hyphens: auto;
   }
 }
+
+/* Area sentuh "Ganti lokasi" 44px, tampilan tetap (audit UI 15). */
+.tombolGelap {
+  position: relative;
+}
+.tombolGelap::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}

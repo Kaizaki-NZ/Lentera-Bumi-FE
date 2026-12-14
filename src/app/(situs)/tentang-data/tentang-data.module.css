@@ -397,3 +397,6 @@ p.ket {
     hyphens: auto;
   }
 }
+
+/* Skala judul seragam (audit UI 9–11): token di globals.css. */
+.judulBagian { font-size: var(--judul-bagian); }

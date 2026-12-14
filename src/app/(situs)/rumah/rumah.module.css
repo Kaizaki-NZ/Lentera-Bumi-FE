@@ -1245,3 +1245,47 @@
     transform: none;
   }
 }
+
+/* ---------- Area sentuh (audit UI 14–15) ---------- */
+/* Seluruh tinggi baris daftar bisa diketuk, bukan hanya teksnya. */
+.barisLabel {
+  align-self: stretch;
+  margin-block: calc(-1 * var(--space-3));
+  padding-block: var(--space-3);
+}
+/* Tautan teks kecil (Ubah, Nyalakan) minimal 44px tinggi. */
+.tautanUbah {
+  min-height: 44px;
+}
+/* Chip contoh mode: tampilan tetap 40px, area sentuh 44px. */
+.contohPilihan .chip {
+  position: relative;
+}
+.contohPilihan .chip::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+
+/* "Lihat contoh mode" memakai panah yang sama dengan komponen Selengkapnya (audit UI 16). */
+.contoh summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  list-style: none;
+}
+.contoh summary::-webkit-details-marker {
+  display: none;
+}
+.contohPanah {
+  transition: transform 200ms var(--ease-out);
+}
+.contoh[open] .contohPanah {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .contohPanah {
+    transition: none;
+  }
+}

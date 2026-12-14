@@ -287,3 +287,34 @@
 .kontak li {
   overflow-wrap: anywhere;
 }
+
+/* Nomor penting bisa langsung diketuk (audit UI 13). Padding vertikal memperbesar area sentuh
+   tanpa mengubah tinggi baris. */
+.kontak a {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
+  font-weight: 600;
+  color: var(--text-accent);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.kontak a:focus-visible {
+  outline: none;
+  border-radius: var(--radius-s);
+  box-shadow: var(--fokus);
+}
+
+/* Judul bagian: ikon tidak menyusut dan sejajar baris pertama saat judul dua baris (audit UI 17). */
+.bagianJudul {
+  align-items: flex-start;
+}
+.bagianJudul > svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
+}
+
+/* Tombol Cetak, Salin, Kirim sama lebar: satu kolom penuh di HP, satu baris di layar lebar. */
+.aksi > * {
+  flex: 1 1 220px;
+}

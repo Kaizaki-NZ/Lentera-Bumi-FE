@@ -11,7 +11,7 @@ import css from "./rumah.module.css";
 
 /**
  * Siaga Rumah. Tanpa rumah tersimpan → aktivasi; dengan rumah → tampilan mode rumah yang aktif.
- * Bisa menyimpan beberapa rumah (mis. rumah orang tua); notifikasi tetap untuk satu rumah.
+ * Bisa menyimpan beberapa rumah (mis. rumah orang tua); notifikasi untuk maks. 3 rumah per perangkat (MAKS_LANGGANAN).
  * Rumah dibaca dari perangkat setelah hidrasi, jadi render server hanya menampilkan kerangka.
  */
 export function Rumah() {

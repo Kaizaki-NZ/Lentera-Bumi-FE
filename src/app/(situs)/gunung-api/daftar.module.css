@@ -530,3 +530,6 @@
   .statistikAngka { min-width: 1.5ch; font-size: 1.5rem; }
   .statistik .meter { order: 3; margin-left: auto; }
 }
+
+/* Skala judul seragam (audit UI 9–11): token di globals.css. */
+.judulXL { font-size: var(--judul-halaman); }
