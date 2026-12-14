@@ -1427,11 +1427,12 @@
   .ringkasAngka { font-size: 1.375rem; gap: 4px; flex-wrap: wrap; }
   .ringkasAngka small { font-size: 0.6875rem; }
   .ringkasIsi {
+    flex: none;
     font-size: 0.75rem;
     line-height: 1.4;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
